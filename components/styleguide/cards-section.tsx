@@ -2,22 +2,14 @@ import { CardSeries } from "@/components/cards/card-series";
 import type { ExerciseCard } from "@/components/cards/types";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
+import { silkMcq } from "./silk-mcq";
 import styles from "./cards-section.module.css";
 
 export function CardsSection({ dictionary, locale }: { dictionary: Dictionary; locale: Locale }) {
   const copy = dictionary.cardGuide;
   const labels = dictionary.cards;
   const cards = [
-    {
-      ...copy.mcq, id: "silk-price", kind: "mcq",
-      choices: [
-        { id: "local", label: copy.mcq.choices[0] },
-        { id: "secret", label: copy.mcq.choices[1] },
-        { id: "plant", label: copy.mcq.choices[2] },
-        { id: "ban", label: copy.mcq.choices[3] },
-      ],
-      correctId: "secret",
-    },
+    silkMcq(copy.mcq),
     { ...copy.cloze, id: "silk-mulberry", kind: "cloze" },
     {
       ...copy.trueFalse, id: "silk-process", kind: "trueFalse", answer: false,

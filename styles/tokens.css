@@ -157,6 +157,9 @@
   --pencil-path-width: 0.09375rem;
   --draw-path-length: 1000;
   --dur-press: 120ms;
+  --dur-read-mobile: 220ms;
+  --dur-read-desktop: 260ms;
+  --dur-read-return: 180ms;
   --dur-check: 350ms;
   --dur-sweep: 450ms;
   --dur-circle: 500ms;

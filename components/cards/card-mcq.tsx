@@ -3,9 +3,10 @@ import { CardChoices } from "./card-choices";
 import type { Mcq } from "./types";
 
 export function CardMcq({
-  card, selectedId, tone, onChoose,
+  card, className, selectedId, tone, onChoose,
 }: {
   card: Mcq;
+  className?: string;
   selectedId: string | null;
   tone: TapeTone;
   onChoose: (id: string) => void;
@@ -13,6 +14,7 @@ export function CardMcq({
   return (
     <CardChoices
       choices={card.choices}
+      className={className}
       correctId={card.correctId}
       id={card.id}
       onChoose={onChoose}

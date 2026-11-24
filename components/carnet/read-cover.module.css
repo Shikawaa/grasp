@@ -1,0 +1,251 @@
+.workspace {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+}
+
+.book {
+  --reading-fade: var(--dur-read-mobile);
+  --reading-grid: var(--grid-mobile);
+  position: relative;
+  display: grid;
+  width: min(100%, var(--single-page-width));
+  min-width: 0;
+  gap: var(--reading-grid);
+  margin-inline: auto;
+  scroll-margin-block: var(--space-2);
+}
+
+.lesson,
+.card {
+  min-width: 0;
+  color: var(--ink);
+  font: var(--font-question-mobile)/var(--reading-grid) var(--font-fraunces), Georgia, serif;
+  scroll-margin-block-start: var(--space-2);
+}
+
+.meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font: var(--font-meta-mobile)/var(--reading-grid) var(--font-geist-sans), sans-serif;
+}
+
+.lessonTitle,
+.cardTitle {
+  position: relative;
+  top: calc(-2 * var(--border-thin));
+  margin: 0 0 var(--reading-grid);
+  font: 500 var(--font-title-mobile)/var(--reading-grid) var(--font-fraunces), Georgia, serif;
+}
+
+.passageFrame {
+  position: relative;
+  display: grid;
+}
+
+.passageFrame > * {
+  grid-area: 1 / 1;
+}
+
+.passage p {
+  margin: 0;
+}
+
+.passage p + p {
+  margin-block-start: var(--reading-grid);
+}
+
+.book[data-phase="recall"] .passage {
+  visibility: hidden;
+}
+
+.book[data-phase="review"] .passage {
+  animation: reread var(--dur-read-return) var(--ease-press) both;
+}
+
+@keyframes reread {
+  from { opacity: 0; }
+}
+
+.note {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: round(down, calc(50% - var(--reading-grid) / 2), var(--reading-grid));
+  color: var(--ink-soft);
+}
+
+.actions,
+.cardActions {
+  display: flex;
+  min-height: calc(2 * var(--reading-grid));
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 var(--space-4);
+  margin-block-start: var(--reading-grid);
+}
+
+.cardActions .cardAction {
+  display: flex;
+  min-height: calc(2 * var(--reading-grid));
+  align-items: flex-start;
+  padding: 0;
+  line-height: var(--reading-grid);
+}
+
+.card .ruledChoices {
+  gap: 0;
+}
+
+.ruledChoices button {
+  min-height: calc(2 * var(--reading-grid));
+  padding-block: 0 var(--reading-grid);
+}
+
+.readMark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 500 var(--font-note-mobile)/var(--reading-grid) var(--font-caveat), cursive;
+}
+
+.book[data-phase="closing"] .readAction {
+  display: none;
+}
+
+.book[data-first-read] .readMark path {
+  animation: trace var(--dur-read-mobile) var(--ease-press) both;
+}
+
+.tape {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  left: var(--space-4);
+}
+
+.question {
+  margin: 0 0 var(--reading-grid);
+  font: inherit;
+  font-weight: 500;
+}
+
+.questionText {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.question .arrow {
+  display: none;
+}
+
+.question .underline {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+}
+
+.book[data-first-read] .question .underline path {
+  animation: trace var(--dur-card) var(--ease-press) both;
+}
+
+@keyframes trace {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+
+@media (--desktop) {
+  .workspace {
+    min-block-size: var(--viewport-height);
+  }
+
+  .book {
+    --reading-fade: var(--dur-read-desktop);
+    --reading-grid: var(--grid-desktop);
+    width: min(100%, var(--book-width));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+    padding: var(--space-6);
+    border-radius: var(--radius-page);
+    background: var(--desk);
+  }
+
+  .lesson,
+  .card {
+    font-size: var(--font-question-desktop);
+  }
+
+  .meta {
+    font-size: var(--font-meta-desktop);
+  }
+
+  .lessonTitle,
+  .cardTitle {
+    font-size: var(--font-title-desktop);
+  }
+
+  .readMark {
+    font-size: var(--font-note-desktop);
+  }
+
+  .note,
+  .feedback,
+  .readMark > span {
+    transform: translateY(calc(-2 * var(--border-thin)));
+  }
+
+  .book[data-phase="closing"] .readAction {
+    display: block;
+  }
+
+  .book[data-phase="closing"] .readMark {
+    display: none;
+  }
+
+  .book[data-first-read] .readMark path {
+    animation-duration: var(--dur-check);
+  }
+
+  .tape {
+    left: var(--content-inset-desktop);
+  }
+
+  .question {
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+
+  .question .arrow {
+    display: block;
+    width: 100%;
+    height: var(--reading-grid);
+    overflow: clip;
+  }
+
+  .question .arrow svg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    transform: none;
+  }
+
+  .question .underline {
+    display: none;
+  }
+
+  .book[data-first-read] .question .arrow path {
+    animation: trace var(--dur-sweep) var(--ease-press) var(--dur-press) both;
+  }
+}
+
+@media (--reduced-motion) {
+  .book[data-phase="review"] .passage,
+  .book[data-first-read] .readMark path,
+  .book[data-first-read] .question .arrow path,
+  .book[data-first-read] .question .underline path {
+    animation: none;
+  }
+}

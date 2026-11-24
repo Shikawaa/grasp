@@ -17,6 +17,7 @@
 5. **Le charme sans sacrifier la lecture.** L'écriture manuscrite reste partout où elle a sa place, mais toujours assez grande et assez contrastée.
 6. **Encourager sans culpabiliser.** Une erreur se barre, elle ne se punit pas. Une absence ne se perd pas.
 7. **Mobile d'abord pour réviser, desktop en carnet ouvert.**
+8. **Le mouvement suit un geste du carnet.** Le papier part d’un endroit visible et l’encre reste sur son support. Le lecteur comprend le point d’appui du geste avant qu’il commence.
 
 **À éviter** : fond sombre, violet ou indigo, dégradés, lueurs, ombres grises sous les cartes, vert pour « juste », rouge pour « faux », emoji, confettis, animations d'entrée sur chaque bloc, étiquettes en majuscules.
 
@@ -96,7 +97,7 @@
 - **Page** : fond `--page`, lignes `--rule` de 1 px, bordure 1 px `--edge`, rayon de 6 px, marge verticale de 1,5 px dans la couleur du thème, à 22 px du bord en mobile (44 px en desktop). Le contenu commence à 34 px du bord (72 px en desktop).
 - **Inclinaisons** : de -1,5° à +1,5° pour les fiches et les rubans, jusqu'à 3° pour un ruban. Les fiches décoratives superposées de la landing peuvent exceptionnellement aller de -2° à +3,5°. Leur inclinaison reste fixe. Aucune inclinaison sur le corps d'une leçon en lecture.
 - **Espacements hors page** : multiples de 4 (4, 8, 12, 16, 24, 32, 48, 64).
-- **Aucune ombre**, sauf la feuille de l'explique-moi et le rabat de « J'ai lu » (ombre douce `0 -6px 20px rgba(31, 27, 22, 0.08)`).
+- **Aucune ombre**, sauf la feuille de l’explique-moi (ombre douce `0 -6px 20px rgba(31, 27, 22, 0.08)`).
 
 ### Composition et densité
 
@@ -129,7 +130,9 @@
 | `--dur-circle` | 500 ms | ease-out | Trait qui entoure (tracé progressif) |
 | `--dur-card` | 600 ms | `cubic-bezier(.42,0,.7,1)` | Envol de la carte |
 | `--dur-card-enter` | 480 ms | `cubic-bezier(.22,.61,.36,1)` | Arrivée de la carte suivante |
-| `--dur-page` | 500 ms | `cubic-bezier(.2,.8,.2,1)` | Page qui se tourne, rabat |
+| `--dur-read-mobile` | 220 ms | `ease-out` | Fondu de la leçon et coche sur mobile |
+| `--dur-read-desktop` | 260 ms | `ease-out` | Fondu de la leçon sur desktop |
+| `--dur-read-return` | 180 ms | `ease-out` | Réapparition du texte à la relecture |
 | `--ease-pop` | 250 ms | `cubic-bezier(.3,1.6,.5,1)` | Ruban noir qui se soulève à l'appui |
 
 **Séquences** :
@@ -138,13 +141,13 @@
 - **Vrai ou faux** : l'étape « Pourquoi ? » est grisée (opacité 0,35) jusqu'à la première réponse, puis s'active.
 - **Case à cocher** : la coche se trace, et le texte de la tâche est barré.
 - **Carte suivante** : la carte s’envole vers la gauche vers l’inclinaison `--tilt-card-exit` (−10°), en disparaissant progressivement avant le bord. La carte suivante arrive de la droite en fondu. Le conteneur immédiat laisse la carte dépasser pendant le mouvement. Voir la maquette validée `09-cartes-interactives.html`.
-- **« J'ai lu »** : sur mobile, la page de leçon se tourne vers la gauche. Sur desktop, un rabat de papier glisse sur la page de gauche, avec la note « De mémoire, cette fois ».
+- **« J’ai lu »** : les feuilles restent en place. Sur mobile, une coche « Lu » se trace pendant le fondu du texte, puis la vue descend vers la fiche déjà posée. Sur desktop, la coche suit le fondu et une flèche se trace vers la question. Le carnet se centre verticalement s’il tient dans la fenêtre. Un carnet plus haut s’aligne par le haut. Voir `10-de-la-lecon-aux-cartes.html`.
 - **Bouton ruban** : à l'appui, il se soulève (rotation de -7°, montée de 5 px) puis se repose.
 - **Attente** : les étapes se cochent au fil de l'eau. Les anecdotes s'enchaînent avec un fondu de 350 ms. Chacune reste affichée au moins 6 secondes, plus 1 seconde par tranche de 12 mots, et un toucher passe à la suivante.
 - **Aucune animation spontanée**, en dehors de l'écran d'attente, de la mise à jour de la jauge et des tracés au crayon décrits ci-dessous.
 - **Tracé au crayon à l'apparition** : le chemin de « Comment ça marche » et la flèche « la suite, par ici » peuvent se dessiner une seule fois lorsqu'ils apparaissent dans la fenêtre. L'animation utilise le token `--dur-circle` et ne se rejoue pas pendant la même visite de la page.
 - **Chargement** : `LoadingStroke` dessine puis efface un trait en boucle. Il est réservé à une attente réelle, accompagné d'un texte accessible, et ne sert jamais d'animation décorative. En mouvement réduit, le trait reste fixe.
-- **`prefers-reduced-motion`** : les tracés au crayon, cercles et balayages s'affichent directement. Les envols et pages qui tournent deviennent des fondus de 150 ms.
+- **`prefers-reduced-motion`** : les tracés au crayon, cercles et balayages s’affichent directement. Les envols deviennent des fondus de 150 ms. Après « J’ai lu », le changement d’état et le défilement sont immédiats.
 
 **Balayage (mobile)** : une fois la réponse donnée, glisser la carte horizontalement de plus de 70 px la fait passer à la suivante. En dessous, elle revient en place avec un léger rebond. Le geste ne démarre pas à moins de 24 px des bords de l'écran, pour ne pas entrer en conflit avec le retour arrière du système. Le bouton « Continuer » reste toujours disponible.
 
@@ -165,7 +168,7 @@
 | `WeekStrip` | L à D : jours réussis surlignés, aujourd'hui entouré, jours à venir en `--ink-faint`, avec « 4 sur 7 cette semaine » en manuscrit. Chaque jour expose son nom complet et son état aux technologies d'assistance |
 | `MemoryMeter` | 5 segments de 16 × 7 px (20 × 8 en desktop) : pleins dans la couleur du thème avec contour `--ink` continu, vides avec contour `--ink` pointillé. Le contour garde au moins 3:1 sur le papier et l'état reste lisible sans couleur. La valeur complète est fournie en texte accessible |
 | `Note` | Annotation manuscrite (tailles `note` et `note-small`) |
-| `ReadCover` | Transition « J'ai lu » : page qui tourne (mobile) ou rabat (desktop). « Revoir le passage » le relève |
+| `ReadCover` | Passage de la lecture à la révision sur deux feuilles fixes. « Revoir le passage » réaffiche le texte après une réponse et conserve la carte |
 | `CardMcq`, `CardCloze`, `CardTrueFalse` | Cartes-pages : un en-tête (type de carte à gauche, « 1 / 3 » à droite, en `meta`), la question, les réponses, puis le retour manuscrit dans la carte. Chaque réponse a une zone tactile de 44 px minimum. Les réponses se présentent en lignes de texte, à entourer, surligner ou barrer. Si une réponse numérotée s’étend sur plusieurs lignes, le cercle entoure son numéro et le surlignage suit chaque ligne |
 | `SwipeContainer` | Porte la carte et gère le balayage |
 | `ProposalCard` | Fiche scotchée : ruban du domaine, titre de l'angle, pitch en `meta`, raison « pour toi » en `note-small`, nombre de leçons. Choisie : elle se redresse, se soulève de 2 px, reçoit une coche dans la marge, et les autres passent à une opacité de 0,55 |
@@ -231,7 +234,7 @@ Le jour où le Japon a fermé           title + trait (couleur du thème)
 ses portes
 Paragraphe… [idée clé surlignée]…     reading, sans inclinaison
         [ J'ai lu ]                   ruban noir
-── la page se tourne ──
+── coche, le texte s’estompe, puis la vue descend ──
  ┌[Sakoku]────────────────────┐       carte-page
  │Vrai ou faux ?         1 / 3│
  │Pendant le sakoku, le Japon │
@@ -260,7 +263,7 @@ Après la dernière carte : « Top / Bof / Il y a une erreur » en manuscrit, pu
 - **Le carnet ouvert** : une double page centrée, de 1100 px de large au maximum, posée sur le fond `--desk`. La `Spiral` au milieu, et une grille de 32 px.
 - **Les intercalaires** (`TabDivider`) sur le bord droit : Aujourd'hui, Thèmes, Capturer, chacun dans un surligneur. Ils mesurent au moins 88 × 44 px, avec le texte en manuscrit. L'intercalaire actif prend la couleur `--page` et se fond avec la page, comme un intercalaire ouvert. Navigation au clavier, avec un focus visible.
 - **La barre du haut** : le logo « Grasp » avec son trait de marqueur à gauche, la `WeekStrip` à droite.
-- **La leçon** : la leçon occupe la page de gauche, les cartes celle de droite. Pendant les cartes, le rabat « J'ai lu » recouvre la page de gauche.
+- **La leçon** : la leçon occupe la page de gauche, les cartes celle de droite. Pendant la révision, le texte à gauche laisse place à « De mémoire, cette fois ». Le carnet ouvert cadre les deux feuilles.
 - **Les raccourcis clavier**, rappelés en note dans la marge (« ou appuie sur Entrée ») : 1 à 4 pour choisir, V et F pour vrai ou faux, Entrée pour continuer, E pour l'explique-moi, Échap pour quitter.
 - **Les autres écrans** se répartissent sur la double page. Par exemple, pour Aujourd'hui : l'objectif à gauche, le thème en cours et « Demain » à droite. Pour le choix du thème : l'introduction à gauche, les 3 fiches à droite.
 - **Entre 560 et 1023 px** : la page simple du mobile, centrée, sur 560 px de large au maximum.
@@ -325,7 +328,7 @@ Après la dernière carte : « Top / Bof / Il y a une erreur » en manuscrit, pu
 | Mauvaise réponse | Presque. Tu la reverras bientôt. | Almost. You'll see it again soon. |
 | Première étape fausse | Pas tout à fait. Mais pourquoi ? | Not quite. But why? |
 
-| « J'ai lu » (rabat) | De mémoire, cette fois. | From memory this time. |
+| « J’ai lu » | De mémoire, cette fois. | From memory this time. |
 | Objectif atteint | Objectif atteint. À demain. | Goal done. See you tomorrow. |
 | Premier jour | 1 sur 7, un bon début. | 1 of 7, a good start. |
 | Retour après une absence | Content de te revoir. | Good to see you again. |

@@ -5,6 +5,7 @@ import { Logo } from "@/components/carnet/logo";
 import { CardsSection } from "@/components/styleguide/cards-section";
 import { DrawingsSection } from "@/components/styleguide/drawings-section";
 import { PrimitivesSection } from "@/components/styleguide/primitives-section";
+import { ReadExample } from "@/components/styleguide/read-example";
 import { ThemeColorsSection } from "@/components/styleguide/theme-colors-section";
 import { getServerDictionary } from "@/lib/i18n/server";
 import styles from "@/app/(marketing)/styleguide/styleguide.module.css";
@@ -45,6 +46,12 @@ export default async function StyleguidePage() {
       <ThemeColorsSection copy={dictionary.styleguide} locale={locale} />
       <PrimitivesSection copy={dictionary.styleguide} locale={locale} />
       <CardsSection dictionary={dictionary} locale={locale} />
+      <ReadExample
+        cardCopy={dictionary.cardGuide.mcq}
+        copy={dictionary.readGuide}
+        feedbackCopy={{ correct: dictionary.cards.correct, wrong: dictionary.cards.wrong }}
+        themeName={dictionary.cardGuide.theme}
+      />
     </main>
   );
 }

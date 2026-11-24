@@ -16,6 +16,9 @@
 --dur-circle
 --dur-page
 --dur-press
+--dur-read-desktop
+--dur-read-mobile
+--dur-read-return
 --dur-reduced
 --dur-sweep
 --ease-pop

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grasp — De la leçon aux cartes</title>
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:wght@400;500&family=Geist:wght@400;500&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    :root {
+      color-scheme: light;
+      --theme: var(--highlight-lavender);
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 var(--font-form-mobile)/1.5 Geist, system-ui, sans-serif;
+    }
+    main { max-width: var(--book-width); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+    h1, h2, p { margin: 0; }
+    h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; }
+    h1 { font-size: var(--font-display-fluid); line-height: var(--line-display-fluid); }
+    h2 { font-size: var(--font-title-mobile); line-height: var(--line-title-mobile); }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:disabled, button[aria-disabled="true"] { cursor: default; }
+    :focus-visible { outline: var(--pen-circle-width) dashed var(--ink); outline-offset: var(--focus-offset); }
+    .masthead, .tools, .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+    }
+    .masthead { justify-content: space-between; margin-block-end: var(--space-6); }
+    .logo { display: block; height: var(--logo-height); }
+    .meta, .masthead span { color: var(--ink-soft); font-size: var(--font-meta-desktop); }
+    .intro { margin-block: var(--space-2) var(--space-4); color: var(--ink-soft); }
+    .tools { margin-block-end: var(--space-4); }
+    .tools fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-3);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .tools legend { padding: 0; color: var(--ink-soft); font-size: var(--font-meta-mobile); }
+    .tools button, .quiet {
+      min-height: var(--tap-min);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-underline-offset: var(--focus-offset);
+    }
+    .tools button { color: var(--ink-soft); }
+    .tools button[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline var(--theme) var(--pen-strike-width);
+    }
+    .gesture-note { margin: 0 0 var(--space-4); color: var(--ink-soft); }
+    .workspace[data-layout="desktop"] {
+      display: grid;
+      align-items: center;
+      min-block-size: var(--viewport-height);
+    }
+
+    .board {
+      --grid: var(--grid-mobile);
+      --baseline: var(--rule-baseline-mobile);
+      display: grid;
+      max-width: var(--review-card-width-compact);
+      margin-inline: auto;
+    }
+    .board[data-layout="desktop"] {
+      width: 100%;
+      max-width: none;
+      padding: var(--space-3);
+      border-radius: var(--radius-page);
+      background: var(--desk);
+    }
+    .reader { position: relative; display: grid; gap: var(--grid); min-width: 0; }
+    [data-layout="desktop"] .reader {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+    .lesson, .deck { position: relative; min-width: 0; scroll-margin-block-start: var(--space-2); }
+    .ruled {
+      border: var(--border-thin) solid var(--edge);
+      border-radius: var(--radius-page);
+      background: repeating-linear-gradient(to bottom, transparent 0 var(--baseline),
+        var(--rule) var(--baseline) calc(var(--baseline) + var(--border-thin)),
+        transparent calc(var(--baseline) + var(--border-thin)) var(--grid)) var(--page);
+      font: 400 var(--font-question-mobile)/var(--grid) Fraunces, Georgia, serif;
+    }
+    .lesson, .deck { padding: var(--grid) var(--space-4); }
+    .lesson { padding-inline-start: var(--content-inset-mobile); }
+    .lesson::before {
+      position: absolute;
+      inset: 0 auto 0 var(--margin-line-mobile);
+      width: var(--border-thin);
+      background: var(--theme);
+      content: "";
+      pointer-events: none;
+    }
+    .lesson h2, .deck h2 { position: relative; top: calc(-2 * var(--border-thin)); margin: 0 0 var(--grid); }
+    .lesson p + p { margin-block-start: var(--grid); }
+    mark {
+      background: linear-gradient(transparent 42%, var(--theme) 42% 93%, transparent 93%);
+      border-radius: var(--radius-highlight);
+      color: inherit;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .binding { display: none; }
+    [data-layout="desktop"] .binding {
+      position: absolute;
+      z-index: 5;
+      inset: var(--space-4) auto var(--space-4) 50%;
+      display: grid;
+      grid-auto-rows: var(--grid);
+      justify-items: center;
+      width: var(--space-8);
+      transform: translateX(-50%);
+      overflow: clip;
+      pointer-events: none;
+    }
+    .ring {
+      position: relative;
+      align-self: start;
+      width: 84%;
+      height: var(--space-2);
+      margin-block-start: var(--space-1);
+      border: var(--pen-circle-width) solid var(--ink-faint);
+      border-radius: 50%;
+    }
+    .ring::before, .ring::after {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      width: var(--space-1);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--desk);
+      content: "";
+    }
+    .ring::before { left: 0; }
+    .ring::after { right: 0; }
+    .passage-frame { position: relative; display: grid; }
+    .passage-frame > * { grid-area: 1 / 1; }
+    .passage-frame[data-masked] .passage { visibility: hidden; }
+    .lesson-note, .deck-note, .feedback, .quiet, .primary, .reading-done {
+      font: 500 var(--font-note-desktop)/var(--grid) Caveat, cursive;
+    }
+    .lesson-note, .deck-note { color: var(--ink-soft); }
+    .lesson-note {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: round(down, calc(50% - var(--grid) / 2), var(--grid));
+    }
+    .tape {
+      position: absolute;
+      top: calc(-1 * var(--space-3));
+      left: var(--space-4);
+      padding-inline: var(--space-3);
+      background: var(--theme);
+      font: 500 var(--font-note-mobile)/var(--grid) Caveat, cursive;
+      transform: rotate(var(--tilt-tape));
+      clip-path: polygon(3% 0, 98% 0, 100% 34%, 98% 60%, 100% 100%, 2% 100%, 0 66%, 2% 36%);
+    }
+    .exercise h3 { margin: 0 0 var(--grid); font: inherit; font-weight: 500; }
+    .question-text { position: relative; display: block; min-width: 0; overflow-wrap: anywhere; }
+    .reading-done { display: inline-flex; align-items: center; gap: var(--space-2); }
+    .reading-done svg { width: var(--space-6); height: var(--space-6); }
+    .question-arrow { display: none; }
+    [data-layout="desktop"] .exercise h3 { display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr); column-gap: var(--space-2); }
+    [data-layout="desktop"] .question-arrow {
+      display: block;
+      width: 100%;
+      height: var(--grid);
+    }
+    .reading-done path, .question-arrow path {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: var(--pen-circle-width);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    [data-handoff] .reading-done path { animation: trace var(--dur-check) var(--ease-press) both; }
+    [data-layout="mobile"][data-handoff] .reading-done path { animation-duration: 220ms; }
+    [data-handoff] .question-arrow path { animation: trace var(--dur-sweep) var(--ease-press) var(--dur-press) both; }
+    @keyframes trace {
+      from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+      to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+    }
+    .ink {
+      position: absolute;
+      inset-block-start: calc(100% + var(--space-1));
+      inset-inline-start: 0;
+      display: block;
+      width: min(60%, var(--space-16));
+      height: var(--pen-circle-width);
+      border-radius: 48% 42% 50% 40%;
+      background: var(--ink-soft);
+      transform-origin: left center;
+    }
+    [data-ink] .ink { animation: underline var(--dur-card) var(--ease-press) both; }
+    [data-layout="desktop"] .ink { display: none; }
+    @keyframes underline { from { transform: scaleX(0); } }
+    .choice {
+      display: grid;
+      grid-template-columns: var(--space-6) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-2);
+      width: 100%;
+      min-height: calc(2 * var(--grid));
+      padding: 0 0 var(--grid);
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: start;
+    }
+    .choice span:first-child { position: relative; text-align: center; font-family: Caveat, cursive; }
+    .choice[data-result="correct"] span:first-child::after {
+      position: absolute;
+      inset: 0;
+      border: var(--pen-circle-width) solid var(--ink);
+      border-radius: 52% 47% 54% 46%;
+      content: "";
+    }
+    .choice[data-result="wrong"] span:last-child { text-decoration: line-through; }
+    .feedback { margin-block-start: var(--space-2); }
+    .feedback:empty { margin: 0; }
+    .actions { align-items: flex-start; row-gap: 0; margin-block-start: var(--grid); }
+    .lesson .actions { min-height: calc(2 * var(--grid)); }
+    .primary {
+      position: relative;
+      isolation: isolate;
+      min-height: var(--tap-min);
+      padding-inline: var(--space-4);
+      border: 0;
+      background: transparent;
+      color: var(--on-ink);
+      transform: rotate(var(--tilt-tape));
+    }
+    .primary::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: var(--ink);
+      clip-path: polygon(2% 0, 98% 0, 100% 28%, 97% 52%, 100% 80%, 98% 100%, 2% 100%, 0 76%, 3% 46%, 0 18%);
+      content: "";
+    }
+    .quiet { display: flex; align-items: flex-start; min-height: calc(2 * var(--grid)); text-decoration: underline; }
+    @media (min-width: 48rem) {
+      .board[data-layout="desktop"] {
+        --grid: var(--grid-desktop);
+        --baseline: var(--rule-baseline-desktop);
+        padding: var(--space-6);
+      }
+      [data-layout="desktop"] .lesson, [data-layout="desktop"] .deck { padding-inline: var(--space-8); }
+      [data-layout="desktop"] .lesson { padding-inline-start: var(--content-inset-desktop); }
+      [data-layout="desktop"] .lesson::before { left: var(--margin-line-desktop); }
+      [data-layout="desktop"] .tape { left: var(--space-8); }
+      [data-layout="desktop"] .ruled { font-size: var(--font-question-desktop); }
+      [data-layout="desktop"] .lesson-note, [data-layout="desktop"] .feedback, [data-layout="desktop"] .reading-done > span {
+        transform: translateY(calc(-2 * var(--border-thin)));
+      }
+      [data-layout="desktop"] h2 { font-size: var(--font-title-desktop); line-height: var(--line-title-desktop); }
+    }
+    @media (max-width: 45rem) {
+      [data-layout="desktop"] .lesson, [data-layout="desktop"] .deck { padding-inline: var(--space-3); }
+      [data-layout="desktop"] .lesson::before { display: none; }
+      [data-layout="desktop"] .binding { width: var(--space-4); }
+      [data-layout="desktop"] .choice { grid-template-columns: var(--space-3) minmax(0, 1fr); gap: var(--space-1); }
+      [data-layout="desktop"] .ruled { overflow-wrap: anywhere; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-ink] .ink, [data-handoff] .reading-done path, [data-handoff] .question-arrow path { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="masthead">
+        <img class="logo" src="../../public/brand/grasp-logo.svg" alt="Grasp">
+        <span>Maquette de référence · Lot 2b</span>
+      </div>
+      <h1>De la leçon aux cartes</h1>
+      <p class="intro">Choisis un format, puis appuie sur « J’ai lu ».</p>
+    </header>
+    <div class="tools">
+      <fieldset>
+        <legend>Format</legend>
+        <button type="button" data-layout-choice="mobile" aria-pressed="true">Mobile</button>
+        <button type="button" data-layout-choice="desktop" aria-pressed="false">Desktop</button>
+      </fieldset>
+    </div>
+    <p class="gesture-note" id="gesture-note"></p>
+
+    <div class="workspace" id="workspace">
+      <section class="board" id="board" data-layout="mobile" aria-label="Leçon et exercice">
+        <div class="reader" id="reader">
+          <article class="lesson ruled" id="lesson">
+            <p class="meta">Leçon 1 sur 5 · 3 min</p>
+            <h2 tabindex="-1" id="title">Pourquoi Rome payait la soie à prix d’or</h2>
+            <div class="passage-frame" id="passage-frame">
+              <div class="passage" id="passage">
+                <p>Au Ier siècle, les riches Romaines s’arrachent une étoffe venue du bout du monde. Personne à Rome ne sait comment on la fabrique. Pline l’Ancien croit qu’on la récolte sur les feuilles des arbres.</p>
+                <p>En Chine, c’est un secret bien gardé. <mark>La soie vient d’un ver qu’on élève et qu’on nourrit de mûrier.</mark> Tant que ce secret tient, la Chine fixe le prix.</p>
+              </div>
+              <p class="lesson-note" id="lesson-note" hidden>De mémoire, cette fois.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="primary" id="read">J’ai lu</button>
+              <span class="reading-done" id="reading-done" hidden>
+                <svg viewBox="0 0 18 18" aria-hidden="true"><path pathLength="1" d="M3 9.5 L7 13.5 L15 3"/></svg>
+                <span>Lu</span>
+              </span>
+            </div>
+          </article>
+          <div class="binding" id="binding" aria-hidden="true"></div>
+          <article class="deck ruled" id="deck">
+            <span class="tape">Route de la soie</span>
+            <h2>Carte de révision</h2>
+            <p class="deck-note" id="deck-note">À toi après la lecture.</p>
+            <div class="exercise" id="exercise" hidden>
+              <h3 tabindex="-1" id="question">
+                <svg class="question-arrow" viewBox="0 0 34 24" aria-hidden="true"><path pathLength="1" d="M2 15 C10 17 20 14 31 12 M24 7 L31 12 L26 18"/></svg>
+                <span class="question-text">Pourquoi Rome payait-elle la soie si cher ?<span class="ink" aria-hidden="true"></span></span>
+              </h3>
+              <button type="button" class="choice" data-answer="local"><span>1</span><span>Rome en fabriquait très peu.</span></button>
+              <button type="button" class="choice" data-answer="secret"><span>2</span><span>La Chine gardait secret l’élevage des vers à soie.</span></button>
+              <button type="button" class="choice" data-answer="plant"><span>3</span><span>La soie venait d’une plante rare.</span></button>
+              <button type="button" class="choice" data-answer="ban"><span>4</span><span>Rome avait interdit le commerce de la soie.</span></button>
+              <p class="feedback" aria-live="polite" id="feedback"></p>
+            </div>
+            <div class="actions">
+              <button type="button" class="quiet" id="reread" hidden>Revoir le passage</button>
+              <button type="button" class="quiet" id="replay" hidden>Rejouer</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const board = document.querySelector("#board");
+    const workspace = document.querySelector("#workspace");
+    const reader = document.querySelector("#reader");
+    const lesson = document.querySelector("#lesson");
+    const passage = document.querySelector("#passage");
+    const passageFrame = document.querySelector("#passage-frame");
+    const lessonNote = document.querySelector("#lesson-note");
+    const deck = document.querySelector("#deck");
+    const deckNote = document.querySelector("#deck-note");
+    const exercise = document.querySelector("#exercise");
+    const binding = document.querySelector("#binding");
+    const read = document.querySelector("#read");
+    const readingDone = document.querySelector("#reading-done");
+    const reread = document.querySelector("#reread");
+    const replay = document.querySelector("#replay");
+    const feedback = document.querySelector("#feedback");
+    const gestureNote = document.querySelector("#gesture-note");
+    const layouts = [...document.querySelectorAll("[data-layout-choice]")];
+    const options = [...document.querySelectorAll("[data-answer]")];
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let phase = "reading";
+    let answered = false;
+    let busy = false;
+    let markingRead = false;
+
+    function sync() {
+      const inRecall = phase === "quiz";
+      passageFrame.toggleAttribute("data-masked", inRecall);
+      passage.inert = inRecall || busy;
+      lessonNote.hidden = !inRecall;
+      exercise.hidden = phase === "reading";
+      exercise.inert = busy;
+      deckNote.hidden = phase !== "reading";
+      read.hidden = inRecall || markingRead;
+      readingDone.hidden = !read.hidden;
+      read.textContent = phase === "review" ? "Revenir à la carte" : "J’ai lu";
+      reread.hidden = !inRecall || !answered;
+      replay.hidden = phase === "reading";
+      for (const button of [read, reread, replay, ...layouts]) button.disabled = busy;
+    }
+
+    function reset() {
+      phase = "reading";
+      answered = false;
+      board.removeAttribute("data-handoff");
+      exercise.removeAttribute("data-ink");
+      feedback.textContent = "";
+      options.forEach(button => {
+        delete button.dataset.result;
+        button.removeAttribute("aria-disabled");
+        const marked = button.querySelector("mark");
+        if (marked) marked.replaceWith(marked.textContent);
+      });
+      sync();
+    }
+
+    function updateView(layout) {
+      board.dataset.layout = layout;
+      workspace.dataset.layout = layout;
+      layouts.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.layoutChoice === layout)));
+      gestureNote.textContent = layout === "desktop"
+        ? "Après « J’ai lu », le carnet se centre et le crayon guide vers la fiche à droite."
+        : "La coche confirme la lecture, puis la vue descend vers la fiche.";
+      reset();
+    }
+
+    function goTo(page, control, centerBook = false) {
+      control.focus({ preventScroll: true });
+      const behavior = reducedMotion.matches ? "instant" : "smooth";
+      if (board.dataset.layout === "desktop" && centerBook) {
+        const height = board.getBoundingClientRect().height;
+        const viewport = document.documentElement.clientHeight;
+        board.scrollIntoView({ block: height <= viewport ? "center" : "start", inline: "nearest", behavior });
+      } else if (board.dataset.layout === "mobile") {
+        page.scrollIntoView({ block: "start", behavior });
+      } else {
+        control.scrollIntoView({ block: "nearest", behavior });
+      }
+    }
+
+    async function moveTo(nextPhase) {
+      if (busy) return;
+      const firstRead = phase === "reading";
+      const toCard = nextPhase === "quiz";
+      const desktop = board.dataset.layout === "desktop";
+      const motion = !reducedMotion.matches;
+      if (!toCard) board.removeAttribute("data-handoff");
+      busy = true;
+      markingRead = toCard && !desktop;
+      if (firstRead && !desktop) board.setAttribute("data-handoff", "");
+      sync();
+      if (motion && toCard) {
+        const fade = passage.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: desktop ? 260 : 220, easing: "ease-out", fill: "forwards"
+        });
+        await fade.finished;
+        phase = nextPhase;
+        sync();
+        fade.cancel();
+      } else {
+        phase = nextPhase;
+        sync();
+        if (motion) {
+          passage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+        }
+      }
+      busy = false;
+      markingRead = false;
+      sync();
+      if (firstRead && desktop) board.setAttribute("data-handoff", "");
+      if (firstRead && !desktop) exercise.setAttribute("data-ink", "");
+      goTo(toCard ? deck : lesson, document.querySelector(toCard ? "#question" : "#title"), firstRead);
+    }
+
+    layouts.forEach(button => button.addEventListener("click", () => {
+      updateView(button.dataset.layoutChoice);
+    }));
+    read.addEventListener("click", () => moveTo("quiz"));
+    reread.addEventListener("click", () => moveTo("review"));
+    replay.addEventListener("click", () => {
+      reset();
+      goTo(lesson, read);
+    });
+    options.forEach(button => button.addEventListener("click", () => {
+      if (busy || phase !== "quiz" || answered) return;
+      answered = true;
+      const correct = options.find(option => option.dataset.answer === "secret");
+      correct.dataset.result = "correct";
+      const text = correct.lastElementChild;
+      const mark = document.createElement("mark");
+      mark.textContent = text.textContent;
+      text.replaceChildren(mark);
+      if (button !== correct) button.dataset.result = "wrong";
+      feedback.textContent = button === correct
+        ? "Bien vu. Tant que le procédé restait secret, la Chine pouvait fixer le prix."
+        : "Presque. Le secret de fabrication donnait à la Chine la maîtrise du prix.";
+      options.forEach(option => option.setAttribute("aria-disabled", "true"));
+      sync();
+      reread.focus({ preventScroll: true });
+    }));
+
+    new ResizeObserver(() => {
+      if (board.dataset.layout !== "desktop") return;
+      const grid = parseFloat(getComputedStyle(lesson).lineHeight);
+      const count = Math.max(0, Math.floor((reader.clientHeight - grid) / grid));
+      if (binding.childElementCount === count) return;
+      binding.replaceChildren(...Array.from({ length: count }, () => {
+        const ring = document.createElement("span");
+        ring.className = "ring";
+        return ring;
+      }));
+    }).observe(reader);
+
+    const initialLayout = matchMedia("(min-width: 64rem)").matches ? "desktop" : "mobile";
+    updateView(initialLayout);
+  </script>
+</body>
+</html>

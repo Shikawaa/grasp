@@ -142,7 +142,7 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 **F5. Leçon quotidienne**
 - Une leçon par jour, d'environ 3 minutes (350 à 450 mots) : une accroche (une question ou une scène), une seule idée, un exemple concret, et pourquoi ça compte.
 - L'idée clé est surlignée dans le texte.
-- **« J'ai lu »** : la leçon se cache (la page se tourne sur mobile, un rabat la recouvre sur desktop), puis 2 ou 3 cartes suivent. Une fois la réponse donnée, « Revoir le passage » redevient disponible.
+- **« J’ai lu »** : le texte de la leçon s’estompe et les cartes s’activent. La vue descend vers les cartes sur mobile et se recentre sur le carnet sur desktop. Une fois la réponse donnée, « Revoir le passage » rouvre le texte sans réinitialiser la carte.
 - **Après les cartes** : l'avis sur la leçon, puis la fiche « Demain », avec le titre d'accroche de la leçon suivante.
 - **« Lire la leçon suivante maintenant »** débloque la suite pour ceux qui veulent aller plus vite.
 - La progression est visible (« Leçon 2 sur 5 »). Les titres des leçons suivantes, eux, restent cachés.

@@ -230,3 +230,87 @@ test("les libellés accessibles et les pluriels restent complets en anglais", as
   await expect(page.getByText("0 answers out of 9", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: /Memory.*4.*5/ })).toHaveCount(17);
 });
+
+for (const copy of [
+  { locale: "fr", read: "J’ai lu", reread: "Revoir le passage", passage: /Au Ier siècle/ },
+  { locale: "en", read: "I’ve read it", reread: "Revisit the passage", passage: /In the first century/ },
+] as const) {
+  test(`les textes, lignes et tracés du carnet restent séparés en ${copy.locale}`, async ({ page }) => {
+    await page.context().addCookies([{ name: "lang", url: "http://127.0.0.1:3100", value: copy.locale }]);
+
+    for (const width of [320, 375, 768, 1024, 1440, 2560]) {
+      await test.step(`${width} px`, async () => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/styleguide");
+        await page.evaluate(() => document.fonts.ready);
+        const book = page.locator("[data-read-book]");
+        const passage = book.getByText(copy.passage);
+        await expect(passage).toBeVisible();
+        await book.getByRole("button", { name: copy.read, exact: true }).click();
+        await expect(book).toHaveAttribute("data-phase", "recall");
+        await expect(passage).toBeHidden();
+        await book.locator("article").nth(1).getByRole("button").first().click();
+
+        const geometry = await book.evaluate((book, desktop) => {
+          const [lesson, card] = book.querySelectorAll("article");
+          const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const token = (name: string) => parseFloat(getComputedStyle(book).getPropertyValue(name)) * rootSize;
+          const pitch = token(desktop ? "--grid-desktop" : "--grid-mobile");
+          const offset = token(desktop ? "--rule-baseline-desktop" : "--rule-baseline-mobile");
+          const baselines = [lesson, card].flatMap((leaf) => {
+            const origin = leaf.getBoundingClientRect().top + leaf.clientTop + offset;
+            const labels = leaf.querySelectorAll("p, h3, h4 > span:last-child, button > span:last-child, [data-read-mark] > span");
+            return Array.from(labels).filter((label) =>
+              label.textContent?.trim() && label.getClientRects().length &&
+              !label.closest("[inert]") && getComputedStyle(label).visibility === "visible"
+            ).map((label) => {
+              const marker = document.createElement("span");
+              marker.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+              label.prepend(marker);
+              const distance = marker.getBoundingClientRect().top - origin;
+              marker.remove();
+              return {
+                text: label.textContent?.trim(),
+                error: Math.abs(distance - Math.round(distance / pitch) * pitch) / (rootSize / 16),
+              };
+            });
+          });
+          const question = card.querySelector("h4 > span:last-child");
+          const arrow = card.querySelector("[data-hand-arrow]");
+          const circle = card.querySelector('[data-answer="correct"] [data-pen-circle] path');
+          const correctText = card.querySelector('[data-answer="correct"] > span:last-child');
+          const heading = card.querySelector("h3");
+          const tape = card.querySelector("[data-cut]");
+          if (!question?.firstChild || !arrow || !circle || !correctText || !heading || !tape) {
+            throw new Error("Éléments du carnet manquants");
+          }
+          const text = document.createRange();
+          text.selectNodeContents(question.firstChild);
+          return {
+            arrowGap: text.getBoundingClientRect().left -
+              Math.max(...Array.from(arrow.querySelectorAll("path"), path => path.getBoundingClientRect().right)),
+            arrowVisible: arrow.getClientRects().length > 0,
+            baselines,
+            circleGap: correctText.getBoundingClientRect().left - circle.getBoundingClientRect().right,
+            tapeGap: heading.getBoundingClientRect().top - tape.getBoundingClientRect().bottom,
+            width: document.documentElement.scrollWidth,
+          };
+        }, width >= 1024);
+
+        expect(geometry.width).toBe(width);
+        expect(geometry.arrowVisible).toBe(width >= 1024);
+        if (geometry.arrowVisible) expect(geometry.arrowGap).toBeGreaterThanOrEqual(8);
+        expect(geometry.circleGap).toBeGreaterThan(0);
+        expect(geometry.tapeGap).toBeGreaterThan(0);
+        expect(geometry.baselines.length).toBeGreaterThanOrEqual(8);
+        for (const { text, error } of geometry.baselines) {
+          expect(error, text).toBeLessThanOrEqual(2.5);
+        }
+
+        await book.getByRole("button", { name: copy.reread, exact: true }).click();
+        await expect(passage).toBeVisible();
+        await expect(book.locator('[data-answer="correct"]')).toHaveCount(1);
+      });
+    }
+  });
+}

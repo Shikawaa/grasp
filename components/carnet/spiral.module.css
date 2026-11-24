@@ -1,0 +1,23 @@
+.spiral {
+  display: none;
+}
+
+@media (--desktop) {
+  .spiral {
+    position: absolute;
+    z-index: 1;
+    inset-block: var(--grid-desktop);
+    left: 50%;
+    display: block;
+    width: var(--space-8);
+    transform: translateX(-50%);
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse var(--space-3) var(--space-1) at 50% 50%,
+        transparent 67%, var(--ink-faint) 78% 96%, transparent),
+      radial-gradient(circle var(--space-1) at 14% 54%, var(--desk) 75%, transparent),
+      radial-gradient(circle var(--space-1) at 86% 54%, var(--desk) 75%, transparent);
+    background-size: 100% var(--grid-desktop);
+    background-repeat: repeat-y;
+  }
+}
