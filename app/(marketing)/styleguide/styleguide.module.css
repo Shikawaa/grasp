@@ -1,6 +1,7 @@
 .main {
   display: grid;
   min-height: var(--viewport-height);
+  overflow-x: clip;
   gap: var(--space-12);
   padding: var(--space-6) var(--landing-inline) var(--space-16);
   background: var(--paper);

@@ -11,6 +11,7 @@
 --disabled-opacity
 --draw-path-length
 --dur-card
+--dur-card-enter
 --dur-check
 --dur-circle
 --dur-page
@@ -138,6 +139,8 @@
 --tilt-card
 --tilt-card-back
 --tilt-card-back-phone
+--tilt-card-exit
+--tilt-card-fade
 --tilt-card-front
 --tilt-tape
 --tilt-tape-1

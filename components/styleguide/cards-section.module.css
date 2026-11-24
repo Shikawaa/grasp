@@ -1,0 +1,54 @@
+.section,
+.layout,
+.references {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.heading h2,
+.reference h3 {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 500;
+}
+
+.heading h2 {
+  font-size: var(--font-title-mobile);
+  line-height: var(--line-title-mobile);
+}
+
+.heading p,
+.reference p {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  line-height: var(--grid-mobile);
+}
+
+.reference {
+  padding: 0 0 var(--space-4);
+  border-bottom: var(--border-thin) dashed var(--edge);
+}
+
+.reference h3 {
+  font-size: var(--font-question-mobile);
+}
+
+.reference code {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--font-meta-mobile);
+}
+
+@media (--desktop) {
+  .layout {
+    grid-template-columns: minmax(0, var(--review-card-width)) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-12);
+  }
+
+  .heading h2 {
+    font-size: var(--font-title-desktop);
+    line-height: var(--line-title-desktop);
+  }
+}

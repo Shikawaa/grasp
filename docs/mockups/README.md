@@ -14,6 +14,7 @@ Ces fichiers HTML sont les maquettes validées de Grasp V2. Ouvre-les d'un doubl
 | `06-premier-jour-et-landing-mobile.html` | Aujourd'hui le premier jour (objectif atteint, fiche « Demain ») et landing mobile |
 | `07-desktop-lecon-et-landing.html` | Desktop : carnet ouvert en double page, spirale, intercalaires, rabat « J'ai lu », puis landing desktop |
 | `08-landing-provisoire.html` | Page d'accueil provisoire complète et responsive : premier écran sur toute la hauteur, « la suite, par ici », mur de thèmes, « Comment ça marche » avec son chemin au crayon, pied de page neutre, agrandissement proportionnel sur grand écran. **C'est la référence de la landing** : elle remplace la partie landing des maquettes 06 et 07 |
+| `09-cartes-interactives.html` | Série jouable : QCM, texte à trous et vrai ou faux. Référence pour le numéro entouré, le rythme et le fondu du passage à la carte suivante. |
 
 **Simplifications propres aux maquettes** (à ne pas reproduire telles quelles) :
 - Les couleurs, tailles et durées sont écrites en dur. Dans l'app, elles passent toutes par les tokens de `DESIGN.md`.

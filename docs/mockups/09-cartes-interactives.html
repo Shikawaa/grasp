@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grasp — Maquette des cartes interactives</title>
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:wght@400;500&family=Geist:wght@400;500&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --theme: var(--highlight-butter);
+      --grid: var(--grid-mobile);
+      --baseline: var(--rule-baseline-mobile);
+    }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 var(--font-form-mobile)/1.5 Geist, system-ui, sans-serif;
+    }
+    main { max-width: var(--page-width); margin-inline: auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+    button, input { color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button:disabled, button[aria-disabled="true"] { cursor: default; }
+    :focus-visible { outline: var(--pen-circle-width) dashed var(--ink); outline-offset: var(--focus-offset); }
+    h1, h2, p { margin: 0; }
+    h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; }
+    h1 { font-size: var(--font-display-fluid); line-height: var(--line-display-fluid); }
+    h2 { font-size: var(--font-title-mobile); line-height: var(--line-title-mobile); }
+    .masthead, .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      color: var(--ink-soft);
+      font-size: var(--font-meta-mobile);
+    }
+    .masthead { padding-block-end: var(--space-6); }
+    .logo { display: block; height: var(--logo-height); }
+    .intro { margin-block: var(--space-2) var(--space-4); color: var(--ink-soft); }
+    .layout { display: grid; gap: var(--space-6); align-items: start; }
+    .layout > * { min-width: 0; }
+    .jump { display: flex; flex-wrap: wrap; column-gap: var(--space-4); margin-block-end: var(--space-4); }
+    .jump button, .secondary {
+      min-height: var(--tap-min);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-underline-offset: var(--space-1);
+    }
+    .jump button { color: var(--ink-soft); font-size: var(--font-meta-desktop); }
+    .jump button[aria-current="step"] { color: var(--ink); text-decoration: underline var(--theme) var(--pen-strike-width); }
+    .secondary { text-decoration: underline; }
+    .stage { padding: var(--space-4) var(--space-2) var(--space-2); margin-inline: calc(-1 * var(--space-2)); }
+    .sheet {
+      position: relative;
+      min-width: 0;
+      padding: var(--grid) var(--space-4) var(--grid) var(--content-inset-mobile);
+      border: var(--border-thin) solid var(--edge);
+      border-radius: var(--radius-page);
+      background: repeating-linear-gradient(to bottom, transparent 0 var(--baseline),
+        var(--rule) var(--baseline) calc(var(--baseline) + var(--border-thin)),
+        transparent calc(var(--baseline) + var(--border-thin)) var(--grid)) var(--page);
+      font: 400 var(--font-question-mobile)/var(--grid) Fraunces, Georgia, serif;
+    }
+    .sheet::before {
+      position: absolute;
+      inset: 0 auto 0 var(--margin-line-mobile);
+      width: var(--pen-circle-width);
+      background: var(--theme);
+      content: "";
+      pointer-events: none;
+    }
+    .card {
+      --visible-exit-distance: var(--space-2);
+      --visible-exit-tilt: -1deg;
+      touch-action: pan-y;
+      transition: transform var(--dur-press) var(--ease-press), opacity var(--dur-press) var(--ease-press);
+    }
+    .card[data-ready="true"] { cursor: grab; }
+    .card.dragging {
+      cursor: grabbing;
+      user-select: none;
+      transition: none;
+      transform: translateX(var(--drag, 0px));
+      opacity: var(--drag-opacity, 1);
+    }
+    .card.leaving { animation: leave 600ms cubic-bezier(.42, 0, .7, 1) both; }
+    .card.arriving { animation: arrive 480ms cubic-bezier(.22, .61, .36, 1) both; }
+    @keyframes leave {
+      from { transform: translateX(var(--drag, 0px)) rotate(0deg); opacity: var(--drag-opacity, 1); }
+      66% {
+        transform: translateX(min(var(--drag, 0px), calc(-1 * var(--visible-exit-distance)))) rotate(var(--visible-exit-tilt));
+        opacity: 0;
+      }
+      to { transform: translateX(-115%) rotate(-10deg); opacity: 0; }
+    }
+    @keyframes arrive {
+      from { transform: translateX(var(--space-4)); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .tape {
+      position: absolute;
+      top: calc(-1 * var(--space-3));
+      left: var(--content-inset-mobile);
+      padding: 0 var(--space-4);
+      transform: rotate(var(--tilt-tape-1));
+      background: var(--theme);
+      clip-path: polygon(3% 0, 98% 0, 100% 34%, 98% 60%, 100% 100%, 2% 100%, 0 66%, 2% 36%);
+    }
+    .note, .tape, .primary, .secondary { font: 500 var(--font-note-mobile)/var(--grid) Caveat, cursive; }
+    .meta { font-family: Geist, system-ui, sans-serif; line-height: var(--grid); }
+    .question { margin-block: var(--grid); font-size: inherit; line-height: inherit; }
+    .answers { display: grid; gap: var(--space-1); }
+    .answers.binary { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-block-end: var(--grid); }
+    .choice {
+      display: grid;
+      grid-template-columns: var(--space-6) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-2);
+      width: 100%;
+      min-height: var(--tap-min);
+      padding: var(--space-3) 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+    button.choice:not([aria-disabled="true"]):hover .answer-text { text-decoration: underline var(--pencil); text-underline-offset: var(--space-1); }
+    .binary .choice { display: block; width: auto; min-width: var(--tap-min); text-align: center; font-size: var(--font-answer-mobile); }
+    .number, .answer-body, .binary .answer-text { position: relative; }
+    .number { text-align: center; font-family: Caveat, cursive; }
+    .answer-body { width: fit-content; max-width: 100%; }
+    .correct .answer-text, .solution {
+      background: linear-gradient(transparent 40%, var(--theme) 40% 94%, transparent 94%);
+      border-radius: var(--radius-highlight);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .wrong .answer-text { text-decoration: line-through var(--pen-strike-width); }
+    .correct .number::after,
+    .binary .correct .answer-text::after {
+      position: absolute;
+      inset: 0 calc(-1 * var(--space-1));
+      border: var(--pen-circle-width) solid var(--ink);
+      border-radius: 47% 54% 46% 52% / 54% 48% 58% 45%;
+      transform: rotate(var(--tilt-tape-1));
+      pointer-events: none;
+      content: "";
+    }
+    .reason-group { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+    .reason-group:disabled { opacity: .35; }
+    .reason-group legend { padding: 0; }
+    .fill {
+      width: 9ch;
+      max-width: 100%;
+      min-height: var(--tap-min);
+      border: 0;
+      border-bottom: var(--pen-circle-width) dashed var(--ink-soft);
+      background: transparent;
+    }
+    .fill::placeholder { color: var(--ink-soft); }
+    .feedback { margin-block-start: var(--space-2); }
+    .feedback:empty { margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-3); }
+    .primary {
+      min-height: var(--tap-min);
+      min-width: 9rem;
+      padding-inline: var(--space-4);
+      border: 0;
+      background: var(--ink);
+      color: var(--on-ink);
+      transform: rotate(var(--tilt-tape));
+      clip-path: polygon(2% 0, 98% 0, 100% 28%, 97% 52%, 100% 80%, 98% 100%, 2% 100%, 0 76%, 3% 46%, 0 18%);
+    }
+    .primary:focus-visible { clip-path: none; }
+    .primary:disabled { opacity: var(--disabled-opacity); }
+    .action-hint { color: var(--ink-soft); }
+    .action-hint, .sample small { font-size: var(--font-meta-desktop); }
+    .sample { padding-block-start: var(--space-4); border-top: var(--border-thin) dashed var(--pencil); }
+    .sample .sheet { max-width: var(--review-card-width-compact); margin-block-start: var(--space-4); padding-block: var(--space-2); }
+    .sample small { display: block; margin-block-start: var(--space-2); color: var(--ink-soft); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (min-width: 54rem) {
+      .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-12); }
+      .sample { padding: var(--space-2) 0 0 var(--space-6); border-top: 0; border-left: var(--border-thin) dashed var(--pencil); }
+    }
+    @media (min-width: 64rem) {
+      :root { --grid: var(--grid-desktop); --baseline: var(--rule-baseline-desktop); }
+      main { padding-inline: var(--space-8); }
+      .sheet { font-size: var(--font-question-desktop); }
+      .card { --visible-exit-distance: var(--space-8); --visible-exit-tilt: -3deg; }
+      .note, .tape { font-size: var(--font-note-desktop); }
+      h2 { font-size: var(--font-title-desktop); line-height: var(--line-title-desktop); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card.dragging { transform: none; opacity: 1; }
+      .card.leaving { animation: fade-out var(--dur-reduced) both; }
+      .card.arriving { animation: fade-in var(--dur-reduced) both; }
+      @keyframes fade-out { to { opacity: 0; } }
+      @keyframes fade-in { from { opacity: 0; } }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="masthead">
+        <img class="logo" src="../../public/brand/grasp-logo.svg" alt="Grasp">
+        <span>Maquette validée · Lot 2b</span>
+      </div>
+      <h1>Les cartes du carnet</h1>
+      <p class="intro">Réponds au QCM, puis appuie sur « Continuer » ou glisse la carte pour essayer la transition.</p>
+    </header>
+
+    <div class="layout">
+      <section aria-label="Série à jouer">
+        <nav class="jump" aria-label="Cartes de la maquette">
+          <button type="button" data-card="0">QCM</button>
+          <button type="button" data-card="1">Texte à trous</button>
+          <button type="button" data-card="2">Vrai ou faux</button>
+        </nav>
+        <div class="stage">
+          <article class="sheet card" id="card" aria-labelledby="question">
+            <span class="tape">Route de la soie</span>
+            <header class="meta"><span id="kind"></span><span id="progress"></span></header>
+            <h2 class="question" id="question" tabindex="-1"></h2>
+            <div id="exercise"></div>
+            <p class="note feedback" id="feedback" aria-live="polite"></p>
+          </article>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" id="primary" aria-describedby="hint">Continuer</button>
+          <p class="action-hint" id="hint"></p>
+        </div>
+      </section>
+
+      <aside class="sample" aria-labelledby="sample-title">
+        <h2 id="sample-title">Une réponse sur plusieurs lignes</h2>
+        <div class="sheet">
+          <div class="choice correct">
+            <span class="number">2</span>
+            <span class="answer-body"><span class="answer-text">La Chine gardait secret l’élevage des vers à soie et pouvait ainsi fixer le prix.</span></span>
+          </div>
+        </div>
+        <small>Le numéro est entouré, le texte est surligné sur chaque ligne.</small>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const cards = [
+      {
+        kind: "QCM",
+        question: "Pourquoi Rome payait-elle la soie si cher ?",
+        choices: [
+          "Les Romains savaient la produire, mais en fabriquaient très peu.",
+          "La Chine gardait secret l’élevage des vers à soie et pouvait ainsi fixer le prix.",
+          "La soie venait d’une plante rare qui ne poussait qu’en Chine.",
+          "Rome avait interdit le commerce de la soie avec l’Orient."
+        ],
+        correct: 1,
+        explanation: "Tant que le procédé restait secret, Rome dépendait de la Chine pour s’approvisionner."
+      },
+      {
+        kind: "Texte à trous",
+        question: "Complète la phrase.",
+        before: "Le ver à soie se nourrit de feuilles de",
+        answer: "mûrier",
+        explanation: "Les vers à soie sont élevés et nourris de feuilles de mûrier."
+      },
+      {
+        kind: "Vrai ou faux",
+        question: "Les Romains savaient comment la soie était fabriquée.",
+        choices: ["Vrai", "Faux"],
+        correct: 1,
+        reasons: [
+          "Rome refusait tout commerce avec l’Orient.",
+          "La Chine gardait secret l’élevage du ver à soie.",
+          "La soie venait en réalité d’Inde."
+        ],
+        reason: 1,
+        explanation: "À Rome, Pline l’Ancien croyait qu’on récoltait la soie sur les feuilles des arbres."
+      }
+    ];
+
+    const card = document.querySelector("#card");
+    const exercise = document.querySelector("#exercise");
+    const question = document.querySelector("#question");
+    const feedback = document.querySelector("#feedback");
+    const primary = document.querySelector("#primary");
+    const hint = document.querySelector("#hint");
+    const jump = [...document.querySelectorAll("[data-card]")];
+    const swipeThreshold = 70;
+    let index = 0;
+    let choice = null;
+    let reason = null;
+    let typed = null;
+    let drag = null;
+    let transitioning = false;
+
+    function current() {
+      return cards[index];
+    }
+
+    function isDone() {
+      if (current().answer) return typed !== null;
+      if (current().reasons) return reason !== null;
+      return choice !== null;
+    }
+
+    function normalize(value) {
+      return value.trim().toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "");
+    }
+
+    function options(labels, selected, correct, group, numbered = true) {
+      return labels.map((label, position) => {
+        const status = selected === null ? "" : position === correct ? "correct" : position === selected ? "wrong" : "";
+        const marking = numbered ? `<span class="number" aria-hidden="true">${position + 1}</span>` : "";
+        return `<button class="choice ${status}" type="button" data-group="${group}" data-choice="${position}" aria-disabled="${selected !== null}">
+          ${marking}<span class="answer-body"><span class="answer-text">${label}</span></span>
+        </button>`;
+      }).join("");
+    }
+
+    function updateAction() {
+      const field = exercise.querySelector("#fill");
+      primary.textContent = isDone() ? (index === cards.length - 1 ? "Rejouer la série" : "Continuer") : field ? "Valider" : "Continuer";
+      primary.disabled = transitioning || (!isDone() && !field?.value.trim());
+      hint.textContent = isDone()
+        ? index < cards.length - 1 ? "Glisse vers la gauche ou appuie sur Entrée." : ""
+        : field ? "Écris le mot qui manque." : current().reasons && choice !== null ? "Choisis une raison." : "Choisis une réponse.";
+      card.dataset.ready = String(isDone() && index < cards.length - 1);
+    }
+
+    function drawExercise() {
+      const item = current();
+      if (item.answer) {
+        exercise.innerHTML = typed === null
+          ? `<p><label for="fill">${item.before}</label> <input class="fill" id="fill" type="text" autocomplete="off" placeholder="…">.</p>`
+          : `<p>${item.before} <span id="written"></span>.</p>`;
+        const written = exercise.querySelector("#written");
+        if (written) {
+          if (normalize(typed) === normalize(item.answer)) {
+            written.className = "solution";
+            written.textContent = item.answer;
+          } else {
+            const strike = document.createElement("s");
+            strike.textContent = typed;
+            const solution = document.createElement("span");
+            solution.className = "solution";
+            solution.textContent = item.answer;
+            written.replaceChildren(strike, " ", solution);
+          }
+        }
+      } else {
+        exercise.innerHTML = `<div class="answers ${item.reasons ? "binary" : ""}">${options(item.choices, choice, item.correct, "choice", !item.reasons)}</div>`;
+        if (item.reasons) {
+          exercise.insertAdjacentHTML("beforeend", `<fieldset class="reason-group" ${choice === null ? "disabled" : ""}>
+            <legend class="note">Pourquoi&nbsp;?</legend>
+            <div class="answers">${options(item.reasons, reason, item.reason, "reason")}</div>
+          </fieldset>`);
+        }
+      }
+      updateAction();
+    }
+
+    function show(position, focus = false) {
+      index = position;
+      choice = null;
+      reason = null;
+      typed = null;
+      feedback.textContent = "";
+      document.querySelector("#kind").textContent = current().kind;
+      document.querySelector("#progress").textContent = `${index + 1} / ${cards.length}`;
+      jump.forEach((button, step) => {
+        if (index === step) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+      question.textContent = current().question;
+      drawExercise();
+      if (focus) question.focus({ preventScroll: true });
+    }
+
+    function choose(group, position) {
+      if (transitioning) return;
+      const item = current();
+      if (group === "choice" && choice === null) {
+        choice = position;
+      } else if (group === "reason" && choice !== null && reason === null) {
+        reason = position;
+      } else {
+        return;
+      }
+
+      drawExercise();
+      if (item.reasons && reason === null) {
+        feedback.textContent = choice === item.correct ? "Bien vu. Maintenant, pourquoi ?" : "Pas tout à fait. Mais pourquoi ?";
+        exercise.querySelector('[data-group="reason"]').focus({ preventScroll: true });
+        return;
+      }
+      const correct = choice === item.correct && (!item.reasons || reason === item.reason);
+      feedback.textContent = (correct ? "Bien vu. " : "Presque. ") + item.explanation;
+      primary.focus({ preventScroll: true });
+    }
+
+    function moveNext() {
+      if (transitioning) return;
+      if (!isDone()) {
+        const field = exercise.querySelector("#fill");
+        if (!field?.value.trim()) return;
+        typed = field.value.trim();
+        drawExercise();
+        const correct = normalize(typed) === normalize(current().answer);
+        feedback.textContent = (correct ? "Bien vu. " : "Presque. ") + current().explanation;
+        primary.focus({ preventScroll: true });
+        return;
+      }
+      if (index === cards.length - 1) {
+        show(0, true);
+        return;
+      }
+      transitioning = true;
+      updateAction();
+      card.classList.add("leaving");
+      card.addEventListener("animationend", () => {
+        card.classList.remove("leaving");
+        clearDragStyle();
+        show(index + 1, true);
+        card.classList.add("arriving");
+        card.addEventListener("animationend", () => {
+          card.classList.remove("arriving");
+          transitioning = false;
+          updateAction();
+        }, { once: true });
+      }, { once: true });
+    }
+
+    jump.forEach(button => button.addEventListener("click", () => {
+      if (!transitioning) show(Number(button.dataset.card), true);
+    }));
+    exercise.addEventListener("click", event => {
+      const button = event.target.closest("[data-choice]");
+      if (button) choose(button.dataset.group, Number(button.dataset.choice));
+    });
+    exercise.addEventListener("input", updateAction);
+    primary.addEventListener("click", moveNext);
+    document.querySelector('[aria-label="Série à jouer"]').addEventListener("keydown", event => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (event.key === "Enter" && event.target.id === "fill") {
+        event.preventDefault();
+        moveNext();
+        return;
+      }
+      if (event.target instanceof HTMLInputElement || !card.contains(event.target)) return;
+      if (event.key === "Enter" && isDone()) {
+        event.preventDefault();
+        moveNext();
+      } else if (current().reasons && choice === null && /^[vf]$/i.test(event.key)) {
+        event.preventDefault();
+        choose("choice", event.key.toLowerCase() === "v" ? 0 : 1);
+      } else if (/^[1-4]$/.test(event.key) && !isDone() && !current().answer) {
+        const position = Number(event.key) - 1;
+        if (current().reasons && choice === null) return;
+        if (position >= (current().reasons?.length ?? current().choices.length)) return;
+        event.preventDefault();
+        choose(current().reasons ? "reason" : "choice", position);
+      }
+    });
+
+    card.addEventListener("pointerdown", event => {
+      if (card.dataset.ready !== "true" || transitioning || !event.isPrimary || event.button !== 0) return;
+      if (event.clientX < 24 || event.clientX > innerWidth - 24) return;
+      const gutter = Math.max(0, card.getBoundingClientRect().left - 8);
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, gutter };
+      card.setPointerCapture(event.pointerId);
+      card.classList.add("dragging");
+    });
+    card.addEventListener("pointermove", event => {
+      if (drag?.id !== event.pointerId) return;
+      drag.dx = event.clientX - drag.x;
+      const distance = Math.max(0, -drag.dx);
+      const travel = Math.min(distance * Math.min(1, drag.gutter / swipeThreshold), drag.gutter);
+      card.style.setProperty("--drag", `${-travel}px`);
+      card.style.setProperty("--drag-opacity", String(1 - Math.min(distance / 110, 0.8)));
+    });
+    function clearDragStyle() {
+      card.style.removeProperty("--drag");
+      card.style.removeProperty("--drag-opacity");
+    }
+    function finishDrag(event) {
+      if (drag?.id !== event.pointerId) return;
+      const advance = event.type === "pointerup" && drag.dx < -swipeThreshold && -drag.dx > Math.abs(event.clientY - drag.y);
+      drag = null;
+      card.classList.remove("dragging");
+      if (advance) moveNext();
+      else clearDragStyle();
+    }
+    card.addEventListener("pointerup", finishDrag);
+    card.addEventListener("pointercancel", finishDrag);
+    card.addEventListener("lostpointercapture", finishDrag);
+    show(0);
+  </script>
+</body>
+</html>

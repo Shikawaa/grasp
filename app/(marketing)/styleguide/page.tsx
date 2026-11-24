@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LanguageSwitch } from "@/components/carnet/language-switch";
 import { Logo } from "@/components/carnet/logo";
+import { CardsSection } from "@/components/styleguide/cards-section";
 import { DrawingsSection } from "@/components/styleguide/drawings-section";
 import { PrimitivesSection } from "@/components/styleguide/primitives-section";
 import { ThemeColorsSection } from "@/components/styleguide/theme-colors-section";
@@ -43,6 +44,7 @@ export default async function StyleguidePage() {
       <DrawingsSection copy={dictionary.styleguide} />
       <ThemeColorsSection copy={dictionary.styleguide} locale={locale} />
       <PrimitivesSection copy={dictionary.styleguide} locale={locale} />
+      <CardsSection dictionary={dictionary} locale={locale} />
     </main>
   );
 }

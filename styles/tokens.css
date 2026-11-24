@@ -151,6 +151,8 @@
   --tilt-card-front: -2deg;
   --tilt-card-back: 3.5deg;
   --tilt-card-back-phone: 2deg;
+  --tilt-card-exit: -10deg;
+  --tilt-card-fade: -3deg;
   --viewport-height: 100svh;
   --pencil-path-width: 0.09375rem;
   --draw-path-length: 1000;
@@ -158,7 +160,8 @@
   --dur-check: 350ms;
   --dur-sweep: 450ms;
   --dur-circle: 500ms;
-  --dur-card: 400ms;
+  --dur-card: 600ms;
+  --dur-card-enter: 480ms;
   --dur-page: 500ms;
   --dur-reduced: 150ms;
   --ease-press: ease-out;

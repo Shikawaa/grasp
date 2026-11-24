@@ -127,7 +127,8 @@
 | `--dur-check` | 350 ms | `cubic-bezier(.2,.8,.2,1)` | Coche, trait qui barre |
 | `--dur-sweep` | 450 ms | `cubic-bezier(.2,.8,.2,1)` | Surlignage qui balaie de gauche à droite |
 | `--dur-circle` | 500 ms | ease-out | Trait qui entoure (tracé progressif) |
-| `--dur-card` | 400 ms | `cubic-bezier(.2,.8,.2,1)` | Carte qui s'envole, carte suivante qui arrive |
+| `--dur-card` | 600 ms | `cubic-bezier(.42,0,.7,1)` | Envol de la carte |
+| `--dur-card-enter` | 480 ms | `cubic-bezier(.22,.61,.36,1)` | Arrivée de la carte suivante |
 | `--dur-page` | 500 ms | `cubic-bezier(.2,.8,.2,1)` | Page qui se tourne, rabat |
 | `--ease-pop` | 250 ms | `cubic-bezier(.3,1.6,.5,1)` | Ruban noir qui se soulève à l'appui |
 
@@ -136,7 +137,7 @@
 - **Mauvaise réponse** : le choix est barré d'un trait et passe en `--ink-faint`. 350 ms plus tard, la bonne réponse est entourée et surlignée.
 - **Vrai ou faux** : l'étape « Pourquoi ? » est grisée (opacité 0,35) jusqu'à la première réponse, puis s'active.
 - **Case à cocher** : la coche se trace, et le texte de la tâche est barré.
-- **Carte suivante** : la carte s'envole vers la gauche en tournant de -10°, et la suivante arrive depuis la droite.
+- **Carte suivante** : la carte s’envole vers la gauche vers l’inclinaison `--tilt-card-exit` (−10°), en disparaissant progressivement avant le bord. La carte suivante arrive de la droite en fondu. Le conteneur immédiat laisse la carte dépasser pendant le mouvement. Voir la maquette validée `09-cartes-interactives.html`.
 - **« J'ai lu »** : sur mobile, la page de leçon se tourne vers la gauche. Sur desktop, un rabat de papier glisse sur la page de gauche, avec la note « De mémoire, cette fois ».
 - **Bouton ruban** : à l'appui, il se soulève (rotation de -7°, montée de 5 px) puis se repose.
 - **Attente** : les étapes se cochent au fil de l'eau. Les anecdotes s'enchaînent avec un fondu de 350 ms. Chacune reste affichée au moins 6 secondes, plus 1 seconde par tranche de 12 mots, et un toucher passe à la suivante.
@@ -165,7 +166,7 @@
 | `MemoryMeter` | 5 segments de 16 × 7 px (20 × 8 en desktop) : pleins dans la couleur du thème avec contour `--ink` continu, vides avec contour `--ink` pointillé. Le contour garde au moins 3:1 sur le papier et l'état reste lisible sans couleur. La valeur complète est fournie en texte accessible |
 | `Note` | Annotation manuscrite (tailles `note` et `note-small`) |
 | `ReadCover` | Transition « J'ai lu » : page qui tourne (mobile) ou rabat (desktop). « Revoir le passage » le relève |
-| `CardMcq`, `CardCloze`, `CardTrueFalse` | Cartes-pages : un en-tête (type de carte à gauche, « 1 / 3 » à droite, en `meta`), la question, les réponses, puis le retour manuscrit dans la carte. Chaque réponse a une zone tactile de 44 px minimum. Les réponses ne sont pas des boîtes : ce sont des lignes de texte, qu'on entoure, surligne ou barre |
+| `CardMcq`, `CardCloze`, `CardTrueFalse` | Cartes-pages : un en-tête (type de carte à gauche, « 1 / 3 » à droite, en `meta`), la question, les réponses, puis le retour manuscrit dans la carte. Chaque réponse a une zone tactile de 44 px minimum. Les réponses se présentent en lignes de texte, à entourer, surligner ou barrer. Si une réponse numérotée s’étend sur plusieurs lignes, le cercle entoure son numéro et le surlignage suit chaque ligne |
 | `SwipeContainer` | Porte la carte et gère le balayage |
 | `ProposalCard` | Fiche scotchée : ruban du domaine, titre de l'angle, pitch en `meta`, raison « pour toi » en `note-small`, nombre de leçons. Choisie : elle se redresse, se soulève de 2 px, reçoit une coche dans la marge, et les autres passent à une opacité de 0,55 |
 | `ObjectiveList` | Fiche « Objectif du jour » : un ruban coloré (jamais noir), les tâches à cocher, la durée estimée |
