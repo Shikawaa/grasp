@@ -470,6 +470,34 @@ const rawFr = {
     backToCard: "Revenir à la carte",
     replay: "Rejouer le parcours",
   },
+  notebookGuide: {
+    title: "Navigation du carnet",
+    description: "Choisis une rubrique pour voir quelle page du carnet est ouverte.",
+    label: "Rubriques du carnet",
+    sections: {
+      today: {
+        label: "Aujourd’hui",
+        title: "Ton objectif du jour",
+        summary: "Lis ta leçon et revois 3 cartes.",
+        companionTitle: "À relire",
+        companion: "Pourquoi Rome payait la soie à prix d’or",
+      },
+      themes: {
+        label: "Thèmes",
+        title: "Tes thèmes",
+        summary: "Route de la soie",
+        companionTitle: "Thème en cours",
+        companion: "Leçon 1 sur 5",
+      },
+      capture: {
+        label: "Capturer",
+        title: "Tes captures",
+        summary: "Pourquoi les mûriers sont-ils liés à la soie ?",
+        companionTitle: "Idée à garder",
+        companion: "Comment un ver transforme une feuille en fil.",
+      },
+    },
+  },
   notFound: {
     title: "Cette page n’existe pas.",
     note: "Elle a peut-être été retirée du carnet.",

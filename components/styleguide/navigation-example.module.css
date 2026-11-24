@@ -1,0 +1,70 @@
+.notebook {
+  display: grid;
+  width: min(100%, var(--single-page-width));
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.spread {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.leaf,
+.rightLeaf {
+  --navigation-grid: var(--grid-mobile);
+  min-width: 0;
+  min-height: calc(6 * var(--navigation-grid));
+  font: var(--font-question-mobile)/var(--navigation-grid) var(--font-fraunces), Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.leaf h3,
+.rightLeaf h3 {
+  position: relative;
+  top: calc(-2 * var(--border-thin));
+  margin: 0 0 var(--navigation-grid);
+  font: 500 var(--font-title-mobile)/var(--navigation-grid) var(--font-fraunces), Georgia, serif;
+}
+
+.leaf p,
+.rightLeaf p {
+  margin: 0;
+}
+
+.rightLeaf {
+  display: none;
+}
+
+@media (--desktop) {
+  .notebook {
+    width: min(100%, var(--book-width));
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: start;
+    padding: var(--space-6) var(--space-3) var(--space-6) var(--space-6);
+    border-radius: var(--radius-page);
+    background: var(--desk);
+  }
+
+  .spread {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .leaf,
+  .rightLeaf {
+    --navigation-grid: var(--grid-desktop);
+    min-height: calc(7 * var(--navigation-grid));
+    font-size: var(--font-question-desktop);
+  }
+
+  .leaf h3,
+  .rightLeaf h3 {
+    font-size: var(--font-title-desktop);
+  }
+
+  .rightLeaf {
+    display: block;
+  }
+}

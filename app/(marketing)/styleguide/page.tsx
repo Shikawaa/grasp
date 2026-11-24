@@ -4,6 +4,7 @@ import { LanguageSwitch } from "@/components/carnet/language-switch";
 import { Logo } from "@/components/carnet/logo";
 import { CardsSection } from "@/components/styleguide/cards-section";
 import { DrawingsSection } from "@/components/styleguide/drawings-section";
+import { NavigationExample } from "@/components/styleguide/navigation-example";
 import { PrimitivesSection } from "@/components/styleguide/primitives-section";
 import { ReadExample } from "@/components/styleguide/read-example";
 import { ThemeColorsSection } from "@/components/styleguide/theme-colors-section";
@@ -52,6 +53,7 @@ export default async function StyleguidePage() {
         feedbackCopy={{ correct: dictionary.cards.correct, wrong: dictionary.cards.wrong }}
         themeName={dictionary.cardGuide.theme}
       />
+      <NavigationExample copy={dictionary.notebookGuide} />
     </main>
   );
 }

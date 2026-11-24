@@ -314,3 +314,61 @@ for (const copy of [
     }
   });
 }
+
+for (const copy of [
+  { locale: "fr", today: "Aujourd’hui", themes: "Thèmes", capture: "Capturer" },
+  { locale: "en", today: "Today", themes: "Themes", capture: "Capture" },
+] as const) {
+  test(`la navigation du carnet conserve ses repères en ${copy.locale}`, async ({ page }) => {
+    await page.context().addCookies([{ name: "lang", url: "http://127.0.0.1:3100", value: copy.locale }]);
+    await page.goto("/styleguide");
+    await page.evaluate(() => document.fonts.ready);
+    const book = page.locator("[data-navigation-book]");
+    const mobile = book.locator('[data-notebook-nav="mobile"]');
+    const desktop = book.locator('[data-notebook-nav="desktop"]');
+
+    for (const width of [320, 375, 768, 1024, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const wide = width >= 1024;
+      const visible = wide ? desktop : mobile;
+      await expect(wide ? mobile : desktop).toBeHidden();
+      await expect(visible.getByRole("link")).toHaveCount(3);
+
+      const geometry = await visible.evaluate(nav => {
+        const bounds = Array.from(nav.querySelectorAll("a"), link => link.getBoundingClientRect());
+        const spread = nav.parentElement?.querySelector("[data-navigation-spread]")?.getBoundingClientRect();
+        return {
+          gap: (spread ? bounds[0].left - spread.right : 0),
+          minWidth: Math.min(...bounds.map(box => box.width)),
+          minHeight: Math.min(...bounds.map(box => box.height)),
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      expect(geometry.scrollWidth).toBe(width);
+      expect(geometry.minWidth).toBeGreaterThanOrEqual(wide ? 88 : 44);
+      expect(geometry.minHeight).toBeGreaterThanOrEqual(44);
+      if (wide) expect(geometry.gap).toBeGreaterThanOrEqual(0);
+    }
+
+    for (const width of [375, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const nav = width >= 1024 ? desktop : mobile;
+      const today = nav.getByRole("link", { name: copy.today, exact: true });
+      const themes = nav.getByRole("link", { name: copy.themes, exact: true });
+      await expect(today).toHaveAttribute("aria-current", "location");
+      await today.focus();
+      await page.keyboard.press("Tab");
+      await expect(themes).toBeFocused();
+      await expect(themes).toHaveCSS("outline-style", "dashed");
+      await page.keyboard.press("Enter");
+      await expect(themes).toHaveAttribute("aria-current", "location");
+      await expect(book.locator('[data-navigation-panel="themes"]')).toBeVisible();
+      await nav.getByRole("link", { name: copy.capture, exact: true }).click();
+      await expect(book.locator('[data-navigation-panel="capture"]')).toBeVisible();
+      await page.goBack();
+      await expect(themes).toHaveAttribute("aria-current", "location");
+      await today.click();
+      await expect(book.locator('[data-navigation-panel="today"]')).toBeVisible();
+    }
+  });
+}

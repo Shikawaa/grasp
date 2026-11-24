@@ -1,0 +1,123 @@
+.bottomNav {
+  border-top: var(--border-thin) dashed var(--edge);
+  padding: var(--space-1);
+}
+
+.bottomList,
+.tabList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bottomList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.bottomLink,
+.tabLink {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  text-decoration: none;
+}
+
+.bottomLink:focus-visible,
+.tabLink:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--pen-circle-width) dashed var(--ink);
+  outline-offset: var(--focus-offset);
+}
+
+.bottomLink {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--font-meta-mobile);
+  line-height: var(--line-meta-mobile);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.bottomLink:hover,
+.bottomLink[aria-current] {
+  color: var(--ink);
+}
+
+.bottomLink[aria-current] span {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.icon {
+  width: calc(var(--space-4) + var(--space-1));
+  height: calc(var(--space-4) + var(--space-1));
+  stroke-width: var(--pen-circle-width);
+}
+
+.tabs {
+  display: none;
+}
+
+@media (--desktop) {
+  .bottomNav {
+    display: none;
+  }
+
+  .tabs {
+    display: block;
+    padding-block-start: var(--space-8);
+  }
+
+  .tabList {
+    gap: var(--space-2);
+  }
+
+  .tabLink {
+    position: relative;
+    display: flex;
+    min-width: calc(2 * var(--tap-min));
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--space-3);
+    border: var(--border-thin) solid var(--edge);
+    border-inline-start: 0;
+    border-radius: 0 var(--radius-page) var(--radius-page) 0;
+    background: var(--tab-color);
+    color: var(--ink);
+    font: 500 var(--font-note-small-desktop)/var(--grid-desktop) var(--font-caveat), cursive;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .tabLink[data-destination="today"] {
+    --tab-color: var(--highlight-butter);
+  }
+
+  .tabLink[data-destination="themes"] {
+    --tab-color: var(--highlight-lavender);
+  }
+
+  .tabLink[data-destination="capture"] {
+    --tab-color: var(--highlight-sky);
+  }
+
+  .tabLink[aria-current] {
+    background: var(--page);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .tabLink[aria-current]::before {
+    position: absolute;
+    inset: 0 auto 0 calc(-1 * var(--border-thin));
+    width: var(--border-thin);
+    background: var(--page);
+    content: "";
+  }
+}

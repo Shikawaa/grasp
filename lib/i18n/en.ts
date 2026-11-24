@@ -468,6 +468,34 @@ const rawEn = {
     backToCard: "Back to the card",
     replay: "Replay the example",
   },
+  notebookGuide: {
+    title: "Notebook navigation",
+    description: "Choose a section to see which notebook page is open.",
+    label: "Notebook sections",
+    sections: {
+      today: {
+        label: "Today",
+        title: "Today’s goal",
+        summary: "Read a lesson and review 3 cards.",
+        companionTitle: "Read again",
+        companion: "Why Rome paid a fortune for silk",
+      },
+      themes: {
+        label: "Themes",
+        title: "Your themes",
+        summary: "Silk Road",
+        companionTitle: "Current theme",
+        companion: "Lesson 1 of 5",
+      },
+      capture: {
+        label: "Capture",
+        title: "Your captures",
+        summary: "What do mulberry trees have to do with silk?",
+        companionTitle: "Idea to keep",
+        companion: "How a worm turns a leaf into thread.",
+      },
+    },
+  },
   notFound: {
     title: "This page does not exist.",
     note: "It may have been removed from the notebook.",
