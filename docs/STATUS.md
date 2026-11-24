@@ -4,7 +4,7 @@
 
 - Branche `lot-2`, jamais fusionnée dans `main` sans accord explicite.
 - Lot 2a validé et marqué `v2-lot2a` ; lot 2b en cours.
-- Tracés et primitives `carnet/` validés ; références landing et `/styleguide` actualisées.
+- Tracés, primitives `carnet/` et cartes interactives validés.
 - Références : `docs/SPEC.md` §14, `docs/DESIGN.md`, `docs/VISUAL_TESTS.md` et `docs/mockups/README.md`.
 
 ## Décisions du lot 2
@@ -33,5 +33,7 @@
 
 ## En attente et suite
 
-- Aucune validation en attente pour les tracés et primitives ; aucune référence ne change sans nouvelle validation visuelle.
-- Prochaine action : commencer `components/cards/` dans une nouvelle conversation, sur instruction d’Alexandre.
+- Maquette `09-cartes-interactives.html` validée : numéro entouré, rythme 600/480 ms, disparition en fondu.
+- QCM, texte à trous et vrai/faux en deux temps intégrés en FR/EN dans `/styleguide`. Contrôles ciblés Chromium/WebKit, lint, types, test cloze et build au vert.
+- Références `/styleguide` actualisées après validation. Six comparaisons Chromium au vert, à 375, 768 et 1440 px sur la landing et le guide.
+- Prochaine action : cadrer les composants du carnet encore absents, avant la clôture du lot 2b.
