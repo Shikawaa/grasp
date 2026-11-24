@@ -5,6 +5,7 @@ import { Logo } from "@/components/carnet/logo";
 import { CardsSection } from "@/components/styleguide/cards-section";
 import { DrawingsSection } from "@/components/styleguide/drawings-section";
 import { NavigationExample } from "@/components/styleguide/navigation-example";
+import { PaperGuide } from "@/components/styleguide/paper-guide";
 import { PrimitivesSection } from "@/components/styleguide/primitives-section";
 import { ReadExample } from "@/components/styleguide/read-example";
 import { ThemeColorsSection } from "@/components/styleguide/theme-colors-section";
@@ -54,6 +55,17 @@ export default async function StyleguidePage() {
         themeName={dictionary.cardGuide.theme}
       />
       <NavigationExample copy={dictionary.notebookGuide} />
+      <PaperGuide
+        copy={dictionary.paperGuide}
+        labels={dictionary.styleguide.labels}
+        lesson={{
+          answer: dictionary.cardGuide.mcq.choices[1],
+          note: dictionary.readGuide.fromMemory,
+          question: dictionary.cardGuide.mcq.question,
+          title: dictionary.readGuide.lessonTitle,
+        }}
+        locale={locale}
+      />
     </main>
   );
 }

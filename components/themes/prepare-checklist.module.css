@@ -1,0 +1,31 @@
+.step {
+  display: grid;
+  grid-template-columns: var(--grid-mobile) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-2);
+}
+
+.step p {
+  margin: 0;
+}
+
+.symbol {
+  display: grid;
+  block-size: var(--content-grid);
+  align-items: center;
+}
+
+.symbol svg {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: var(--space-4);
+}
+
+.status {
+  position: absolute;
+  inline-size: var(--border-thin);
+  block-size: var(--border-thin);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

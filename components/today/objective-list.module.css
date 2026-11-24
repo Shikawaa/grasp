@@ -1,0 +1,20 @@
+.tasks.tasks {
+  gap: 0;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: var(--tap-min) minmax(0, 1fr);
+  min-block-size: calc(2 * var(--content-grid));
+  align-items: start;
+  column-gap: var(--space-2);
+}
+
+.task .choice {
+  align-items: flex-start;
+}
+
+.complete {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--pen-strike-width);
+}

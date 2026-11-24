@@ -1,0 +1,15 @@
+.source {
+  display: grid;
+  justify-items: start;
+}
+
+.source a {
+  display: block;
+  min-block-size: calc(2 * var(--content-grid));
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.source p {
+  margin: 0;
+}

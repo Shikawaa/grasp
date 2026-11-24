@@ -1,0 +1,34 @@
+.language-switch {
+  display: flex;
+  align-items: center;
+}
+
+.language-switch {
+  gap: var(--space-3);
+}
+
+.language-switch {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.language-switch form {
+  display: contents;
+}
+
+.language-switch__button {
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.language-switch__button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--highlight-butter);
+  text-decoration-thickness: var(--space-1);
+  text-underline-offset: var(--space-1);
+}

@@ -1,0 +1,81 @@
+.card {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  isolation: isolate;
+}
+
+.card .page {
+  transition: opacity var(--dur-check) ease, transform var(--dur-check) var(--ease-press);
+}
+
+.card[data-selected="true"] .page {
+  transform: translateY(calc(-1 * var(--space-1) / 2));
+}
+
+.card[data-muted="true"] .page {
+  opacity: var(--disabled-opacity);
+}
+
+.card[data-muted="true"] .tape {
+  --tape-opacity: var(--visible-opacity);
+
+  background-color: color-mix(
+    in srgb,
+    var(--page-accent) calc(var(--disabled-opacity) * 100%),
+    var(--page)
+  );
+}
+
+.card .page p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.details {
+  display: grid;
+  gap: var(--content-grid);
+}
+
+.selection {
+  position: relative;
+  min-block-size: var(--content-grid);
+}
+
+.mark {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: calc(100% + var(--space-1));
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+}
+
+.control {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: var(--radius-page);
+  background: transparent;
+  cursor: pointer;
+}
+
+.control:focus-visible {
+  outline: calc(var(--border-thin) * 2) dashed var(--ink);
+  outline-offset: var(--focus-offset);
+}
+
+@media (--phone) {
+  .title {
+    min-block-size: calc(2 * var(--content-grid));
+  }
+}
+
+@media (--reduced-motion) {
+  .card .page {
+    transition: none;
+  }
+
+  .card[data-selected="true"] .page {
+    transform: none;
+  }
+}

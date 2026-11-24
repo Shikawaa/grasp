@@ -18,7 +18,7 @@ for (const viewport of viewports) {
     expect(dimensions.scrollWidth).toBe(dimensions.clientWidth);
 
     const sheets = page.locator("[data-component-sheet]");
-    await expect(sheets).toHaveCount(18);
+    await expect(sheets).toHaveCount(27);
 
     const firstRowTops = await sheets.evaluateAll((elements, columns) =>
       elements.slice(0, columns).map((element) => element.getBoundingClientRect().top),
@@ -147,7 +147,7 @@ test("les couleurs et contrôles réservés au guide sont complets", async ({ pa
   );
   expect(ratios.every((ratio) => ratio >= 4.5)).toBe(true);
 
-  await expect(page.locator("[data-component-sheet] code")).toHaveCount(18);
+  await expect(page.locator("[data-component-sheet] code")).toHaveCount(27);
   const technicalNamesFollowTitles = await page
     .locator("[data-component-sheet] header")
     .evaluateAll((headers) =>
@@ -207,17 +207,18 @@ test("les couleurs et contrôles réservés au guide sont complets", async ({ pa
   }
   await expect(circleSheet.getByText("Incompréhensibilité", { exact: true })).toBeVisible();
   await expect(circleSheet.getByText("Épigraphique", { exact: true })).toBeVisible();
-  const replayButtons = page.getByRole("button", { name: "Rejouer" });
+  const replayButtons = page.getByRole("button", { name: "Rejouer", exact: true });
   await expect(replayButtons).toHaveCount(2);
   await replayButtons.first().click();
   await replayButtons.last().click();
 });
 
 test("les libellés accessibles et les pluriels restent complets en anglais", async ({
+  baseURL,
   page,
 }) => {
   await page.context().addCookies([
-    { name: "lang", url: "http://127.0.0.1:3100", value: "en" },
+    { name: "lang", url: baseURL, value: "en" },
   ]);
   await page.setViewportSize({ height: 812, width: 375 });
   await page.goto("/styleguide", { waitUntil: "networkidle" });
@@ -235,8 +236,8 @@ for (const copy of [
   { locale: "fr", read: "J’ai lu", reread: "Revoir le passage", passage: /Au Ier siècle/ },
   { locale: "en", read: "I’ve read it", reread: "Revisit the passage", passage: /In the first century/ },
 ] as const) {
-  test(`les textes, lignes et tracés du carnet restent séparés en ${copy.locale}`, async ({ page }) => {
-    await page.context().addCookies([{ name: "lang", url: "http://127.0.0.1:3100", value: copy.locale }]);
+  test(`les textes, lignes et tracés du carnet restent séparés en ${copy.locale}`, async ({ baseURL, page }) => {
+    await page.context().addCookies([{ name: "lang", url: baseURL, value: copy.locale }]);
 
     for (const width of [320, 375, 768, 1024, 1440, 2560]) {
       await test.step(`${width} px`, async () => {
@@ -319,8 +320,8 @@ for (const copy of [
   { locale: "fr", today: "Aujourd’hui", themes: "Thèmes", capture: "Capturer" },
   { locale: "en", today: "Today", themes: "Themes", capture: "Capture" },
 ] as const) {
-  test(`la navigation du carnet conserve ses repères en ${copy.locale}`, async ({ page }) => {
-    await page.context().addCookies([{ name: "lang", url: "http://127.0.0.1:3100", value: copy.locale }]);
+  test(`la navigation du carnet conserve ses repères en ${copy.locale}`, async ({ baseURL, page }) => {
+    await page.context().addCookies([{ name: "lang", url: baseURL, value: copy.locale }]);
     await page.goto("/styleguide");
     await page.evaluate(() => document.fonts.ready);
     const book = page.locator("[data-navigation-book]");

@@ -167,9 +167,9 @@ for (const viewport of viewports) {
   });
 }
 
-test("la landing reste lisible sans JavaScript et force le mode clair", async ({ browser }) => {
+test("la landing reste lisible sans JavaScript et force le mode clair", async ({ baseURL, browser }) => {
   const context = await browser.newContext({
-    baseURL: "http://127.0.0.1:3100",
+    baseURL,
     colorScheme: "dark",
     javaScriptEnabled: false,
     locale: "fr-FR",
@@ -187,9 +187,9 @@ test("la landing reste lisible sans JavaScript et force le mode clair", async ({
   await context.close();
 });
 
-test("les polices de secours ne créent ni débordement ni chevauchement", async ({ browser }) => {
+test("les polices de secours ne créent ni débordement ni chevauchement", async ({ baseURL, browser }) => {
   const context = await browser.newContext({
-    baseURL: "http://127.0.0.1:3100",
+    baseURL,
     locale: "fr-FR",
     viewport: { width: 375, height: 812 },
   });

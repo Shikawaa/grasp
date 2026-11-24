@@ -1,7 +1,7 @@
 import { setLocale } from "@/app/actions/locale";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/language-switch.module.css";
 
 export function LanguageSwitch({
   dictionary,
@@ -11,7 +11,7 @@ export function LanguageSwitch({
   locale: Locale;
 }) {
   return (
-    <div className={styles["language-switch"]} aria-label={dictionary.language.switchToEnglish}>
+    <div className={styles["language-switch"]} aria-label={dictionary.language.label} role="group">
       <form action={setLocale.bind(null, "fr")}>
         <button
           aria-label={dictionary.language.switchToFrench}

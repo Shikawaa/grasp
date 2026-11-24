@@ -1,5 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
+const port = process.env.PLAYWRIGHT_PORT ?? "3100";
+const baseURL = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -8,7 +11,7 @@ export default defineConfig({
   reporter: "list",
   snapshotPathTemplate: "{testDir}/__snapshots__/darwin/{projectName}/{arg}{ext}",
   use: {
-    baseURL: "http://127.0.0.1:3100",
+    baseURL,
     deviceScaleFactor: 1,
     headless: true,
     locale: "fr-FR",
@@ -22,7 +25,7 @@ export default defineConfig({
     },
     {
       name: "webkit-375",
-      testMatch: /landing-webkit\.spec\.ts/,
+      testMatch: /(?:landing-webkit|paper-guide)\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: { height: 812, width: 375 },
@@ -33,8 +36,8 @@ export default defineConfig({
     process.env.PLAYWRIGHT_EXTERNAL_SERVER === "1"
       ? undefined
       : {
-          command: "npm run build && npm run start -- --hostname 127.0.0.1 --port 3100",
-          url: "http://127.0.0.1:3100",
+          command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${port}`,
+          url: baseURL,
           reuseExistingServer: false,
           timeout: 120_000,
         },

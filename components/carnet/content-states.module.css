@@ -1,0 +1,24 @@
+.error {
+  display: grid;
+  gap: var(--content-grid);
+}
+
+.error h4 {
+  margin: 0;
+}
+
+.strike {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--pen-strike-width);
+}
+
+.loading {
+  display: grid;
+  justify-items: start;
+}
+
+.loading svg {
+  display: block;
+  inline-size: calc(3 * var(--grid-mobile));
+  block-size: var(--content-grid);
+}

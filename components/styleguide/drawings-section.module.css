@@ -56,6 +56,10 @@
   line-height: var(--grid-mobile);
 }
 
+.sampleNumber {
+  font-size: var(--font-question-mobile);
+}
+
 .underlineTitle {
   width: 80%;
 }
@@ -97,6 +101,10 @@
   .words {
     font-size: var(--font-answer-desktop);
     line-height: var(--grid-desktop);
+  }
+
+  .sampleNumber {
+    font-size: var(--font-question-desktop);
   }
 
   .underlineTitle h4 {

@@ -1,0 +1,82 @@
+.content {
+  --content-grid: var(--grid-mobile);
+  --content-title: var(--font-question-mobile);
+  --content-meta: var(--font-meta-mobile);
+
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--content-grid);
+  overflow-wrap: anywhere;
+}
+
+.content > :where(h2, h3, h4, p, ul, ol, dl, form) {
+  margin: 0;
+}
+
+.content .tape {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  justify-self: start;
+  vertical-align: top;
+  line-height: var(--content-grid);
+}
+
+.ribbonHeading {
+  line-height: var(--content-grid);
+}
+
+.title {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: var(--content-title);
+  font-weight: 600;
+  line-height: var(--content-grid);
+  text-wrap: pretty;
+}
+
+.body {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: var(--content-title);
+  line-height: var(--content-grid);
+}
+
+.meta {
+  color: var(--ink-soft);
+  font-size: var(--content-meta);
+  line-height: var(--content-grid);
+}
+
+.title,
+.body,
+.content .note {
+  position: relative;
+  inset-block-start: calc(-2 * var(--border-thin));
+}
+
+.content .note {
+  line-height: var(--content-grid);
+}
+
+.list {
+  display: grid;
+  gap: var(--content-grid);
+  padding: 0;
+  list-style: none;
+}
+
+.content .action {
+  display: inline-flex;
+  min-block-size: calc(2 * var(--content-grid));
+  align-items: flex-start;
+  justify-self: start;
+  padding-inline: 0;
+  line-height: var(--content-grid);
+}
+
+@media (--desktop) {
+  .content {
+    --content-grid: var(--grid-desktop);
+    --content-title: var(--font-question-desktop);
+    --content-meta: var(--font-meta-desktop);
+  }
+}

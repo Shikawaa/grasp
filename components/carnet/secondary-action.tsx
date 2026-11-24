@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import clsx from "clsx";
 import styles from "@/components/carnet/secondary-action.module.css";
 
@@ -12,7 +12,7 @@ export function SecondaryAction({
 }: {
   children: ReactNode;
   state?: SecondaryActionState;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+} & Omit<ComponentPropsWithRef<"button">, "children">) {
   return (
     <button
       {...props}

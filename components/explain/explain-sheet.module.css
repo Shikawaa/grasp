@@ -1,0 +1,74 @@
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-page);
+  background: var(--desk);
+}
+
+.panel {
+  display: grid;
+  gap: var(--content-grid);
+}
+
+.panel > :where(h4, p) {
+  margin: 0;
+}
+
+.overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.sheet {
+  position: fixed;
+  z-index: 11;
+  inset-inline: 0;
+  inset-block-end: 0;
+  max-block-size: min(calc(var(--viewport-height) - var(--space-4)), 100%);
+  padding-block-end: env(safe-area-inset-bottom);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--page);
+  animation: settle var(--dur-read-mobile) var(--ease-press);
+}
+
+.form {
+  display: grid;
+  gap: var(--content-grid);
+}
+
+.form textarea {
+  inline-size: 100%;
+  min-block-size: calc(3 * var(--content-grid));
+  resize: vertical;
+  padding: calc((var(--content-grid) - var(--border-thin) * 2) / 2) var(--space-2);
+  border: var(--border-thin) solid var(--ink-soft);
+  border-radius: var(--radius-page);
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: var(--font-form-mobile);
+  line-height: var(--content-grid);
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(var(--space-4));
+    opacity: var(--hidden-opacity);
+  }
+  to {
+    transform: translateY(0);
+    opacity: var(--visible-opacity);
+  }
+}
+
+@media (--reduced-motion) {
+  .sheet {
+    animation: none;
+  }
+}

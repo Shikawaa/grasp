@@ -54,7 +54,7 @@ export function DrawingsSection({ copy }: { copy: Dictionary["styleguide"] }) {
             <PenCircle id="dictionary:drawings:circle:accents">
               {copy.drawings.sampleChoiceAccents}
             </PenCircle>
-            <PenCircle id="dictionary:drawings:circle:number" variant="round">
+            <PenCircle className={styles.sampleNumber} id="dictionary:drawings:circle:number" variant="round">
               {copy.drawings.sampleNumber}
             </PenCircle>
           </div>

@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:responsive && npm run test:visual",
     "test:unit": "vitest run",
-    "test:responsive": "playwright test tests/e2e/landing-widths.spec.ts tests/e2e/styleguide-widths.spec.ts tests/e2e/landing-webkit.spec.ts",
+    "test:responsive": "playwright test tests/e2e/landing-widths.spec.ts tests/e2e/styleguide-widths.spec.ts tests/e2e/landing-webkit.spec.ts tests/e2e/paper-guide.spec.ts",
     "test:visual": "playwright test tests/e2e/landing-visual.spec.ts tests/e2e/styleguide-visual.spec.ts --project=chromium",
     "test:visual:update": "playwright test tests/e2e/landing-visual.spec.ts tests/e2e/styleguide-visual.spec.ts --project=chromium --update-snapshots"
   },
@@ -35,6 +35,7 @@
     "zod": "^4.1.11"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.1",
     "@csstools/postcss-global-data": "^4.0.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.7.2",
