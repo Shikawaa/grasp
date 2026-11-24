@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { isAuthUnavailable, resetPassword } from "@/lib/auth/client";
 import type { Dictionary } from "@/lib/i18n";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/auth/auth-paper.module.css";
 
 export function ResetPasswordForm({ dictionary }: { dictionary: Dictionary }) {
   const searchParams = useSearchParams();

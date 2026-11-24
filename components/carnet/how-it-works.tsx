@@ -14,8 +14,8 @@ import { Note } from "@/components/carnet/note";
 import { Page } from "@/components/carnet/page";
 import { Tape } from "@/components/carnet/tape";
 import { getJourneyPath } from "@/lib/design/journey-path";
-import layoutStyles from "./how-it-works.module.css";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/how-it-works.module.css";
+import sectionStyles from "@/components/carnet/landing-section.module.css";
 
 export type HowItWorksCopy = {
   title: string;
@@ -142,7 +142,7 @@ export function HowItWorks({ copy }: { copy: HowItWorksCopy }) {
       data-drawn={isDrawn}
       ref={sectionRef}
     >
-      <div className={styles["section-heading"]}>
+      <div className={sectionStyles["section-heading"]}>
         <h2 id="how-it-works-title">{copy.title}</h2>
         <Note>{copy.note}</Note>
       </div>
@@ -162,7 +162,7 @@ export function HowItWorks({ copy }: { copy: HowItWorksCopy }) {
           />
         ) : null}
 
-        <ol className={clsx(styles["how-it-works__steps"], layoutStyles.steps)}>
+        <ol className={clsx(styles["how-it-works__steps"], styles.steps)}>
           <li className={styles["how-step"]} data-testid="how-step">
             <div className={styles["how-step__number"]} data-testid="how-step-circle">
               <PenCircle

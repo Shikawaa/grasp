@@ -2,7 +2,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { Logo } from "@/components/carnet/logo";
 import { LanguageSwitch } from "@/components/carnet/language-switch";
 import { getServerDictionary } from "@/lib/i18n/server";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/auth/auth-paper.module.css";
 
 export const dynamic = "force-dynamic";
 

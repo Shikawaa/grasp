@@ -1,7 +1,7 @@
 import { Highlight } from "@/components/carnet/highlight";
 import { Page } from "@/components/carnet/page";
 import { Tape } from "@/components/carnet/tape";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/provisional-home.module.css";
 
 export type LessonPreviewCopy = {
   theme: string;

@@ -1,0 +1,33 @@
+.section-heading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: var(--font-title-mobile);
+  font-weight: 500;
+  line-height: var(--line-title-mobile);
+  text-wrap: balance;
+}
+
+@media (--desktop) {
+
+  .section-heading h2 {
+    font-size: var(--font-title-desktop);
+    line-height: var(--line-title-desktop);
+  }
+}
+
+.section-heading {
+  gap: var(--space-2);
+}
+
+@media (--below-desktop) {
+
+  .section-heading h2 {
+    font-size: var(--font-title-fluid);
+    line-height: var(--grid-desktop);
+  }
+}

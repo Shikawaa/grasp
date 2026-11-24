@@ -1,0 +1,35 @@
+.quiet-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.quiet-button {
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.quiet-link,
+.quiet-button {
+  font-size: var(--font-meta-mobile);
+  line-height: var(--line-meta-mobile);
+  text-underline-offset: var(--space-1);
+}
+
+.quiet-link {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (--desktop) {
+
+  .quiet-link,
+  .quiet-button {
+    font-size: var(--font-meta-desktop);
+    line-height: var(--line-meta-desktop);
+  }
+}

@@ -9,7 +9,8 @@ import {
   requestPasswordReset,
   signInWithPassword,
 } from "@/lib/auth/client";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/auth/auth-paper.module.css";
+import quietStyles from "@/components/carnet/quiet-controls.module.css";
 
 export function SignInForm({ dictionary }: { dictionary: Dictionary }) {
   const router = useRouter();
@@ -105,7 +106,7 @@ export function SignInForm({ dictionary }: { dictionary: Dictionary }) {
       </label>
 
       <button
-        className={styles["quiet-button"]}
+        className={quietStyles["quiet-button"]}
         disabled={resetPending}
         onClick={handlePasswordReset}
         type="button"

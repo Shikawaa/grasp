@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/carnet/logo";
 import { Note } from "@/components/carnet/note";
 import { getServerDictionary } from "@/lib/i18n/server";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/auth/auth-paper.module.css";
 
 export default async function NotFound() {
   const { dictionary } = await getServerDictionary();

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/logo.module.css";
 
 export function Logo({ label }: { label: string }) {
   return (

@@ -1,6 +1,7 @@
 import { Note } from "@/components/carnet/note";
 import { isTapeTone, Tape } from "@/components/carnet/tape";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/theme-wall.module.css";
+import sectionStyles from "@/components/carnet/landing-section.module.css";
 
 export type ThemeWallCopy = {
   title: string;
@@ -15,7 +16,7 @@ export type ThemeWallCopy = {
 export function ThemeWall({ copy }: { copy: ThemeWallCopy }) {
   return (
     <section className={styles["theme-wall"]} aria-labelledby="theme-wall-title">
-      <div className={styles["section-heading"]}>
+      <div className={sectionStyles["section-heading"]}>
         <h2 id="theme-wall-title">{copy.title}</h2>
         <Note>{copy.note}</Note>
       </div>

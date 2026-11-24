@@ -5,7 +5,7 @@ import { Note } from "@/components/carnet/note";
 import { Page } from "@/components/carnet/page";
 import { Tape } from "@/components/carnet/tape";
 import cardStyles from "@/components/carnet/card-true-false.module.css";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/provisional-home.module.css";
 
 export type CardTrueFalseCopy = {
   label: string;

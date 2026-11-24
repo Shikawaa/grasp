@@ -40,6 +40,8 @@
 --font-note-small-mobile
 --font-question-desktop
 --font-question-mobile
+--font-root
+--font-root-fluid
 --font-tape-desktop
 --font-tape-mobile
 --font-title-desktop

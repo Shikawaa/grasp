@@ -12,7 +12,8 @@ import { ThemeWall } from "@/components/carnet/theme-wall";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { LanguageSwitch } from "@/components/carnet/language-switch";
-import styles from "@/styles/components.module.css";
+import styles from "@/components/carnet/provisional-home.module.css";
+import quietStyles from "@/components/carnet/quiet-controls.module.css";
 
 export function ProvisionalHome({
   dictionary,
@@ -29,7 +30,7 @@ export function ProvisionalHome({
             <Logo label={dictionary.brand} />
             <nav className={styles["welcome-header__actions"]}>
               <LanguageSwitch dictionary={dictionary} locale={locale} />
-              <Link className={styles["quiet-link"]} href="/sign-in">
+              <Link className={quietStyles["quiet-link"]} href="/sign-in">
                 {dictionary.navigation.signIn}
               </Link>
             </nav>

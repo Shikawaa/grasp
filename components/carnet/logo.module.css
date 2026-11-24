@@ -1,0 +1,14 @@
+.wordmark {
+  display: block;
+  width: auto;
+  height: var(--logo-height);
+  flex-shrink: 0;
+}
+
+@media (--desktop) {
+
+  .wordmark {
+    font-size: var(--font-title-desktop);
+    line-height: var(--line-title-desktop);
+  }
+}
