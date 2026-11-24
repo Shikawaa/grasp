@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grasp — Revue groupée du lot 2b</title>
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:wght@400;500&family=Geist:wght@400;500&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 Geist, system-ui, sans-serif; }
+    main { max-width: var(--book-width); margin-inline: auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+    img { display: block; height: var(--logo-height); margin-bottom: var(--space-6); }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 500; }
+    h1 { font-size: var(--font-display-fluid); line-height: var(--line-display-fluid); }
+    h2 { font-size: var(--font-title-fluid); line-height: var(--line-title-desktop); }
+    h3 { font-size: var(--font-question-desktop); line-height: var(--grid-desktop); }
+    main > section { margin-block-start: var(--space-12); }
+    .subtle { color: var(--ink-soft); }
+    .modes { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-2) 0 var(--space-4); padding: 0; border: 0; }
+    .modes legend { padding: 0; color: var(--ink-soft); font-size: var(--font-meta-desktop); }
+    .modes label { display: flex; min-height: var(--tap-min); align-items: center; gap: var(--space-2); cursor: pointer; }
+    input { accent-color: var(--ink); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: var(--pen-circle-width) dashed var(--ink); outline-offset: var(--focus-offset); }
+    .page {
+      padding: var(--space-6);
+      border: var(--border-thin) solid var(--edge);
+      border-radius: var(--radius-page);
+      background: repeating-linear-gradient(to bottom, transparent 0 var(--rule-baseline-desktop),
+        var(--rule) var(--rule-baseline-desktop) calc(var(--rule-baseline-desktop) + var(--border-thin)),
+        transparent calc(var(--rule-baseline-desktop) + var(--border-thin)) var(--grid-desktop)) var(--page);
+      line-height: var(--grid-desktop);
+    }
+    .offers { display: grid; gap: var(--space-3); }
+    .offer { position: relative; min-width: 0; text-align: left; }
+    .offer [data-pitch] { display: block; font-size: var(--font-meta-desktop); line-height: var(--grid-desktop); }
+    .tape { display: inline-block; padding: 0 var(--space-3); background: var(--accent); font: 500 var(--font-note-small-desktop)/var(--grid-desktop) Caveat, cursive; transform: rotate(var(--tilt-tape)); }
+    .history { --accent: var(--highlight-lavender); }
+    .psychology { --accent: var(--highlight-sky); }
+    .science { --accent: var(--highlight-apricot); }
+    .offer-title {
+      display: block;
+      margin-top: var(--grid-desktop);
+      font: 500 var(--font-question-desktop)/var(--grid-desktop) Fraunces, Georgia, serif;
+    }
+    .selected { color: var(--ink-soft); font: 500 var(--font-note-desktop)/var(--grid-desktop) Caveat, cursive; }
+    .offer:not([aria-pressed="true"]) .selected { visibility: hidden; }
+    [data-dim="whole"] .offer:not([aria-pressed="true"]) { opacity: var(--disabled-opacity); }
+    [data-dim="whole"] .offer:not([aria-pressed="true"]) .tape {
+      background: color-mix(in srgb, var(--accent) 70%, var(--page));
+    }
+    [data-dim="paper"] .offer:not([aria-pressed="true"]) { border-color: var(--rule); }
+    [data-dim="paper"] .offer:not([aria-pressed="true"]) .tape {
+      background: color-mix(in srgb, var(--accent) 45%, var(--page));
+    }
+    .spread { display: grid; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-page); background: var(--desk); }
+    .spread .page > * + * { margin-top: var(--grid-desktop); }
+    .lesson-text { font: 400 var(--font-question-desktop)/var(--grid-desktop) Fraunces, Georgia, serif; }
+    .quiet { min-height: var(--tap-min); padding: 0; border: 0; background: transparent; font: 500 var(--font-note-small-desktop)/var(--grid-desktop) Caveat, cursive; text-decoration: underline; }
+    @media (min-width: 48rem) {
+      .offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .spread { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="../../public/brand/grasp-logo.svg" alt="Grasp">
+    <h1>Revue groupée du lot 2b</h1>
+    <p class="subtle">Choix retenus pour le lot 2b : atténuer la fiche entière et rappeler la question au-dessus de l’explication sur desktop.</p>
+
+    <section aria-labelledby="themes-title">
+      <h2 id="themes-title">Fiches de thème</h2>
+      <fieldset class="modes">
+        <legend>Une fois un thème choisi</legend>
+        <label><input type="radio" name="dim" value="paper"> B. Atténuer le ruban et la bordure</label>
+        <label><input type="radio" name="dim" value="whole" checked> A. Atténuer toute la fiche</label>
+      </fieldset>
+      <div class="offers" data-dim="whole" id="offers">
+        <button class="offer page history" aria-pressed="true" type="button">
+          <span class="tape">Histoire</span>
+          <span class="offer-title">Comment le Japon s’est fermé au monde pendant 200 ans</span>
+          <span data-pitch>Une décision politique et ses conséquences.</span>
+          <span class="selected" aria-hidden="true">✓ Choisi</span>
+        </button>
+        <button class="offer page psychology" aria-pressed="false" type="button">
+          <span class="tape">Psychologie</span>
+          <span class="offer-title">Pourquoi on procrastine, même quand on sait</span>
+          <span data-pitch>Ce que ton cerveau négocie à ta place.</span>
+          <span class="selected" aria-hidden="true">✓ Choisi</span>
+        </button>
+        <button class="offer page science" aria-pressed="false" type="button">
+          <span class="tape">Sciences</span>
+          <span class="offer-title">La guerre des courants, Edison contre Tesla</span>
+          <span data-pitch>Comment une rivalité a changé l’électricité.</span>
+          <span class="selected" aria-hidden="true">✓ Choisi</span>
+        </button>
+      </div>
+    </section>
+
+    <section aria-labelledby="explain-title">
+      <h2 id="explain-title">Explique-moi sur desktop</h2>
+      <fieldset class="modes">
+        <legend>Sur la page de droite</legend>
+        <label><input type="radio" name="question" value="alone"> A. Explication seule</label>
+        <label><input type="radio" name="question" value="context" checked> B. Rappel de la question puis explication</label>
+      </fieldset>
+      <div class="spread">
+        <article class="page">
+          <h3>Pourquoi Rome payait la soie à prix d’or</h3>
+          <p class="lesson-text">De mémoire, cette fois.</p>
+        </article>
+        <article class="page">
+          <div id="card" hidden>
+            <h3>Pourquoi Rome payait-elle la soie si cher ?</h3>
+            <p class="lesson-text">La Chine gardait secret l’élevage des vers à soie.</p>
+            <button type="button" class="quiet" id="open">Explique-moi</button>
+          </div>
+          <div id="explanation">
+            <h3>Explication</h3>
+            <p class="subtle" id="recall">Pourquoi Rome payait-elle la soie si cher ?</p>
+            <p class="lesson-text">Tant que le procédé restait secret, Rome dépendait de la Chine pour s’approvisionner.</p>
+            <button type="button" class="quiet" id="close">Revenir à la carte</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const offers = document.querySelector("#offers");
+    const cards = [...offers.querySelectorAll("button")];
+    document.querySelectorAll('[name="dim"]').forEach(input => input.addEventListener("change", () => {
+      offers.dataset.dim = input.value;
+    }));
+    cards.forEach(card => card.addEventListener("click", () => {
+      cards.forEach(option => option.setAttribute("aria-pressed", String(option === card)));
+    }));
+
+    const card = document.querySelector("#card");
+    const explanation = document.querySelector("#explanation");
+    const recall = document.querySelector("#recall");
+    const open = document.querySelector("#open");
+    const close = document.querySelector("#close");
+    document.querySelectorAll('[name="question"]').forEach(input => input.addEventListener("change", () => {
+      recall.hidden = input.value !== "context";
+      card.hidden = true;
+      explanation.hidden = false;
+    }));
+    open.addEventListener("click", () => {
+      card.hidden = true;
+      explanation.hidden = false;
+      close.focus();
+    });
+    close.addEventListener("click", () => {
+      explanation.hidden = true;
+      card.hidden = false;
+      open.focus();
+    });
+  </script>
+</body>
+</html>

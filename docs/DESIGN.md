@@ -106,7 +106,7 @@
 - En deux colonnes, les deux côtés pèsent autant : face à un grand titre, la colonne visuelle porte assez de matière.
 - Une annotation désigne toujours quelque chose : sa flèche part du texte et va vers l'élément qu'elle commente.
 - Le vide est un choix : il est réservé à la respiration autour de l'accroche, pas laissé par défaut.
-- **Grands écrans** : toutes les pages utilisent la même taille racine progressive. À partir de 1600 px de large, elle grandit de 16 px à 22 px à 2560 px, selon `clamp(16px, calc(16px + (100vw - 1600px) * 0.00625), 22px)`. Toutes les dimensions utilisent des `rem` afin que l'interface, les fiches et la grille du carnet grandissent proportionnellement sans perdre l'alignement des lignes. Le carnet ouvert sur desktop mesure au maximum `68,75rem`, soit 1100 px à la taille de base. La landing utilise une largeur maximale propre de `81rem`.
+- **Grands écrans** : toutes les pages utilisent la même taille racine progressive via `--font-root` et `--font-root-fluid`. À partir de 1600 px de large, elle grandit de 16 px à 22 px à 2560 px, selon `clamp(16px, calc(16px + (100vw - 1600px) * 0.00625), 22px)`. Toutes les dimensions utilisent des `rem` afin que l'interface, les fiches et la grille du carnet grandissent proportionnellement sans perdre l'alignement des lignes. Le carnet ouvert sur desktop mesure au maximum `68,75rem`, soit 1100 px à la taille de base. La landing utilise une largeur maximale propre de `81rem`.
 - **Étapes en colonnes** : à partir de 1024 px, les étapes de « Comment ça marche » utilisent une sous-grille CSS (`grid-template-rows: subgrid`). Les numéros, les titres et les fragments du produit occupent les mêmes rangées d'une colonne à l'autre, même lorsqu'un titre passe sur plusieurs lignes. En dessous de 1024 px, les étapes s'empilent et le chemin passe verticalement dans la colonne des numéros.
 
 ### Petits écrans et adaptation
@@ -143,7 +143,7 @@
 - **Carte suivante** : la carte s’envole vers la gauche vers l’inclinaison `--tilt-card-exit` (−10°), en disparaissant progressivement avant le bord. La carte suivante arrive de la droite en fondu. Le conteneur immédiat laisse la carte dépasser pendant le mouvement. Voir la maquette validée `09-cartes-interactives.html`.
 - **« J’ai lu »** : les feuilles restent en place. Sur mobile, une coche « Lu » se trace pendant le fondu du texte, puis la vue descend vers la fiche déjà posée. Sur desktop, la coche suit le fondu et une flèche se trace vers la question. Le carnet se centre verticalement s’il tient dans la fenêtre. Un carnet plus haut s’aligne par le haut. Voir `10-de-la-lecon-aux-cartes.html`.
 - **Bouton ruban** : à l'appui, il se soulève (rotation de -7°, montée de 5 px) puis se repose.
-- **Attente** : les étapes se cochent au fil de l'eau. Les anecdotes s'enchaînent avec un fondu de 350 ms. Chacune reste affichée au moins 6 secondes, plus 1 seconde par tranche de 12 mots, et un toucher passe à la suivante.
+- **Attente** : les étapes se cochent au fil de l'eau. Les anecdotes s'enchaînent avec un fondu de 350 ms. Chacune reste affichée au moins 6 secondes, plus 1 seconde par tranche de 12 mots, et un toucher passe à la suivante. Une action suspend le défilement. En mouvement réduit, le passage reste manuel.
 - **Aucune animation spontanée**, en dehors de l'écran d'attente, de la mise à jour de la jauge et des tracés au crayon décrits ci-dessous.
 - **Tracé au crayon à l'apparition** : le chemin de « Comment ça marche » et la flèche « la suite, par ici » peuvent se dessiner une seule fois lorsqu'ils apparaissent dans la fenêtre. L'animation utilise le token `--dur-circle` et ne se rejoue pas pendant la même visite de la page.
 - **Chargement** : `LoadingStroke` dessine puis efface un trait en boucle. Il est réservé à une attente réelle, accompagné d'un texte accessible, et ne sert jamais d'animation décorative. En mouvement réduit, le trait reste fixe.
@@ -171,12 +171,12 @@
 | `ReadCover` | Passage de la lecture à la révision sur deux feuilles fixes. « Revoir le passage » réaffiche le texte après une réponse et conserve la carte |
 | `CardMcq`, `CardCloze`, `CardTrueFalse` | Cartes-pages : un en-tête (type de carte à gauche, « 1 / 3 » à droite, en `meta`), la question, les réponses, puis le retour manuscrit dans la carte. Chaque réponse a une zone tactile de 44 px minimum. Les réponses se présentent en lignes de texte, à entourer, surligner ou barrer. Si une réponse numérotée s’étend sur plusieurs lignes, le cercle entoure son numéro et le surlignage suit chaque ligne |
 | `SwipeContainer` | Porte la carte et gère le balayage |
-| `ProposalCard` | Fiche scotchée : ruban du domaine, titre de l'angle, pitch en `meta`, raison « pour toi » en `note-small`, nombre de leçons. Choisie : elle se redresse, se soulève de 2 px, reçoit une coche dans la marge, et les autres passent à une opacité de 0,55 |
+| `ProposalCard` | Fiche scotchée : ruban du domaine, titre de l'angle, pitch en `meta`, raison « pour toi » en `note-small`, nombre de leçons. Choisie : elle se redresse, se soulève de 2 px, reçoit une coche dans la marge. Les autres s’atténuent entièrement. Une opacité de 0,70 et un ruban éclairci préservent le contraste AA du texte actif |
 | `ObjectiveList` | Fiche « Objectif du jour » : un ruban coloré (jamais noir), les tâches à cocher, la durée estimée |
 | `TomorrowCard` | Fiche « Demain » : titre d'accroche de la leçon suivante, puis « Leçon 2 sur 5 » |
 | `PrepareChecklist` | Étapes de préparation qui se cochent, avec les sources trouvées en note sous la première étape |
 | `FactRotator` | Fiche « Le savais-tu ? » : d'abord la banque d'anecdotes sur l'apprentissage, puis celles du thème |
-| `ExplainSheet` | Feuille du bas (mobile) ou panneau sur la page de droite (desktop) : explication, puis champ « Pose ta question » |
+| `ExplainSheet` | Feuille du bas (mobile) ou panneau sur la page de droite (desktop) : explication, puis champ « Pose ta question ». Sur desktop, le panneau reprend la question en tête et la page de gauche reste visible |
 | `SourcesList` | Liste discrète : titre, site, licence, lien |
 | `Spiral` | Spirale du carnet ouvert (desktop) : un anneau tous les 32 px, chacun traversant une perforation sur le bord des deux pages |
 | `TabDivider` | Intercalaire de navigation (desktop), sur le bord droit du carnet |

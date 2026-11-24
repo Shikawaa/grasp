@@ -108,7 +108,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lire `docs/STATUS.md`. Il remplace la checklist détaillée afin de rester court et directement reprenable.
+Lot 2b en revue visuelle. Lire `docs/STATUS.md` pour les contrôles et les étapes de clôture.
 
 ## Journal des décisions
 

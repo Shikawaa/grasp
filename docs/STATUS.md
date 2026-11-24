@@ -2,38 +2,33 @@
 
 ## Lot et étape
 
-- Branche `lot-2`, jamais fusionnée dans `main` sans accord explicite.
-- Lot 2a validé et marqué `v2-lot2a` ; lot 2b en cours.
-- Tracés, primitives `carnet/` et cartes interactives validés.
-- Références : `docs/SPEC.md` §14, `docs/DESIGN.md`, `docs/VISUAL_TESTS.md` et `docs/mockups/README.md`.
+- Branche `lot-2`. Lot 2a validé et marqué `v2-lot2a`.
+- Lot 2b en revue visuelle. Références de décision : `docs/DESIGN.md`, `docs/SPEC.md` §13–14 et `docs/mockups/README.md`.
+- `/styleguide` public avec `noindex`. Contrôles sur build de production en Chromium et WebKit mobile. Références Chromium à 375, 768 et 1440 px.
 
 ## Décisions du lot 2
 
-- CSS Modules sémantiques ; tokens, reset et base seuls globaux ; aucun nouveau token sans accord.
-- Dette : module hérité à 1 573 lignes ; 6 violations Stylelint figées, soit 4 signatures ; ces nombres doivent baisser.
-- `/styleguide` public avec `noindex`, absent de `robots.txt` ; références Chromium à 375, 768 et 1440 px sur build de production.
-- Playwright : navigateur seul hors bac à sable, un worker, WebKit structurel à 375 px, batterie complète sans arrêt anticipé.
-- Auth validée au premier appel ; preview publique sans secrets ; production stricte au build.
-- FR/EN typés, aucune concaténation de fragments ; pluriels `Intl.PluralRules` ; typographie et nombres-unités insécables.
-- Tracés centralisés, déterministes par identifiant métier ; `DrawOnce` à l’apparition et statique en mouvement réduit ; chargement bouclé séparé.
-- `Tally` et autres tracés ont des invariants géométriques testés sur au moins 500 identifiants.
-- `PenCircle` : jonction continue, variante libre pour les mots, ronde compacte pour chiffres et jours.
-- `MemoryMeter` distingue plein/continu et vide/pointillé, avec libellé accessible ; 16 couleurs documentées par familles.
-- Des thèmes affichés ensemble utilisent des familles de couleurs différentes.
-- `TapeButton` garde taille et ruban au chargement ; désactivé atténué avec raison, jamais barré ; un seul principal par écran.
-- Focus visible à 3:1 ; cases vides/cochées distinctes ; `WeekStrip` cohérent et jours annoncés avec leur état.
-- Toute erreur de composant de données propose « Réessayer » comme action secondaire, jamais comme bouton-ruban.
-- Landing : hero naturel, annotation desktop sans place réservée, titre `pretty`, rubans `balance` à largeur de texte.
-- Landing : « Faux » utilise le cercle libre ; étapes le rond compact ; pointillé arrêté aux bords des cercles.
-- Les cercles d’étapes gardent au moins 8 px avec leurs titres à 375, 768 et 1440 px, test structurel à l’appui.
-- Limites : ruban de thème 55 caractères validé à la génération avec nouvel essai ; titres sur deux lignes en FR/EN.
-- Lot 8 : `/sign-in` explique l’accès privé et lie `/demo` ; la promesse de démo devient un lien ; connexion reste visible.
-- Open Graph FR/EN reste au lot 8.
-- Budget permanent : captures jamais ouvertes, tests ciblés, deux essais maximum, périmètre strict, compte rendu de 10 lignes.
+- CSS Modules sémantiques. Module hérité de 1 573 lignes supprimé, règles reprises par composant, aucune exception Stylelint restante. Échelle racine reprise des valeurs approuvées.
+- Tracés déterministes par identifiant métier. `DrawOnce` joue une fois à l’apparition, `LoadingStroke` signale l’attente.
+- `PenCircle` libre pour les mots, rond compact pour chiffres et jours. `Tally` et les tracés gardent leurs invariants géométriques.
+- `MemoryMeter` plein/continu ou vide/pointillé, libellé accessible. Seize couleurs, familles distinctes côte à côte.
+- `TapeButton` principal, unique par écran, motif visible si désactivé. Les erreurs utilisent « Réessayer » en action secondaire.
+- Cartes QCM, texte à trous et vrai/faux validées. Numéro entouré sur réponse longue, fondu avant la fin de l’envol, 600/480 ms.
+- « J’ai lu » conserve le carnet et défile vers la carte. Desktop : repère et centrage si le carnet tient à l’écran. Relecture sans perdre la réponse.
+- Navigation validée : barre basse sur mobile, intercalaires sur desktop.
+- Maquette 11 : toutes les fiches non sélectionnées s’atténuent. Opacité 0,70 et ruban éclairci pour garder le contraste. « Explique-moi » reprend la question en tête de la page droite sur desktop.
+- Les neuf composants de parcours et leurs états sont dans « Les fiches du carnet » du styleguide FR/EN.
+- Le schéma partagé accepte 55 caractères pour les titres de thème et prévoit un seul nouvel essai. Raccordement à la génération au lot 5.
+- Landing : annotation desktop, cercles des étapes à 8 px minimum de leurs titres. Lot 8 : promesse de démo sur `/sign-in`, lien `/demo` et Open Graph FR/EN.
+
+## Contrôles de clôture
+
+- Lint, types, build et 40 tests unitaires au vert. Playwright : 52 contrôles réussis, dont les trois références landing identiques au pixel et les audits Axe FR/EN.
+- Titres sur deux lignes au maximum, rubans de 55 caractères, grilles et focus vérifiés. WebKit à 375 px. L’envol à 600 ms atteint une opacité nulle avant le bord et la carte suivante arrive en 480 ms.
+- Landing à 375 px en production locale simulée : LCP médian 0,70 s en FR et EN. Avec les polices retardées, le quatrième titre de la landing FR change de retour à la ligne. Les contrôles de débordement passent.
 
 ## En attente et suite
 
-- Maquette `09-cartes-interactives.html` validée : numéro entouré, rythme 600/480 ms, disparition en fondu.
-- QCM, texte à trous et vrai/faux en deux temps intégrés en FR/EN dans `/styleguide`. Contrôles ciblés Chromium/WebKit, lint, types, test cloze et build au vert.
-- Références `/styleguide` actualisées après validation. Six comparaisons Chromium au vert, à 375, 768 et 1440 px sur la landing et le guide.
-- Navigation FR/EN validée, références actualisées et six comparaisons Chromium au vert. Suite proposée : terminer 2b en une passe après la revue groupée `docs/mockups/11-revue-groupee-2b.html`.
+- Revue visuelle groupée. Les trois comparaisons du styleguide diffèrent des anciennes références à cause de cette livraison.
+- Après accord, mettre à jour les références du styleguide dans un commit dédié, relancer les comparaisons et poser le tag local `v2-lot2`.
+- Lot 3 ensuite après clôture. Les opérations Neon destructives exigent un accord explicite et la vérification de la sauvegarde V1.
