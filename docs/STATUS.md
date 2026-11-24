@@ -36,4 +36,4 @@
 - Maquette `09-cartes-interactives.html` validée : numéro entouré, rythme 600/480 ms, disparition en fondu.
 - QCM, texte à trous et vrai/faux en deux temps intégrés en FR/EN dans `/styleguide`. Contrôles ciblés Chromium/WebKit, lint, types, test cloze et build au vert.
 - Références `/styleguide` actualisées après validation. Six comparaisons Chromium au vert, à 375, 768 et 1440 px sur la landing et le guide.
-- Prochaine action : cadrer les composants du carnet encore absents, avant la clôture du lot 2b.
+- Lecture et spirale validées en FR/EN, références du guide actualisées et six comparaisons Chromium au vert. Prochain sous-lot proposé : navigation `BottomNav` et `TabDivider`.
