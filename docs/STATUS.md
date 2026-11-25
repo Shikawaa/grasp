@@ -3,7 +3,7 @@
 ## Lot et étape
 
 - Branche `lot-2`. Lot 2a validé et marqué `v2-lot2a`.
-- Lot 2b en revue visuelle. Références de décision : `docs/DESIGN.md`, `docs/SPEC.md` §13–14 et `docs/mockups/README.md`.
+- Lot 2b validé et marqué `v2-lot2`. Références de décision : `docs/DESIGN.md`, `docs/SPEC.md` §13–14 et `docs/mockups/README.md`.
 - `/styleguide` public avec `noindex`. Contrôles sur build de production en Chromium et WebKit mobile. Références Chromium à 375, 768 et 1440 px.
 
 ## Décisions du lot 2
@@ -24,13 +24,12 @@
 
 ## Contrôles de clôture
 
-- Lint, types, build et 40 tests unitaires au vert. Playwright : 52 contrôles réussis, dont les trois références landing identiques au pixel et les audits Axe FR/EN.
+- Lint, types, build et 40 tests unitaires au vert. Playwright : 55 contrôles réussis, dont les six références visuelles à 375, 768 et 1440 px, Axe FR/EN et WebKit mobile.
 - Titres sur deux lignes au maximum, rubans de 55 caractères, grilles et focus vérifiés. WebKit à 375 px. L’envol à 600 ms atteint une opacité nulle avant le bord et la carte suivante arrive en 480 ms.
-- Ajustements de revue validés par lint, types, build et neuf contrôles ciblés Playwright en FR et EN, dont Axe et WebKit mobile.
 - Landing à 375 px en production locale simulée : LCP médian 0,70 s en FR et EN. Avec les polices retardées, le quatrième titre de la landing FR change de retour à la ligne. Les contrôles de débordement passent.
 
 ## En attente et suite
 
-- Revue visuelle groupée. Les trois comparaisons du styleguide diffèrent des anciennes références à cause de cette livraison.
-- Après accord, mettre à jour les références du styleguide dans un commit dédié, relancer les comparaisons et poser le tag local `v2-lot2`.
-- Lot 3 ensuite après clôture. Les opérations Neon destructives exigent un accord explicite et la vérification de la sauvegarde V1.
+- Lot 3 Données en attente de validation groupée. Départ proposé depuis le tag `v2-lot2`, qui contient le carnet validé.
+- Schéma V2, migrations Drizzle et requêtes dédiées par utilisateur. Tester sur une base isolée avec des données fictives.
+- Vérifier la sauvegarde Neon `v1-backup` et demander un accord explicite sur les opérations destructives avant d'agir sur la base principale.

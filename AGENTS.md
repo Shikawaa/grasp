@@ -109,7 +109,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b en revue visuelle. Lire `docs/STATUS.md` pour les contrôles et les étapes de clôture.
+Lot 2b validé et marqué `v2-lot2`. Lot 3 en préparation. Lire `docs/STATUS.md` pour les contrôles et la prochaine validation.
 
 ## Journal des décisions
 
