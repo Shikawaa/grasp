@@ -209,7 +209,7 @@
 
 ### 7.1 Mobile
 
-**Questionnaire** : « Question 3 sur 8 » et un trait de surligneur qui s'allonge au passage à la question suivante. Le titre reste en Fraunces avec son trait de marqueur et sa consigne manuscrite (« Choisis-en autant que tu veux »). Sur la page lignée, chaque réponse est précédée d'un petit trait de crayon. À la sélection, un point ou une coche apparaît et le thème se surligne dans sa propre couleur. Les lignes du papier restent visibles à travers le surlignage. Sous les réponses, un compteur manuscrit (« 2 choisis ») et le ruban noir « Suivant ». Les champs de texte facultatifs grandissent avec la saisie et « Suivant » permet d'avancer quand ils sont vides.
+**Questionnaire** : « Question 3 sur 8 » et un trait fin de surligneur lavande qui grandit de gauche à droite sur un guide couleur crayon. Le titre reste en Fraunces avec son trait de marqueur et sa consigne manuscrite (« Choisis-en autant que tu veux »). Sur la page lignée, chaque réponse est précédée d'un petit trait de crayon. À la sélection, un point ou une coche apparaît et le thème se surligne dans sa propre couleur. Les lignes du papier restent visibles à travers le surlignage. Sous les réponses, un compteur manuscrit (« 2 choisis ») et le ruban noir « Suivant ». Les champs de texte facultatifs grandissent avec la saisie et « Suivant » permet d'avancer quand ils sont vides.
 
 **Choix du thème**
 ```

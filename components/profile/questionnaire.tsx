@@ -205,9 +205,10 @@ export function Questionnaire({
         <Page className={clsx(styles.leaf, styles.question)}>
           <div className={styles.progress}>
             <p className={styles.meta} id="question-progress">{progress}</p>
-            <div className={styles.progressTrack} style={{ "--progress-remaining": 1 - (index + 1) / steps.length } as CSSProperties}>
+            <div className={styles.progressTrack}
+              style={{ "--progress-remaining": `${100 * (steps.length - index - 1) / steps.length}%` } as CSSProperties}>
               <MarkerUnderline className={styles.progressGuide} id="questionnaire:progress" />
-              <MarkerUnderline className={styles.progressStroke} id="questionnaire:progress" />
+              <MarkerUnderline className={styles.progressStroke} id="questionnaire:progress" tone="lavender" />
             </div>
           </div>
           <div className={styles.heading}>

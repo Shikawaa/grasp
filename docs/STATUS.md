@@ -22,9 +22,10 @@
 - Essai PostgreSQL supplémentaire sur deux comptes : la reprise conserve le fuseau, les signaux d'activité et l'historique, et la validation refuse un fuseau invalide.
 - Après retouche : lint, types, build et cinq tests unitaires ciblés. Huit écrans contrôlés de 320 à 1440 px sous Chromium et à 375 px sous WebKit, au clavier et en mouvement réduit. Vérification des chevauchements, des cibles de 44 px, de la saisie multiligne, de l'effacement et d'Axe.
 - Contrôle final de la variante crayon aux mêmes largeurs : rangées de thèmes espacées de 44 px, transparence, progression sur les huit étapes, retour, clavier, mouvement réduit et Axe. Lint, types, build et cinq tests ciblés au vert.
+- Trait lavande : continuité du remplissage vérifiée directement sur le tracé aux huit étapes et en revenant en arrière, sous Chromium de 320 à 1440 px et WebKit à 375 px.
 
 ## En attente et suite
 
-- Revue de la réglure continue et du trait de progression sur la prévisualisation locale. Tag après validation.
+- Réglure continue et couleur lavande validées. Revue du trait affiné et du remplissage continu sur la prévisualisation locale. Tag après validation.
 - Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app` avant la mise en service. Les suppressions V1 demandent un accord explicite.
 - Lot 5 ensuite : premières propositions à partir des réponses du questionnaire.

@@ -48,6 +48,7 @@
 
 .progress {
   display: grid;
+  inline-size: min(100%, calc(2 * var(--space-16)));
   justify-self: start;
 }
 
@@ -65,14 +66,17 @@
   stroke-width: var(--border-thin);
 }
 
-.progressStroke path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: var(--progress-remaining);
-  transition: stroke-dashoffset var(--dur-sweep) var(--ease-press);
+.progressStroke {
+  clip-path: inset(0 var(--progress-remaining) 0 0);
+  transition: clip-path var(--dur-sweep) var(--ease-press);
+}
+
+.progressTrack .progressStroke path {
+  stroke-width: calc(3 * var(--border-thin));
 }
 
 @media (--reduced-motion) {
-  .progressStroke path {
+  .progressStroke {
     transition: none;
   }
 }
