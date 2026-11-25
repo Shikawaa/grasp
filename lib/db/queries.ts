@@ -99,6 +99,12 @@ export function userQueries(db: QueryDatabase, userId: string) {
 
     getProposalBatch,
 
+    async getProposalPitch(id: string) {
+      const [offer] = await db.select({ pitch: proposals.pitch }).from(proposals)
+        .where(and(eq(proposals.id, uuid.parse(id)), eq(proposals.userId, userId)));
+      return offer?.pitch;
+    },
+
     async getReadyProposalBatch(since: Date) {
       const [batch] = await db.select({ id: proposalBatches.id }).from(proposalBatches)
         .where(and(eq(proposalBatches.userId, userId), eq(proposalBatches.status, "ready"), gte(proposalBatches.createdAt, since)))

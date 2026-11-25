@@ -5,7 +5,7 @@ import {
   anecdotesPrompt, cardsPrompt, lessonPrompt, planPrompt, PROMPT_VERSION, scorePrompt, searchPrompt,
 } from "@/lib/ai/prompts/journey";
 import {
-  anecdotesSchema, cardsSchema, lessonBodyWithVariedOpening, planSchema, scoreSchema, searchTermsSchema, validCards,
+  anecdotesSchema, cardsSchema, lessonDraftSchema, planSchema, scoreSchema, searchTermsSchema, validCards,
 } from "@/lib/content/journey-schemas";
 import { withUserData } from "@/lib/db/server";
 import type { userQueries } from "@/lib/db/queries";
@@ -35,9 +35,13 @@ const scoresPass = (score: { fidelity: number; clarity: number; structure: numbe
 
 async function computeStep(theme: Theme, withOwnerData: OwnerTransaction): Promise<(queries: Queries) => Promise<void>> {
   const { genCursor: cursor, id, title, language: locale, lessonCount } = theme;
+  const proposalId = theme.proposalId;
+  const pitch = proposalId && !cursor.startsWith("cards:")
+    ? await withOwnerData((queries) => queries.getProposalPitch(proposalId))
+    : undefined;
   if (cursor === "research") {
-    const terms = await generateContent(searchTermsSchema, searchPrompt(title, locale));
-    const researched = await researchSources(terms.local, locale, terms.english);
+    const terms = await generateContent(searchTermsSchema, searchPrompt(title, locale, pitch));
+    const researched = await researchSources(terms.local, locale, terms.english, [title, pitch].filter(Boolean).join(" "));
     if (researched.length < 2) throw new GenerationError("insufficient_sources");
     const indexed = researched.flatMap((source, position) => source.passages.map((text) => ({ text, position })))
       .map((passage, index) => ({ ...passage, ref: `P${index + 1}` }));
@@ -61,7 +65,7 @@ async function computeStep(theme: Theme, withOwnerData: OwnerTransaction): Promi
 
   if (cursor === "plan") {
     const plan = await generateContent(planSchema(lessonCount, new Set(asMap.keys())),
-      planPrompt(title, locale, lessonCount, labeled), true);
+      planPrompt(title, locale, lessonCount, labeled, pitch), true);
     return async (queries) => {
       await queries.saveThemePlan(id, plan.lessons.map(({ title, keyIdea, passageRefs }) => ({
         title, keyIdea, passageIds: Array.from(new Set(passageRefs.map((ref) => asMap.get(ref)!))),
@@ -79,8 +83,9 @@ async function computeStep(theme: Theme, withOwnerData: OwnerTransaction): Promi
     body?.[0] ? [body[0].map(({ text }) => text).join("").slice(0, 200)] : []);
   const allowed = new Set(lesson.passageIds);
   const passages = indexed.filter(({ id }) => allowed.has(id)).map(({ ref, text }) => ({ ref, text }));
-  const context = { title: lesson.title, keyIdea: lesson.keyIdea, locale, passages, priorTitles, priorOpenings };
-  const bodySchema = lessonBodyWithVariedOpening(priorOpenings);
+  const scope = { themeTitle: title, pitch, keyIdea: lesson.keyIdea };
+  const context = { ...scope, title: lesson.title, locale, passages, priorTitles, priorOpenings };
+  const bodySchema = lessonDraftSchema(priorOpenings, passages.map(({ text }) => text));
 
   if (step.phase === "lesson") {
     const draft = await generateContent(bodySchema, lessonPrompt(context));
@@ -94,11 +99,11 @@ async function computeStep(theme: Theme, withOwnerData: OwnerTransaction): Promi
   if (!lesson.body) throw new GenerationError("invalid_content");
   if (step.phase === "review") {
     let body = lesson.body;
-    let score = await generateContent(scoreSchema, scorePrompt(locale, { title: lesson.title, body }, passages), true);
+    let score = await generateContent(scoreSchema, scorePrompt(locale, { title: lesson.title, body }, passages, scope), true);
     if (!scoresPass(score)) {
       const rewrite = await generateContent(bodySchema, lessonPrompt({ ...context, revision: score.feedback }));
       body = rewrite.paragraphs.map(({ segments }) => segments);
-      score = await generateContent(scoreSchema, scorePrompt(locale, { title: lesson.title, body }, passages), true);
+      score = await generateContent(scoreSchema, scorePrompt(locale, { title: lesson.title, body }, passages, scope), true);
       if (!scoresPass(score)) throw new GenerationError("invalid_content");
     }
     return async (queries) => {

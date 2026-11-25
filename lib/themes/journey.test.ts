@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { lessonBodyWithVariedOpening, validCards, type CardCandidate } from "@/lib/content/journey-schemas";
+import { planPrompt, searchPrompt } from "@/lib/ai/prompts/journey";
+import { lessonDraftSchema, validCards, type CardCandidate } from "@/lib/content/journey-schemas";
 import { localDay } from "@/lib/usage/local-day";
 import { lessonPhase, preparationProgress } from "./journey";
 
 describe("journey controls", () => {
+  it("carries the chosen proposal's angle into research and planning", () => {
+    const title = "Comment le papier est devenu de l’argent";
+    const pitch = "Les jiaozi et les marchands du Sichuan.";
+    expect(searchPrompt(title, "fr", pitch)).toContain(JSON.stringify({ title, pitch }));
+    expect(planPrompt(title, "fr", 3, [], pitch)).toContain(JSON.stringify({ title, pitch, passages: [] }));
+  });
+
   it("requests a rewrite when an opening repeats an earlier formula", () => {
-    const schema = lessonBodyWithVariedOpening([
+    const schema = lessonDraftSchema([
       "Imagine que tu arrives à Chang’an avec une caravane.",
       "À la tombée du jour, les marchands ferment leurs étals.",
     ]);
@@ -20,6 +28,30 @@ describe("journey controls", () => {
     expect(schema.safeParse(draft("A la tombée du jour, une nouvelle caravane arrive.")).success).toBe(false);
     expect(schema.safeParse(draft("Qu’est-ce qui donne sa valeur à un billet ?")).success).toBe(true);
     expect(schema.safeParse({ ...draft("Une question"), paragraphs: [] }).success).toBe(false);
+  });
+
+  it("requests a rewrite for copied source text and joined segments", () => {
+    const excerpt = "Des marchands installés près du passage vendaient des objets aux voyageurs venus de plusieurs régions voisines.";
+    const schema = lessonDraftSchema([], [excerpt]);
+    const filler = "Le billet passe de main en main. ".repeat(17);
+    const copied = {
+      title: "Comment le papier est devenu de l’argent",
+      paragraphs: [excerpt, "", ""].map((text, index) => ({
+        segments: [{ text: (text + " " + filler).trim(), highlight: index === 1 }],
+      })),
+    };
+    expect(schema.safeParse(copied).success).toBe(false);
+    const reformulated = {
+      ...copied,
+      paragraphs: [
+        { segments: [{ text: `Les voyageurs échangeaient avec les commerçants locaux. ${filler}`, highlight: false }] },
+        ...copied.paragraphs.slice(1),
+      ],
+    };
+    expect(schema.safeParse(reformulated).success).toBe(true);
+    reformulated.paragraphs[0].segments.push({ text: "Plus tard, la foire s’agrandit.", highlight: false });
+    reformulated.paragraphs[0].segments[0].text = reformulated.paragraphs[0].segments[0].text.trimEnd();
+    expect(schema.safeParse(reformulated).success).toBe(false);
   });
 
   it("only unlocks the first lesson once its cards are ready", () => {

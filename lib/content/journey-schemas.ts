@@ -36,6 +36,9 @@ export const lessonBodySchema = z.object({
   if (highlights < 1 || highlights > 2) {
     context.addIssue({ code: "custom", path: ["paragraphs"], message: "Highlight only one or two key segments." });
   }
+  const joined = paragraphs.some(({ segments }) => segments.some(({ text }, index) =>
+    index > 0 && /[\p{L}\p{N}.!?)»]$/u.test(segments[index - 1].text) && /^[\p{L}\p{N}«(]/u.test(text)));
+  if (joined) context.addIssue({ code: "custom", path: ["paragraphs"], message: "Leave a space between words and sentences at segment boundaries." });
 });
 
 function openingSignature(text: string) {
@@ -45,14 +48,27 @@ function openingSignature(text: string) {
   return start.length >= 4 ? start.slice(0, 4).join(" ") : null;
 }
 
-export function lessonBodyWithVariedOpening(priorOpenings: readonly string[]) {
+function excerptWindows(text: string): string[] {
+  const length = 14;
+  const words = tokens(text).split(" ");
+  return Array.from({ length: Math.max(0, words.length - length + 1) },
+    (_, index) => words.slice(index, index + length).join(" "));
+}
+
+export function lessonDraftSchema(priorOpenings: readonly string[], passages: readonly string[] = []) {
   const previous = new Set(priorOpenings.map(openingSignature));
-  return lessonBodySchema.refine(({ paragraphs }) => {
-    const opening = openingSignature(paragraphs[0]?.segments.map(({ text }) => text).join("") ?? "");
-    return opening === null || !previous.has(opening);
-  }, {
-    path: ["paragraphs", 0],
-    message: "Use a different opening from earlier lessons. Change the approach, such as a question, a concrete fact or a documented scene.",
+  const sourceWindows = new Set(passages.flatMap(excerptWindows));
+  return lessonBodySchema.superRefine(({ paragraphs }, context) => {
+    const text = paragraphs.map(({ segments }) => segments.map(({ text }) => text).join(""));
+    const opening = openingSignature(text[0] ?? "");
+    if (opening && previous.has(opening)) context.addIssue({
+      code: "custom", path: ["paragraphs", 0],
+      message: "Use a different opening from earlier lessons. Change the approach, such as a question, a concrete fact or a documented scene.",
+    });
+    if (text.some((paragraph) => excerptWindows(paragraph).some((window) => sourceWindows.has(window)))) context.addIssue({
+      code: "custom", path: ["paragraphs"],
+      message: "Rewrite the borrowed sentence in your own words. Do not copy a sequence of 14 or more words from a source.",
+    });
   });
 }
 

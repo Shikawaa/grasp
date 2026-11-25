@@ -5,6 +5,7 @@ import { groundedLinks } from "@/lib/ai/client";
 import { trustedDomains, trustedSourceUrl } from "@/lib/ai/trusted-domains";
 import type { Locale } from "@/lib/i18n/config";
 import { splitPassages } from "./passages";
+import { relatesToTopic, topicLookup } from "./relevance";
 
 export type ResearchSource = {
   title: string;
@@ -80,7 +81,7 @@ async function groundedReference(value: string) {
   return target ? readReference(target) : null;
 }
 
-export async function researchSources(query: string, locale: Locale, englishQuery = query): Promise<ResearchSource[]> {
+export async function researchSources(query: string, locale: Locale, englishQuery = query, topic = query): Promise<ResearchSource[]> {
   const sources: ResearchSource[] = [];
   const visited = new Set<string>();
 
@@ -90,8 +91,9 @@ export async function researchSources(query: string, locale: Locale, englishQuer
     sources.push(source);
   }
 
-  async function search(language: Locale, terms: string) {
-    const pages = await wikipediaSources(terms, language);
+  async function search(language: Locale, terms: string, anchors: string) {
+    const pages = (await wikipediaSources(terms, language))
+      .filter(({ title, extract }) => relatesToTopic(anchors, title, extract));
     if (pages.length) {
       const { title, fullurl, extract } = pages[0];
       add({ title, url: fullurl, site: "Wikipedia", license: "CC BY-SA 4.0", passages: splitPassages(extract) });
@@ -111,9 +113,13 @@ export async function researchSources(query: string, locale: Locale, englishQuer
   }
 
   let initialError: unknown;
-  try { await search(locale, query); } catch (error) { initialError = error; }
+  try { await search(locale, query, topic); } catch (error) { initialError = error; }
+  const fallback = topicLookup(topic);
+  if (sources.length < 2 && fallback && fallback !== topicLookup(query)) {
+    try { await search(locale, fallback, topic); } catch (error) { initialError = error; }
+  }
   if (locale === "fr" && sources.length < 2) {
-    try { await search("en", englishQuery); } catch (error) { initialError = error; }
+    try { await search("en", englishQuery, englishQuery); } catch (error) { initialError = error; }
   }
   if (process.env.ENABLE_WEB_SEARCH === "true" && sources.length < 4) {
     const suggested = await groundedLinks(query, trustedDomains).catch(() => []);
