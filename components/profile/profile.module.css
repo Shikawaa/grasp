@@ -1,0 +1,244 @@
+.desk {
+  --profile-grid: var(--grid-mobile);
+  --profile-title: var(--font-title-mobile);
+  --profile-note: var(--font-note-mobile);
+  --profile-text: var(--font-question-mobile);
+  --profile-meta: var(--font-meta-mobile);
+
+  min-block-size: var(--viewport-height);
+  padding: var(--space-6) var(--space-3) var(--space-8);
+  background: var(--desk);
+}
+
+.brand {
+  max-inline-size: var(--book-width);
+  margin: 0 auto var(--space-6);
+  padding-inline: var(--space-3);
+}
+
+.notebook {
+  position: relative;
+  display: grid;
+  max-inline-size: var(--single-page-width);
+  gap: var(--space-2);
+  margin-inline: auto;
+}
+
+.leaf {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--profile-grid);
+}
+
+.leaf p {
+  margin: 0;
+}
+
+.leaf.question {
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+}
+
+.leaf.question::before {
+  display: none;
+}
+
+.progress {
+  display: grid;
+  justify-items: start;
+}
+
+.meta {
+  color: var(--ink-soft);
+  font-size: var(--profile-meta);
+  line-height: var(--profile-grid);
+}
+
+.heading {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.heading h1 {
+  margin: 0;
+  font: 500 var(--profile-title)/var(--profile-grid) var(--font-fraunces), Georgia, serif;
+  text-wrap: pretty;
+}
+
+.heading svg {
+  max-inline-size: 62%;
+}
+
+.note {
+  color: var(--ink-soft);
+  font: 500 var(--profile-note)/var(--profile-grid) var(--font-caveat), cursive;
+}
+
+.fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--profile-grid);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+
+.single {
+  display: grid;
+  justify-items: start;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: 0;
+  min-block-size: calc(2 * var(--profile-grid));
+  align-items: flex-start;
+  padding-inline: var(--space-1);
+  cursor: pointer;
+  font: 400 var(--profile-text)/var(--profile-grid) var(--font-fraunces), Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.choice input {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: var(--hidden-opacity);
+  cursor: inherit;
+}
+
+.choice:has(input:focus-visible) {
+  outline: calc(2 * var(--border-thin)) dashed var(--ink);
+  outline-offset: var(--focus-offset);
+}
+
+.choice > span {
+  position: relative;
+  inset-block-start: calc(-2 * var(--border-thin));
+  pointer-events: none;
+}
+
+.choice[data-selected="true"] > span {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.writingGroup,
+.settingsForm {
+  display: grid;
+  gap: var(--profile-grid);
+}
+
+.writingGroup {
+  gap: 0;
+}
+
+.writing {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 var(--profile-note)/var(--profile-grid) var(--font-caveat), cursive;
+}
+
+.writing::placeholder {
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.link {
+  display: inline-flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  justify-self: start;
+  color: var(--ink);
+  font: 500 var(--profile-note)/var(--profile-grid) var(--font-caveat), cursive;
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.control {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--tap-min);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-bottom: var(--border-thin) solid var(--ink-soft);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+}
+
+.settingsForm label {
+  display: grid;
+}
+
+.settingsForm button {
+  justify-self: start;
+}
+
+.body {
+  font: 400 var(--profile-text)/var(--profile-grid) var(--font-fraunces), Georgia, serif;
+}
+
+.singleSheet {
+  max-inline-size: var(--single-page-width);
+  margin-inline: auto;
+}
+
+@media (--desktop) {
+  .desk {
+    --profile-grid: var(--grid-desktop);
+    --profile-title: var(--font-title-desktop);
+    --profile-note: var(--font-note-desktop);
+    --profile-text: var(--font-question-desktop);
+    --profile-meta: var(--font-meta-desktop);
+
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .notebook {
+    max-inline-size: var(--book-width);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .leaf.question {
+    gap: var(--profile-grid);
+    padding: var(--space-8) var(--space-6) var(--space-8) var(--content-inset-desktop);
+    border: var(--border-thin) solid var(--edge);
+    background-color: var(--page);
+    background-image: repeating-linear-gradient(
+      to bottom, transparent 0 var(--rule-baseline-desktop),
+      var(--rule) var(--rule-baseline-desktop) calc(var(--rule-baseline-desktop) + var(--border-thin)),
+      transparent calc(var(--rule-baseline-desktop) + var(--border-thin)) var(--grid-desktop)
+    );
+  }
+
+  .leaf.question::before {
+    display: block;
+  }
+}

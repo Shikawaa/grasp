@@ -1,13 +1,14 @@
-import { and, asc, desc, eq, getTableColumns, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { locales, type Locale } from "../i18n/config";
+import { preferencesSchema, timezoneSchema } from "../profile/preferences";
 import {
   captures, dailyLog, items, itemStates, lessons, passages, profiles,
   proposalBatches, proposals, reviews, sources, themes, usageCounters,
 } from "./schema";
 
-type QueryDatabase = Pick<PgDatabase<PgQueryResultHKT>, "select" | "insert">;
+type QueryDatabase = Pick<PgDatabase<PgQueryResultHKT>, "select" | "insert" | "update">;
 
 const uuid = z.uuid();
 const lessonFields = getTableColumns(lessons);
@@ -16,14 +17,7 @@ const passageFields = getTableColumns(passages);
 const itemFields = getTableColumns(items);
 const profileInput = z.strictObject({
   language: z.enum(locales),
-  timezone: z.string().refine((value) => {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: value });
-      return true;
-    } catch {
-      return false;
-    }
-  }),
+  timezone: timezoneSchema,
   answers: z.record(z.string(), z.json()),
   likesText: z.string().nullable(),
   curiousText: z.string().nullable(),
@@ -54,6 +48,28 @@ export function userQueries(db: QueryDatabase, userId: string) {
       const [profile] = await db.insert(profiles).values({ ...values, userId })
         .onConflictDoUpdate({ target: profiles.userId, set: values }).returning();
       return profile;
+    },
+
+    async saveQuestionnaire(input: ProfileInput & { onboardedAt: Date }) {
+      const { timezone, ...changes } = profileInput.parse(input);
+      const updatedAt = new Date();
+      await db.insert(profiles).values({ ...changes, timezone, userId, updatedAt })
+        .onConflictDoUpdate({
+          target: profiles.userId,
+          set: {
+            ...changes,
+            updatedAt,
+            signals: sql`${profiles.signals} || excluded."signals"`,
+          },
+        });
+    },
+
+    async savePreferences(input: z.input<typeof preferencesSchema>) {
+      const values = preferencesSchema.parse(input);
+      const [profile] = await db.update(profiles).set({ ...values, updatedAt: new Date() })
+        .where(and(eq(profiles.userId, userId), isNotNull(profiles.onboardedAt)))
+        .returning({ userId: profiles.userId });
+      return Boolean(profile);
     },
 
     listCaptures() {
