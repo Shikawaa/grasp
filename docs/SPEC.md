@@ -80,6 +80,8 @@
 **Actions du questionnaire** :
 - Les questions obligatoires ne passent à l'étape suivante qu'après une réponse valide. Leur `TapeButton` reste désactivé jusque-là : le ruban est atténué et une courte phrase visible et accessible explique ce qui manque. Le trait barré reste réservé aux réponses fausses.
 - `TapeButton` reste l'unique action principale de l'écran. Une erreur de données utilise l'action secondaire manuscrite « Réessayer », jamais un ruban noir.
+- Les huit réponses sont validées sur le serveur et enregistrées à la dernière étape. Refaire le questionnaire repart des réponses enregistrées, met à jour les signaux initiaux et conserve les signaux d'activité et l'historique des thèmes.
+- Le fuseau initial vient de l'appareil, avec `Europe/Paris` en repli. Les réglages enregistrent la langue et le fuseau choisis. Le choix du fuseau est conservé quand on refait le questionnaire.
 
 ## 4. Structure du code
 
@@ -230,7 +232,7 @@ Une fonction pure, `lib/profile/signals.ts`, testée, met à jour les poids par 
 - **À la hausse** : thème choisi, leçon notée « Top », capture dans un domaine.
 - **Légèrement à la baisse** : proposition écartée par un nouveau tirage, leçon notée « Bof ».
 - « Il y a une erreur » ne modifie pas les goûts : c'est un signal de qualité.
-- Les poids sont bornés, et les signaux anciens perdent progressivement de leur importance.
+- Les poids sont bornés, et les signaux anciens perdent progressivement de leur importance. Les poids d'activité vont de −3 à +3 et diminuent de moitié en 90 jours. Un domaine explicitement évité prend le dessus sur un intérêt déclaré dans les signaux initiaux.
 
 ## 7. Qualité du contenu
 
@@ -332,7 +334,7 @@ Les variables se renseignent dans l'environnement **Production** de Vercel, et d
 
 ## 13. Qualité et tests
 
-- **Scripts** : `lint`, `typecheck` (`tsc --noEmit`), `test` (Vitest) et `build`. Les quatre passent à la fin de chaque lot.
+- **Scripts** : `lint`, `typecheck` (`tsc --noEmit`), `test` (Vitest et Playwright) et `build`. Les quatre passent à la fin de chaque lot.
 - **Tests unitaires** : `lib/srs`, `lib/progress`, `lib/usage`, `lib/profile/signals`, les vérifications de contenu de `lib/ai`, et la résolution de la langue.
 - **Styles** : Stylelint refuse toute nouvelle couleur, longueur de design, espacement ou durée hors de `tokens.css`. Le lot 2a inventorie et fige les violations héritées dans une liste d'exceptions ; elles sont supprimées au lot 2b au fil du remplacement par les composants. Aucun nouveau token sans validation d'Alexandre.
 - **PostCSS** : `@custom-media` est compilé et ses définitions sont injectées dans chaque CSS Module. Autoprefixer reste explicitement configuré, car la configuration PostCSS personnalisée remplace celle de Next.js.

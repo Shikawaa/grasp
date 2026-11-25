@@ -209,7 +209,7 @@
 
 ### 7.1 Mobile
 
-**Questionnaire** : le décompte en bâtons et « Question 3 sur 9 ». Le titre en Fraunces avec son trait de marqueur, et une consigne manuscrite (« Choisis-en autant que tu veux »). Les réponses sont des mots sur une page lignée, qui se surlignent chacun dans sa propre couleur quand on les choisit. Sous la page, un compteur manuscrit (« 2 choisis ») et le ruban noir « Suivant ». Les textes libres s'écrivent directement sur les lignes, avec des exemples en `--ink-faint`. Il n'y a pas de bouton « Passer ».
+**Questionnaire** : le décompte en bâtons et « Question 3 sur 8 ». Le titre en Fraunces avec son trait de marqueur, et une consigne manuscrite (« Choisis-en autant que tu veux »). Les réponses sont des mots sur une page lignée, qui se surlignent chacun dans sa propre couleur quand on les choisit. Sous la page, un compteur manuscrit (« 2 choisis ») et le ruban noir « Suivant ». Les textes libres s'écrivent directement sur les lignes, avec des exemples en `--ink-soft` pour garder le texte lisible. Le ruban « Suivant » avance aussi depuis une réponse facultative vide.
 
 **Choix du thème**
 ```
@@ -266,6 +266,7 @@ Après la dernière carte : « Top / Bof / Il y a une erreur » en manuscrit, pu
 - **La barre du haut** : le logo « Grasp » avec son trait de marqueur à gauche, la `WeekStrip` à droite.
 - **La leçon** : la leçon occupe la page de gauche, les cartes celle de droite. Pendant la révision, le texte à gauche laisse place à « De mémoire, cette fois ». Le carnet ouvert cadre les deux feuilles.
 - **Les raccourcis clavier**, rappelés en note dans la marge (« ou appuie sur Entrée ») : 1 à 4 pour choisir, V et F pour vrai ou faux, Entrée pour continuer, E pour l'explique-moi, Échap pour quitter.
+- **Le questionnaire** place la progression, la question et la consigne à gauche. Les réponses et le ruban passent sur la page de droite.
 - **Les autres écrans** se répartissent sur la double page. Par exemple, pour Aujourd'hui : l'objectif à gauche, le thème en cours et « Demain » à droite. Pour le choix du thème : l'introduction à gauche, les 3 fiches à droite.
 - **Entre 560 et 1023 px** : la page simple du mobile, centrée, sur 560 px de large au maximum.
 

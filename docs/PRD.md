@@ -67,7 +67,7 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 
 | ID | Feature | Résumé |
 |---|---|---|
-| F1 | Questionnaire d'accueil | 8 à 10 questions, 4 dimensions et la langue, deux textes libres facultatifs |
+| F1 | Questionnaire d'accueil | Huit questions, deux textes libres facultatifs |
 | F2 | Profil adaptatif | Évolue seul avec les avis, les choix et les captures ; « Refaire le questionnaire » dans les réglages |
 | F3 | Propositions de thèmes | 3 angles précis, préparés à l'avance, avec leur raison d'être ; nouveau tirage possible |
 | F4 | Préparation du parcours | Sources fiables, plan caché, 3 à 7 leçons, démarrage anticipé, écran d'attente |
@@ -106,14 +106,14 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 ## 7. Exigences fonctionnelles
 
 **F1. Questionnaire d'accueil**
-- 8 à 10 questions (le brouillon de l'annexe A en compte 8), une par écran, qui couvrent les centres d'intérêt (domaines), les sujets précis aimés, ce qu'on veut mieux comprendre, le style préféré (récits, faits surprenants, mécanismes), le niveau d'approfondissement et la langue.
+- Huit questions (voir l'annexe A), une par écran, qui couvrent les centres d'intérêt (domaines), les sujets précis aimés, ce qu'on veut mieux comprendre, le style préféré (récits, faits surprenants, mécanismes), le niveau d'approfondissement et la langue.
 - Deux textes libres facultatifs :
   - « Et plus précisément ? », sous la question des domaines, avec des exemples en gris (« les samouraïs, les jeux vidéo, l'histoire du jazz »).
   - « Qu'aimerais-tu mieux comprendre ? », avec une réponse « Je ne sais pas encore ».
 - Toutes les autres questions sont obligatoires. Il n'y a pas de bouton « Passer ».
 - La progression s'affiche en bâtons, par paquets de cinq.
 - À la fin, les 3 premières propositions sont générées, puis affichées.
-- Brouillon des questions : voir l'annexe A.
+- Les questions validées figurent à l'annexe A.
 
 **F2. Profil adaptatif**
 - Le profil combine les réponses au questionnaire et des signaux : domaines choisis ou écartés, avis sur les leçons, captures.
@@ -275,7 +275,7 @@ C'est le premier risque du produit. Six leviers, détaillés dans la SPEC (secti
 - Deux leçons modèles, qui servent d'exemples dans les prompts (lot 5).
 - L'accroche en anglais.
 
-## Annexe A. Brouillon du questionnaire (à affiner au lot 4)
+## Annexe A. Questionnaire validé pour le lot 4
 
 1. **Dans quelle langue veux-tu apprendre ?** Français, anglais.
 2. **Qu'est-ce qui t'attire le plus ?** Choix multiple parmi 12 domaines : Histoire, Psychologie, Sciences, Arts, Philosophie, Économie, Nature, Technologie, Société, Géographie, Musique, Cuisine.

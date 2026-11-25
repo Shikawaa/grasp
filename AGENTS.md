@@ -35,7 +35,7 @@ Next.js (App Router), React, TypeScript strict, CSS Modules sémantiques, tokens
 npm run dev        # serveur local
 npm run lint
 npm run typecheck  # tsc --noEmit
-npm run test       # Vitest
+npm run test       # Vitest et Playwright
 npm run build
 npm run db:generate # SQL de migration à relire
 npm run db:migrate  # appliquer sur la cible explicitement choisie
@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b validé et marqué `v2-lot2`. Lot 3 sur `lot-3`. Lire `docs/STATUS.md` pour les contrôles et la prochaine validation.
+Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 sur `lot-4`. Lire `docs/STATUS.md` pour les contrôles et la prochaine validation.
 
 ## Journal des décisions
 

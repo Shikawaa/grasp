@@ -2,21 +2,26 @@
 
 ## Lot et étape
 
-- Lot 2b validé et marqué `v2-lot2`. Références visuelles à 375, 768 et 1440 px, Axe FR/EN et WebKit mobile validés.
-- Lot 3 Données sur `lot-3`, créée depuis `v2-lot2` avec l'accord d'Alexandre. Validation technique locale acceptée. Migration principale en attente.
-- Références : `docs/SPEC.md` §5, §11 et §14, `docs/DESIGN.md` et `docs/mockups/README.md`.
+- Lot 2b validé et marqué `v2-lot2`. Lot 3 validé techniquement en local, migration principale en attente.
+- Lot 4 sur `lot-4`, depuis le socle de `lot-3`. Revue groupée du questionnaire et des réglages.
+- Références : `docs/PRD.md` annexe A, `docs/SPEC.md` §3, §5, §6.4 et §13–14, `docs/DESIGN.md` §7 et maquette 05.
 
-## Données
+## Parcours et profil
 
-- 13 tables Drizzle dans `grasp_v2` et journal dans `grasp_v2_migrations`. Les migrations sont additives et séparées des tables V1.
-- `withUserData()` prend l'identifiant de la session Neon Auth et applique le filtre utilisateur aux requêtes. Les politiques PostgreSQL limitent également chaque ligne au bon compte. La démo publique expose une première leçon prête en lecture seule.
-- Rôle applicatif `grasp_app` distinct du rôle de migration. La création d'un compte dans Neon Auth et son autorisation par `OWNER_EMAILS` sont indépendantes des données de profil.
-- Les suppressions de thèmes entraînent la suppression de leurs leçons, cartes et révisions. Les clés vérifient également l'appartenance des cartes et révisions au bon thème et au bon utilisateur.
-- Test local sur PostgreSQL embarqué : deux migrations et leur réexécution, tables V1 fictives conservées, accès entre deux comptes fictifs, démo publique, liens entre tables et cascades. Test SQL relançable dans `tests/db/isolation.sql`.
-- Lint, types, build et 40 tests unitaires au vert. Les 55 contrôles navigateur passent, dont les six références visuelles. Drizzle ne détecte aucun écart entre le schéma et les migrations.
-- Contrôles complémentaires en base isolée : annulation puis réexécution si le rôle applicatif est absent ou trop privilégié, absence de fuite de session après une transaction et impossibilité de publier un thème privé depuis un compte ordinaire.
+- Huit questions FR/EN, options surlignées, progression en bâtons et deux textes facultatifs. Question à gauche et réponses à droite en desktop, fiche simple sur mobile.
+- Le serveur valide et enregistre le profil à la dernière étape. La session décide quel compte peut enregistrer. L'accueil renvoie vers le questionnaire avant sa première validation.
+- Les réglages changent la langue ou le fuseau. Le premier fuseau vient de l'appareil, avec `Europe/Paris` en repli.
+- « Refaire le questionnaire » préremplit les réponses. L'enregistrement remplace les réponses et leurs signaux initiaux, avec conservation du fuseau, des signaux d'activité et de l'historique de thèmes.
+- Le socle des données reste dans `grasp_v2` et applique les filtres par compte et les politiques PostgreSQL.
+
+## Contrôles
+
+- Lint, types et build au vert. 48 tests Vitest, dont huit pour le questionnaire, le fuseau et les signaux. 57 contrôles Playwright sur le build de production, dont les six références du carnet et deux contrôles d'accès privé.
+- Avec des comptes fictifs, un service d'auth local et PostgreSQL isolé : parcours complet FR/EN, sauvegarde, retour, langue persistante, fuseau invalide, reprise et déconnexion. Lisibilité et focus sous Chromium et WebKit mobile. Axe sur le questionnaire et les réglages.
+- Essai PostgreSQL supplémentaire sur deux comptes : la reprise conserve le fuseau, les signaux d'activité et l'historique, et la validation refuse un fuseau invalide.
 
 ## En attente et suite
 
-- Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app`. La connexion Neon est à rétablir. La migration sur la base principale et toute suppression V1 seront traitées après validation et autorisation.
-- Lot 4 en préparation : huit questions proposées d'après l'annexe A du PRD, profil FR/EN et réglages. Revue groupée du périmètre et de la disposition du questionnaire avant développement.
+- Revue visuelle du lot 4 sur la prévisualisation locale avec compte fictif. Tag après validation.
+- Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app` avant la mise en service. Les suppressions V1 demandent un accord explicite.
+- Lot 5 ensuite : premières propositions à partir des réponses du questionnaire.
