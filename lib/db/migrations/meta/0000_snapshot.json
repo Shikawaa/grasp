@@ -1,0 +1,1993 @@
+{
+  "id": "fd44ef0c-86ce-4f63-9774-9750f0728636",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "grasp_v2.captures": {
+      "name": "captures",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "capture_kind",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "idea": {
+          "name": "idea",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "capture_status",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "used_in_proposal_id": {
+          "name": "used_in_proposal_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "captures_owner_created": {
+          "name": "captures_owner_created",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "captures_used_proposal_owner_fk": {
+          "name": "captures_used_proposal_owner_fk",
+          "tableFrom": "captures",
+          "tableTo": "proposals",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "used_in_proposal_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "captures_id_owner": {
+          "name": "captures_id_owner",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"captures\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"captures\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {
+        "captures_input_by_kind": {
+          "name": "captures_input_by_kind",
+          "value": "\n    (\"grasp_v2\".\"captures\".\"kind\" = 'link' AND \"grasp_v2\".\"captures\".\"url\" IS NOT NULL AND \"grasp_v2\".\"captures\".\"text\" IS NULL)\n    OR (\"grasp_v2\".\"captures\".\"kind\" = 'text' AND \"grasp_v2\".\"captures\".\"url\" IS NULL AND \"grasp_v2\".\"captures\".\"text\" IS NOT NULL)\n    OR (\"grasp_v2\".\"captures\".\"kind\" = 'image' AND \"grasp_v2\".\"captures\".\"url\" IS NULL AND \"grasp_v2\".\"captures\".\"text\" IS NULL)\n  "
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.daily_log": {
+      "name": "daily_log",
+      "schema": "grasp_v2",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lesson_done": {
+          "name": "lesson_done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "reviews_done": {
+          "name": "reviews_done",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "objective_done": {
+          "name": "objective_done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "daily_log_user_id_day_pk": {
+          "name": "daily_log_user_id_day_pk",
+          "columns": [
+            "user_id",
+            "day"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"daily_log\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"daily_log\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {
+        "daily_log_review_count": {
+          "name": "daily_log_review_count",
+          "value": "\"grasp_v2\".\"daily_log\".\"reviews_done\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.item_states": {
+      "name": "item_states",
+      "schema": "grasp_v2",
+      "columns": {
+        "item_id": {
+          "name": "item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "due": {
+          "name": "due",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stability": {
+          "name": "stability",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "difficulty": {
+          "name": "difficulty",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "elapsed_days": {
+          "name": "elapsed_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scheduled_days": {
+          "name": "scheduled_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "learning_steps": {
+          "name": "learning_steps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "reps": {
+          "name": "reps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lapses": {
+          "name": "lapses",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_review": {
+          "name": "last_review",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "item_states_owner_due": {
+          "name": "item_states_owner_due",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "due",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "item_states_theme_owner": {
+          "name": "item_states_theme_owner",
+          "columns": [
+            {
+              "expression": "theme_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "item_states_item_theme_fk": {
+          "name": "item_states_item_theme_fk",
+          "tableFrom": "item_states",
+          "tableTo": "items",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "item_id",
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id",
+            "theme_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "item_states_theme_owner_fk": {
+          "name": "item_states_theme_owner_fk",
+          "tableFrom": "item_states",
+          "tableTo": "themes",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "theme_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "item_states_item_id_user_id_pk": {
+          "name": "item_states_item_id_user_id_pk",
+          "columns": [
+            "item_id",
+            "user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"item_states\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"item_states\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {
+        "item_states_state": {
+          "name": "item_states_state",
+          "value": "\"grasp_v2\".\"item_states\".\"state\" BETWEEN 0 AND 3"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.items": {
+      "name": "items",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "lesson_id": {
+          "name": "lesson_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "item_kind",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answer": {
+          "name": "answer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "choices": {
+          "name": "choices",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tf_value": {
+          "name": "tf_value",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reasons": {
+          "name": "reasons",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "explanation": {
+          "name": "explanation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passage_id": {
+          "name": "passage_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "suspended": {
+          "name": "suspended",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "flag_reason": {
+          "name": "flag_reason",
+          "type": "item_flag_reason",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "items_lesson": {
+          "name": "items_lesson",
+          "columns": [
+            {
+              "expression": "lesson_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "items_theme": {
+          "name": "items_theme",
+          "columns": [
+            {
+              "expression": "theme_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "items_theme_id_themes_id_fk": {
+          "name": "items_theme_id_themes_id_fk",
+          "tableFrom": "items",
+          "tableTo": "themes",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "items_lesson_theme_fk": {
+          "name": "items_lesson_theme_fk",
+          "tableFrom": "items",
+          "tableTo": "lessons",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "lesson_id",
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id",
+            "theme_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "items_passage_theme_fk": {
+          "name": "items_passage_theme_fk",
+          "tableFrom": "items",
+          "tableTo": "passages",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "passage_id",
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id",
+            "theme_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "items_id_theme": {
+          "name": "items_id_theme",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "theme_id"
+          ]
+        }
+      },
+      "policies": {
+        "theme_owner": {
+          "name": "theme_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"items\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )",
+          "withCheck": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"items\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )"
+        },
+        "demo_read": {
+          "name": "demo_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (SELECT 1 FROM \"grasp_v2\".\"themes\" WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"items\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"is_demo\")"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "grasp_v2.lessons": {
+      "name": "lessons",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_idea": {
+          "name": "key_idea",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body": {
+          "name": "body",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "passage_ids": {
+          "name": "passage_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "status": {
+          "name": "status",
+          "type": "lesson_status",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "quality": {
+          "name": "quality",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prompt_version": {
+          "name": "prompt_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unlocked_at": {
+          "name": "unlocked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "read_at": {
+          "name": "read_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "feedback": {
+          "name": "feedback",
+          "type": "lesson_feedback",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "feedback_note": {
+          "name": "feedback_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "lessons_theme_id_themes_id_fk": {
+          "name": "lessons_theme_id_themes_id_fk",
+          "tableFrom": "lessons",
+          "tableTo": "themes",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "lessons_id_theme": {
+          "name": "lessons_id_theme",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "theme_id"
+          ]
+        },
+        "lessons_theme_position": {
+          "name": "lessons_theme_position",
+          "nullsNotDistinct": false,
+          "columns": [
+            "theme_id",
+            "position"
+          ]
+        }
+      },
+      "policies": {
+        "theme_owner": {
+          "name": "theme_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"lessons\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )",
+          "withCheck": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"lessons\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )"
+        },
+        "demo_read": {
+          "name": "demo_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (SELECT 1 FROM \"grasp_v2\".\"themes\" WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"lessons\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"is_demo\")"
+        }
+      },
+      "checkConstraints": {
+        "lessons_position": {
+          "name": "lessons_position",
+          "value": "\"grasp_v2\".\"lessons\".\"position\" BETWEEN 1 AND 7"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.passages": {
+      "name": "passages",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "passages_theme": {
+          "name": "passages_theme",
+          "columns": [
+            {
+              "expression": "theme_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "passages_theme_id_themes_id_fk": {
+          "name": "passages_theme_id_themes_id_fk",
+          "tableFrom": "passages",
+          "tableTo": "themes",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "passages_source_theme_fk": {
+          "name": "passages_source_theme_fk",
+          "tableFrom": "passages",
+          "tableTo": "sources",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "source_id",
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id",
+            "theme_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "passages_id_theme": {
+          "name": "passages_id_theme",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "theme_id"
+          ]
+        },
+        "passages_source_position": {
+          "name": "passages_source_position",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source_id",
+            "position"
+          ]
+        }
+      },
+      "policies": {
+        "theme_owner": {
+          "name": "theme_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"passages\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )",
+          "withCheck": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"passages\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )"
+        },
+        "demo_read": {
+          "name": "demo_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (SELECT 1 FROM \"grasp_v2\".\"themes\" WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"passages\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"is_demo\")"
+        }
+      },
+      "checkConstraints": {
+        "passages_text_size": {
+          "name": "passages_text_size",
+          "value": "char_length(\"grasp_v2\".\"passages\".\"text\") BETWEEN 500 AND 1200"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.profiles": {
+      "name": "profiles",
+      "schema": "grasp_v2",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "language": {
+          "name": "language",
+          "type": "language",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'fr'"
+        },
+        "timezone": {
+          "name": "timezone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Europe/Paris'"
+        },
+        "answers": {
+          "name": "answers",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "likes_text": {
+          "name": "likes_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "curious_text": {
+          "name": "curious_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signals": {
+          "name": "signals",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "onboarded_at": {
+          "name": "onboarded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"profiles\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"profiles\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "grasp_v2.proposal_batches": {
+      "name": "proposal_batches",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "status": {
+          "name": "status",
+          "type": "batch_status",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ready'"
+        }
+      },
+      "indexes": {
+        "proposal_batches_owner_created": {
+          "name": "proposal_batches_owner_created",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "proposal_batches_id_owner": {
+          "name": "proposal_batches_id_owner",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"proposal_batches\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"proposal_batches\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "grasp_v2.proposals": {
+      "name": "proposals",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "batch_id": {
+          "name": "batch_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pitch": {
+          "name": "pitch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "why": {
+          "name": "why",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lesson_count": {
+          "name": "lesson_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "capture_id": {
+          "name": "capture_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "proposal_status",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'offered'"
+        }
+      },
+      "indexes": {
+        "proposals_batch": {
+          "name": "proposals_batch",
+          "columns": [
+            {
+              "expression": "batch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "proposals_batch_owner_fk": {
+          "name": "proposals_batch_owner_fk",
+          "tableFrom": "proposals",
+          "tableTo": "proposal_batches",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "batch_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "proposals_capture_owner_fk": {
+          "name": "proposals_capture_owner_fk",
+          "tableFrom": "proposals",
+          "tableTo": "captures",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "capture_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "proposals_id_owner": {
+          "name": "proposals_id_owner",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"proposals\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"proposals\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {
+        "proposals_lesson_count": {
+          "name": "proposals_lesson_count",
+          "value": "\"grasp_v2\".\"proposals\".\"lesson_count\" BETWEEN 3 AND 7"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.reviews": {
+      "name": "reviews",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rating": {
+          "name": "rating",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "correct": {
+          "name": "correct",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "context": {
+          "name": "context",
+          "type": "review_context",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "duration_ms": {
+          "name": "duration_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "reviews_owner_date": {
+          "name": "reviews_owner_date",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "reviewed_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "reviews_item": {
+          "name": "reviews_item",
+          "columns": [
+            {
+              "expression": "item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "reviews_theme_owner": {
+          "name": "reviews_theme_owner",
+          "columns": [
+            {
+              "expression": "theme_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "reviews_item_theme_fk": {
+          "name": "reviews_item_theme_fk",
+          "tableFrom": "reviews",
+          "tableTo": "items",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "item_id",
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id",
+            "theme_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "reviews_theme_owner_fk": {
+          "name": "reviews_theme_owner_fk",
+          "tableFrom": "reviews",
+          "tableTo": "themes",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "theme_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"reviews\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"reviews\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {
+        "reviews_rating": {
+          "name": "reviews_rating",
+          "value": "\"grasp_v2\".\"reviews\".\"rating\" BETWEEN 1 AND 4"
+        },
+        "reviews_duration": {
+          "name": "reviews_duration",
+          "value": "\"grasp_v2\".\"reviews\".\"duration_ms\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.sources": {
+      "name": "sources",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "site": {
+          "name": "site",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "license": {
+          "name": "license",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sources_theme_id_themes_id_fk": {
+          "name": "sources_theme_id_themes_id_fk",
+          "tableFrom": "sources",
+          "tableTo": "themes",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "theme_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sources_id_theme": {
+          "name": "sources_id_theme",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "theme_id"
+          ]
+        },
+        "sources_theme_position": {
+          "name": "sources_theme_position",
+          "nullsNotDistinct": false,
+          "columns": [
+            "theme_id",
+            "position"
+          ]
+        }
+      },
+      "policies": {
+        "theme_owner": {
+          "name": "theme_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"sources\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )",
+          "withCheck": "EXISTS (\n    SELECT 1 FROM \"grasp_v2\".\"themes\"\n    WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"sources\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')\n  )"
+        },
+        "demo_read": {
+          "name": "demo_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "EXISTS (SELECT 1 FROM \"grasp_v2\".\"themes\" WHERE \"grasp_v2\".\"themes\".\"id\" = \"grasp_v2\".\"sources\".\"theme_id\" AND \"grasp_v2\".\"themes\".\"is_demo\")"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "grasp_v2.themes": {
+      "name": "themes",
+      "schema": "grasp_v2",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proposal_id": {
+          "name": "proposal_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color_key": {
+          "name": "color_key",
+          "type": "theme_color",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "language": {
+          "name": "language",
+          "type": "language",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "theme_status",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'preparing'"
+        },
+        "plan": {
+          "name": "plan",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "anecdotes": {
+          "name": "anecdotes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "gen_cursor": {
+          "name": "gen_cursor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'research'"
+        },
+        "gen_error": {
+          "name": "gen_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gen_attempts": {
+          "name": "gen_attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "lock_until": {
+          "name": "lock_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lesson_count": {
+          "name": "lesson_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "demo_locale": {
+          "name": "demo_locale",
+          "type": "language",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "themes_one_demo_per_locale": {
+          "name": "themes_one_demo_per_locale",
+          "columns": [
+            {
+              "expression": "demo_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"grasp_v2\".\"themes\".\"is_demo\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "themes_one_active_per_owner": {
+          "name": "themes_one_active_per_owner",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"grasp_v2\".\"themes\".\"status\" = 'active'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "themes_owner_created": {
+          "name": "themes_owner_created",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "themes_proposal_owner_fk": {
+          "name": "themes_proposal_owner_fk",
+          "tableFrom": "themes",
+          "tableTo": "proposals",
+          "schemaTo": "grasp_v2",
+          "columnsFrom": [
+            "proposal_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "themes_id_owner": {
+          "name": "themes_id_owner",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"themes\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        },
+        "demo_read": {
+          "name": "demo_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"themes\".\"is_demo\""
+        }
+      },
+      "checkConstraints": {
+        "themes_demo_identity": {
+          "name": "themes_demo_identity",
+          "value": "\n    (\"grasp_v2\".\"themes\".\"is_demo\" AND \"grasp_v2\".\"themes\".\"user_id\" IS NULL AND \"grasp_v2\".\"themes\".\"proposal_id\" IS NULL\n      AND \"grasp_v2\".\"themes\".\"demo_locale\" IS NOT NULL AND \"grasp_v2\".\"themes\".\"demo_locale\" = \"grasp_v2\".\"themes\".\"language\")\n    OR (NOT \"grasp_v2\".\"themes\".\"is_demo\" AND \"grasp_v2\".\"themes\".\"user_id\" IS NOT NULL AND \"grasp_v2\".\"themes\".\"demo_locale\" IS NULL)\n  "
+        },
+        "themes_lesson_count": {
+          "name": "themes_lesson_count",
+          "value": "\"grasp_v2\".\"themes\".\"lesson_count\" BETWEEN 3 AND 7"
+        },
+        "themes_generation_attempts": {
+          "name": "themes_generation_attempts",
+          "value": "\"grasp_v2\".\"themes\".\"gen_attempts\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "grasp_v2.usage_counters": {
+      "name": "usage_counters",
+      "schema": "grasp_v2",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "usage_kind",
+          "typeSchema": "grasp_v2",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "usage_counters_user_id_day_kind_pk": {
+          "name": "usage_counters_user_id_day_kind_pk",
+          "columns": [
+            "user_id",
+            "day",
+            "kind"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "owner": {
+          "name": "owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"grasp_v2\".\"usage_counters\".\"user_id\" = nullif(current_setting('app.user_id', true), '')",
+          "withCheck": "\"grasp_v2\".\"usage_counters\".\"user_id\" = nullif(current_setting('app.user_id', true), '')"
+        }
+      },
+      "checkConstraints": {
+        "usage_counters_count": {
+          "name": "usage_counters_count",
+          "value": "\"grasp_v2\".\"usage_counters\".\"count\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "grasp_v2.batch_status": {
+      "name": "batch_status",
+      "schema": "grasp_v2",
+      "values": [
+        "ready",
+        "consumed",
+        "discarded"
+      ]
+    },
+    "grasp_v2.capture_kind": {
+      "name": "capture_kind",
+      "schema": "grasp_v2",
+      "values": [
+        "link",
+        "text",
+        "image"
+      ]
+    },
+    "grasp_v2.capture_status": {
+      "name": "capture_status",
+      "schema": "grasp_v2",
+      "values": [
+        "pending",
+        "ready",
+        "failed"
+      ]
+    },
+    "grasp_v2.lesson_feedback": {
+      "name": "lesson_feedback",
+      "schema": "grasp_v2",
+      "values": [
+        "top",
+        "meh",
+        "error"
+      ]
+    },
+    "grasp_v2.item_flag_reason": {
+      "name": "item_flag_reason",
+      "schema": "grasp_v2",
+      "values": [
+        "wrong",
+        "unclear",
+        "too_easy"
+      ]
+    },
+    "grasp_v2.item_kind": {
+      "name": "item_kind",
+      "schema": "grasp_v2",
+      "values": [
+        "mcq",
+        "cloze",
+        "tf"
+      ]
+    },
+    "grasp_v2.language": {
+      "name": "language",
+      "schema": "grasp_v2",
+      "values": [
+        "fr",
+        "en"
+      ]
+    },
+    "grasp_v2.lesson_status": {
+      "name": "lesson_status",
+      "schema": "grasp_v2",
+      "values": [
+        "pending",
+        "drafted",
+        "ready",
+        "failed"
+      ]
+    },
+    "grasp_v2.proposal_status": {
+      "name": "proposal_status",
+      "schema": "grasp_v2",
+      "values": [
+        "offered",
+        "chosen",
+        "dismissed"
+      ]
+    },
+    "grasp_v2.review_context": {
+      "name": "review_context",
+      "schema": "grasp_v2",
+      "values": [
+        "lesson",
+        "review"
+      ]
+    },
+    "grasp_v2.theme_color": {
+      "name": "theme_color",
+      "schema": "grasp_v2",
+      "values": [
+        "butter",
+        "lemon",
+        "honey",
+        "sand",
+        "apricot",
+        "rose",
+        "brick",
+        "sky",
+        "glacier",
+        "lagoon",
+        "periwinkle",
+        "lavender",
+        "mauve",
+        "lavender-gray",
+        "sage",
+        "mint"
+      ]
+    },
+    "grasp_v2.theme_status": {
+      "name": "theme_status",
+      "schema": "grasp_v2",
+      "values": [
+        "preparing",
+        "active",
+        "paused",
+        "abandoned",
+        "completed",
+        "failed"
+      ]
+    },
+    "grasp_v2.usage_kind": {
+      "name": "usage_kind",
+      "schema": "grasp_v2",
+      "values": [
+        "capture",
+        "explain",
+        "theme",
+        "proposal_refresh"
+      ]
+    }
+  },
+  "schemas": {
+    "grasp_v2": "grasp_v2"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
