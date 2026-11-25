@@ -38,6 +38,24 @@ export const lessonBodySchema = z.object({
   }
 });
 
+function openingSignature(text: string) {
+  const opening = tokens(text);
+  if (/^(imagine|imaginons|picture|suppose|pretend)( |$)/u.test(opening)) return "imagined-scene";
+  const start = opening.split(" ");
+  return start.length >= 4 ? start.slice(0, 4).join(" ") : null;
+}
+
+export function lessonBodyWithVariedOpening(priorOpenings: readonly string[]) {
+  const previous = new Set(priorOpenings.map(openingSignature));
+  return lessonBodySchema.refine(({ paragraphs }) => {
+    const opening = openingSignature(paragraphs[0]?.segments.map(({ text }) => text).join("") ?? "");
+    return opening === null || !previous.has(opening);
+  }, {
+    path: ["paragraphs", 0],
+    message: "Use a different opening from earlier lessons. Change the approach, such as a question, a concrete fact or a documented scene.",
+  });
+}
+
 export const scoreSchema = z.object({
   fidelity: z.number().int().min(1).max(5),
   clarity: z.number().int().min(1).max(5),

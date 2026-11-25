@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { validCards, type CardCandidate } from "@/lib/content/journey-schemas";
+import { lessonBodyWithVariedOpening, validCards, type CardCandidate } from "@/lib/content/journey-schemas";
 import { localDay } from "@/lib/usage/local-day";
 import { lessonPhase, preparationProgress } from "./journey";
 
 describe("journey controls", () => {
+  it("requests a rewrite when an opening repeats an earlier formula", () => {
+    const schema = lessonBodyWithVariedOpening([
+      "Imagine que tu arrives à Chang’an avec une caravane.",
+      "À la tombée du jour, les marchands ferment leurs étals.",
+    ]);
+    const draft = (opening: string) => ({
+      title: "Comment le papier est devenu de l’argent",
+      paragraphs: [opening, "", ""].map((text, index) => ({
+        segments: [{ text: (text + " " + "Le billet passe de main en main. ".repeat(17)).trim(), highlight: index === 1 }],
+      })),
+    });
+
+    expect(schema.safeParse(draft("« Imagine qu’un marchand t’offre un billet. »")).success).toBe(false);
+    expect(schema.safeParse(draft("A la tombée du jour, une nouvelle caravane arrive.")).success).toBe(false);
+    expect(schema.safeParse(draft("Qu’est-ce qui donne sa valeur à un billet ?")).success).toBe(true);
+    expect(schema.safeParse({ ...draft("Une question"), paragraphs: [] }).success).toBe(false);
+  });
+
   it("only unlocks the first lesson once its cards are ready", () => {
     expect(preparationProgress({ cursor: "review:1", lessonsReady: 0 }).lesson).toBe("active");
     expect(preparationProgress({ cursor: "cards:1", lessonsReady: 0 }).cards).toBe("active");

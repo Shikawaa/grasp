@@ -1,6 +1,6 @@
 # Leçons modèles du lot 5
 
-Versions soumises à validation éditoriale. Les passages en gras indiquent le surlignage du carnet.
+Les passages en gras indiquent le surlignage du carnet.
 
 ## Pourquoi la soie voyageait de main en main
 
@@ -18,9 +18,9 @@ Le relais explique aussi pourquoi la soie n’était qu’une partie de ce qui c
 
 ## Comment le papier est devenu de l’argent
 
-Imagine qu’un marchand te propose de payer ton étoffe avec un morceau de papier. Tu peux examiner des pièces de métal, les compter, les peser. Avec un billet, tu dois te poser une autre question. Que pourras-tu obtenir avec ce papier quand tu te présenteras à ton tour chez un marchand ?
+Qu’est-ce qui te ferait accepter un morceau de papier en paiement ? Au Sichuan, au début du XIᵉ siècle, la question est très concrète. Si tu vends une étoffe, tu peux compter ou peser les pièces qu’on te tend. Avec un billet, il faut savoir ce que tu pourras obtenir en échange, une fois ton client parti.
 
-Au début du XIᵉ siècle, dans la province du Sichuan, des marchands émettent des billets appelés *jiaozi*. On peut les échanger contre des pièces de fer. Tu peux donc comprendre la valeur du billet en regardant ce qu’il permet de récupérer. Si tu l’acceptes, tu peux demander les pièces ou le remettre à quelqu’un qui accepte à son tour la même promesse.
+Des marchands de la province émettent alors des billets appelés *jiaozi*. On peut les échanger contre des pièces de fer. Tu peux donc comprendre la valeur du billet en regardant ce qu’il permet de récupérer. Si tu l’acceptes, tu peux demander les pièces ou le remettre à quelqu’un qui accepte à son tour la même promesse.
 
 **Le papier peut circuler comme de l’argent quand chacun s’attend à ce que d’autres l’acceptent ou l’échangent.** Imagine trois échanges. Tu reçois un billet pour ton étoffe. Tu l’utilises ensuite pour payer un fournisseur. Le fournisseur le remet à quelqu’un d’autre. Tant que vous avez confiance dans l’échange promis, le même billet peut passer de main en main. Vous n’avez besoin de faire circuler les pièces que si quelqu’un demande à les récupérer.
 

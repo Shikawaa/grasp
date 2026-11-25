@@ -4,7 +4,7 @@
 
 - Lot 4 validé et marqué localement `v2-lot4`. Lot 5 sur `lot-5`, depuis ce tag. Revue technique et éditoriale en cours.
 - Périmètre du lot 5, Wikipédia comme point de départ et les 14 domaines de `lib/ai/trusted-domains.ts` validés par Alexandre.
-- Sujets retenus pour les leçons modèles : la route de la soie et la naissance du papier-monnaie. Les deux textes français dans `docs/lecons-modeles-lot-5.md` sont à valider avant leur ajout aux prompts.
+- Les modèles de la route de la soie et du papier-monnaie sont intégrés aux prompts depuis `docs/lecons-modeles-lot-5.md`. L'introduction du papier-monnaie ouvre sur une question, après le retour d'Alexandre sur les débuts trop similaires.
 - Références : `docs/PRD.md` F3–F4, `docs/SPEC.md` §6.1–6.2, §7 et §14, `docs/DESIGN.md` §7, maquettes 04 pour le choix et 05 pour l'attente.
 
 ## Implémentation
@@ -18,11 +18,11 @@
 
 - Lint, types, build, 56 tests Vitest et 62 contrôles Playwright réussis. Les six références visuelles correspondent. Scripts SQL d'isolation et de sélection de la file testés sur les trois migrations.
 - Données simulées et base isolée : parcours FR complet jusqu'à trois leçons, nouveau tirage EN, accès refusé à un autre compte, ouverture anticipée, reprise d'une étape et contrôles Axe.
-- Aperçu local sur le port 3125 avec comptes fictifs : `/preview-profile` repart du questionnaire, `/preview-profile?account=alpha` ouvre un parcours déjà préparé. La prévisualisation a utilisé une copie temporaire du code et PGlite sur la machine.
+- Aperçu local sur le port 3128 : `/preview-profile` utilise un profil fictif déjà renseigné et ouvre les trois thèmes. Un contrôle navigateur a suivi ce lien jusqu'à la première leçon et vérifié la fin d'un parcours simulé. Les quatre tests ciblés passent, dont le rejet des formules d'ouverture répétées.
 - Wikipédia a répondu sur les recherches de contrôle. Gemini renvoie 503 sur le modèle configuré ; l'essai sur un autre Flash a expiré. Les cinq parcours réels à soumettre à Alexandre restent à produire.
 
 ## Suite
 
-- Faire valider les deux textes et les écrans du lot 5. Intégrer les textes validés aux prompts. Quand Gemini répond, générer cinq parcours réels et vérifier la qualité éditoriale, les sources et les cartes.
+- Faire valider les écrans avec le nouveau lien direct et recueillir le retour sur l'ouverture ajustée. Quand Gemini répond, générer cinq parcours réels et vérifier la qualité éditoriale, les sources et les cartes.
 - Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app` avant toute mise en service. Les suppressions V1 demandent un accord explicite.
 - Après validation, tag local `v2-lot5`. Reprendre ensuite dans un autre chat pour le lot 6. Push ou fusion sur demande explicite ; `main` déclenche le déploiement.

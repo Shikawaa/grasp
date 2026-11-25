@@ -5,7 +5,7 @@ import {
   anecdotesPrompt, cardsPrompt, lessonPrompt, planPrompt, PROMPT_VERSION, scorePrompt, searchPrompt,
 } from "@/lib/ai/prompts/journey";
 import {
-  anecdotesSchema, cardsSchema, lessonBodySchema, planSchema, scoreSchema, searchTermsSchema, validCards,
+  anecdotesSchema, cardsSchema, lessonBodyWithVariedOpening, planSchema, scoreSchema, searchTermsSchema, validCards,
 } from "@/lib/content/journey-schemas";
 import { withUserData } from "@/lib/db/server";
 import type { userQueries } from "@/lib/db/queries";
@@ -73,13 +73,17 @@ async function computeStep(theme: Theme, withOwnerData: OwnerTransaction): Promi
   const step = lessonPhase(cursor);
   const lesson = step && lessons.find(({ position }) => position === step.number);
   if (!step || !lesson?.keyIdea) throw new GenerationError("invalid_content");
-  const priorTitles = lessons.filter(({ position }) => position < step.number).map(({ title }) => title);
+  const priorLessons = lessons.filter(({ position }) => position < step.number);
+  const priorTitles = priorLessons.map(({ title }) => title);
+  const priorOpenings = priorLessons.flatMap(({ body }) =>
+    body?.[0] ? [body[0].map(({ text }) => text).join("").slice(0, 200)] : []);
   const allowed = new Set(lesson.passageIds);
   const passages = indexed.filter(({ id }) => allowed.has(id)).map(({ ref, text }) => ({ ref, text }));
-  const context = { title: lesson.title, keyIdea: lesson.keyIdea, locale, passages, priorTitles };
+  const context = { title: lesson.title, keyIdea: lesson.keyIdea, locale, passages, priorTitles, priorOpenings };
+  const bodySchema = lessonBodyWithVariedOpening(priorOpenings);
 
   if (step.phase === "lesson") {
-    const draft = await generateContent(lessonBodySchema, lessonPrompt(context));
+    const draft = await generateContent(bodySchema, lessonPrompt(context));
     return async (queries) => {
       await queries.writeLesson(id, lesson.id, { body: draft.paragraphs.map(({ segments }) => segments),
         status: "drafted", promptVersion: PROMPT_VERSION });
@@ -92,7 +96,7 @@ async function computeStep(theme: Theme, withOwnerData: OwnerTransaction): Promi
     let body = lesson.body;
     let score = await generateContent(scoreSchema, scorePrompt(locale, { title: lesson.title, body }, passages), true);
     if (!scoresPass(score)) {
-      const rewrite = await generateContent(lessonBodySchema, lessonPrompt({ ...context, revision: score.feedback }));
+      const rewrite = await generateContent(bodySchema, lessonPrompt({ ...context, revision: score.feedback }));
       body = rewrite.paragraphs.map(({ segments }) => segments);
       score = await generateContent(scoreSchema, scorePrompt(locale, { title: lesson.title, body }, passages), true);
       if (!scoresPass(score)) throw new GenerationError("invalid_content");
