@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 sur `lot-4`. Lire `docs/STATUS.md` pour les contrôles et la prochaine validation.
+Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4` sur `lot-4`. Lire `docs/STATUS.md` pour les contrôles et la préparation du lot 5.
 
 ## Journal des décisions
 

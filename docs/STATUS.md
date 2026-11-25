@@ -3,7 +3,7 @@
 ## Lot et étape
 
 - Lot 2b validé et marqué `v2-lot2`. Lot 3 validé techniquement en local, migration principale en attente.
-- Lot 4 sur `lot-4`, depuis le socle de `lot-3`. Revue groupée du questionnaire et des réglages.
+- Lot 4 validé et marqué localement `v2-lot4` sur `lot-4`, depuis le socle de `lot-3`.
 - Références : `docs/PRD.md` annexe A, `docs/SPEC.md` §3, §5, §6.4 et §13–14, `docs/DESIGN.md` §7 et maquette 05.
 
 ## Parcours et profil
@@ -17,7 +17,7 @@
 
 ## Contrôles
 
-- Lint, types et build au vert. 48 tests Vitest, dont huit pour le questionnaire, le fuseau et les signaux. 57 contrôles Playwright sur le build de production, dont les six références du carnet et deux contrôles d'accès privé.
+- À la clôture du lot 4, lint, types et build au vert. 48 tests Vitest et 57 contrôles Playwright réussis, dont six comparaisons visuelles. Douze cas sont exclus par la configuration WebKit mobile.
 - Avec des comptes fictifs, un service d'auth local et PostgreSQL isolé : parcours complet FR/EN, sauvegarde, retour, langue persistante, fuseau invalide, reprise et déconnexion. Lisibilité et focus sous Chromium et WebKit mobile. Axe sur le questionnaire et les réglages.
 - Essai PostgreSQL supplémentaire sur deux comptes : la reprise conserve le fuseau, les signaux d'activité et l'historique, et la validation refuse un fuseau invalide.
 - Après retouche : lint, types, build et cinq tests unitaires ciblés. Huit écrans contrôlés de 320 à 1440 px sous Chromium et à 375 px sous WebKit, au clavier et en mouvement réduit. Vérification des chevauchements, des cibles de 44 px, de la saisie multiligne, de l'effacement et d'Axe.
@@ -26,6 +26,6 @@
 
 ## En attente et suite
 
-- Réglure continue et couleur lavande validées. Revue du trait affiné et du remplissage continu sur la prévisualisation locale. Tag après validation.
+- Réglure continue, choix au crayon et trait lavande affiné validés sur la prévisualisation locale.
 - Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app` avant la mise en service. Les suppressions V1 demandent un accord explicite.
-- Lot 5 ensuite : premières propositions à partir des réponses du questionnaire.
+- Lot 5 en préparation : trois propositions, génération sourcée du parcours, écran d'attente et démarrage anticipé. Validation du périmètre, de la liste de domaines fiables et des leçons modèles à organiser. Références : `docs/SPEC.md` §6.1–6.2, §7 et §14, maquettes 04 et 05.
