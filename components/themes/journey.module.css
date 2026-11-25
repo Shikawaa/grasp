@@ -1,0 +1,41 @@
+.column {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+  padding: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.lesson {
+  --lesson-line: var(--grid-mobile);
+  --lesson-text: var(--font-question-mobile);
+
+  gap: var(--lesson-line);
+  font: 400 var(--lesson-text)/var(--lesson-line) var(--font-fraunces), Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+@media (--desktop) {
+  .column {
+    padding-block: var(--space-3);
+    padding-inline: var(--space-3) 0;
+  }
+
+  .lesson {
+    --lesson-line: var(--grid-desktop);
+    --lesson-text: var(--font-question-desktop);
+  }
+}

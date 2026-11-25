@@ -15,6 +15,13 @@
       "when": 1795596152914,
       "tag": "0001_application_role",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795596152915,
+      "tag": "0002_generation_queue",
+      "breakpoints": true
     }
   ]
 }

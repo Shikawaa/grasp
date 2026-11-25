@@ -3,7 +3,7 @@ import { Tape, type TapeTone } from "@/components/carnet/tape";
 import paper from "@/components/carnet/paper-content.module.css";
 import styles from "./sources-list.module.css";
 
-export type LessonSource = { id: string; title: string; site: string; license: string; url: string };
+export type LessonSource = { id: string; title: string; site: string; license: string | null; url: string };
 
 export function SourcesList({
   id,
@@ -24,7 +24,7 @@ export function SourcesList({
           <li className={styles.source} key={source.id}>
             <a className={paper.body} href={source.url}>{source.title}</a>
             <p className={paper.meta}>{source.site}</p>
-            <p className={paper.meta}>{source.license}</p>
+            {source.license && <p className={paper.meta}>{source.license}</p>}
           </li>
         ))}
       </ul>

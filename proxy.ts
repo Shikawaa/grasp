@@ -34,7 +34,7 @@ function copyAuthCookies(source: NextResponse, target: NextResponse): NextRespon
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/api/auth") || publicPaths.has(pathname)) {
+  if (pathname.startsWith("/api/auth") || pathname === "/api/cron/generation" || publicPaths.has(pathname)) {
     return NextResponse.next();
   }
 

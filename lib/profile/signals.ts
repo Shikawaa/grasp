@@ -1,9 +1,16 @@
+import { z } from "zod";
 import { domains, learningStyles, type QuestionnaireAnswers } from "./questionnaire";
 
 type Domain = (typeof domains)[number];
 type Style = (typeof learningStyles)[number];
 type Weights = { domains: Partial<Record<Domain, number>>; styles: Partial<Record<Style, number>> };
 export type ActivitySignals = Weights & { updatedAt: number };
+
+export const activitySignalsSchema = z.object({
+  domains: z.partialRecord(z.enum(domains), z.number().min(-3).max(3)),
+  styles: z.partialRecord(z.enum(learningStyles), z.number().min(-3).max(3)),
+  updatedAt: z.number().nonnegative(),
+});
 
 const changes = {
   themeChosen: 1,
