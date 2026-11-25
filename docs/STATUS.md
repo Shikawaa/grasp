@@ -18,6 +18,7 @@
 - Navigation validée : barre basse sur mobile, intercalaires sur desktop.
 - Maquette 11 : toutes les fiches non sélectionnées s’atténuent. Opacité 0,70 et ruban éclairci pour garder le contraste. « Explique-moi » reprend la question en tête de la page droite sur desktop.
 - Les neuf composants de parcours et leurs états sont dans « Les fiches du carnet » du styleguide FR/EN.
+- Les exemples de feuilles reposent sur un bureau uni. « Réessayer » et « Explique-moi » utilisent l’action secondaire accentuée. Méthode de revue groupée dans `AGENTS.md`.
 - Le schéma partagé accepte 55 caractères pour les titres de thème et prévoit un seul nouvel essai. Raccordement à la génération au lot 5.
 - Landing : annotation desktop, cercles des étapes à 8 px minimum de leurs titres. Lot 8 : promesse de démo sur `/sign-in`, lien `/demo` et Open Graph FR/EN.
 
@@ -25,6 +26,7 @@
 
 - Lint, types, build et 40 tests unitaires au vert. Playwright : 52 contrôles réussis, dont les trois références landing identiques au pixel et les audits Axe FR/EN.
 - Titres sur deux lignes au maximum, rubans de 55 caractères, grilles et focus vérifiés. WebKit à 375 px. L’envol à 600 ms atteint une opacité nulle avant le bord et la carte suivante arrive en 480 ms.
+- Ajustements de revue validés par lint, types, build et neuf contrôles ciblés Playwright en FR et EN, dont Axe et WebKit mobile.
 - Landing à 375 px en production locale simulée : LCP médian 0,70 s en FR et EN. Avec les polices retardées, le quatrième titre de la landing FR change de retour à la ligne. Les contrôles de débordement passent.
 
 ## En attente et suite

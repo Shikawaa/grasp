@@ -42,7 +42,7 @@ export function WeekStrip(props: WeekStripProps) {
     return (
       <div className={styles.error} role="alert">
         <Note>{props.label}</Note>
-        <SecondaryAction id={props.retryId}>{props.retryLabel}</SecondaryAction>
+        <SecondaryAction accent="butter" id={props.retryId}>{props.retryLabel}</SecondaryAction>
       </div>
     );
   }

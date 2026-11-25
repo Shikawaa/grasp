@@ -112,7 +112,7 @@ export function PaperGuide({
         <p>{copy.intro}</p>
       </header>
 
-      <ComponentSheet {...copy.proposals} codeName="ProposalCard" labels={labels} name={copy.proposals.title}>
+      <ComponentSheet {...copy.proposals} codeName="ProposalCard" labels={labels} previewSurface="desk" name={copy.proposals.title}>
         <DataPreview copy={copy} labels={labels} name={copy.proposals.title}>
           <div className={styles.proposals}>
             {proposals.map((proposal) => (
@@ -136,7 +136,7 @@ export function PaperGuide({
       </ComponentSheet>
 
       <div className={styles.paired}>
-        <ComponentSheet {...copy.objective} codeName="ObjectiveList" labels={labels} name={copy.objective.title}>
+        <ComponentSheet {...copy.objective} codeName="ObjectiveList" labels={labels} previewSurface="desk" name={copy.objective.title}>
           <DataPreview copy={copy} labels={labels} name={copy.objective.title}>
             <ObjectiveList
               completedNote={copy.objective.done}
@@ -153,7 +153,7 @@ export function PaperGuide({
             />
           </DataPreview>
         </ComponentSheet>
-        <ComponentSheet {...copy.tomorrow} codeName="TomorrowCard" labels={labels} name={copy.tomorrow.title}>
+        <ComponentSheet {...copy.tomorrow} codeName="TomorrowCard" labels={labels} previewSurface="desk" name={copy.tomorrow.title}>
           <DataPreview copy={copy} labels={labels} name={copy.tomorrow.title}>
             <TomorrowCard
               id="guide-tomorrow"
@@ -167,7 +167,7 @@ export function PaperGuide({
       </div>
 
       <div className={styles.paired}>
-        <ComponentSheet {...copy.prepare} codeName="PrepareChecklist" labels={labels} name={copy.prepare.name}>
+        <ComponentSheet {...copy.prepare} codeName="PrepareChecklist" labels={labels} previewSurface="desk" name={copy.prepare.name}>
           <DataPreview copy={copy} labels={labels} name={copy.prepare.name}>
             <PrepareChecklist
               copy={copy.prepare}
@@ -178,7 +178,7 @@ export function PaperGuide({
             />
           </DataPreview>
         </ComponentSheet>
-        <ComponentSheet {...copy.facts} codeName="FactRotator" labels={labels} name={copy.facts.title}>
+        <ComponentSheet {...copy.facts} codeName="FactRotator" labels={labels} previewSurface="desk" name={copy.facts.title}>
           <DataPreview copy={copy} labels={labels} name={copy.facts.title}>
             <FactRotator
               copy={copy.facts}
@@ -194,7 +194,7 @@ export function PaperGuide({
         </ComponentSheet>
       </div>
 
-      <ComponentSheet {...copy.explain} codeName="ExplainSheet" labels={labels} name={copy.explain.open}>
+      <ComponentSheet {...copy.explain} codeName="ExplainSheet" labels={labels} previewSurface="desk" name={copy.explain.open}>
         <DataPreview copy={copy} labels={labels} name={copy.explain.open}>
           <ExplainSheet
             answer={lesson.answer}
@@ -211,19 +211,19 @@ export function PaperGuide({
         </DataPreview>
       </ComponentSheet>
 
-      <ComponentSheet {...copy.sources} codeName="SourcesList" labels={labels} name={copy.sources.title}>
+      <ComponentSheet {...copy.sources} codeName="SourcesList" labels={labels} previewSurface="desk" name={copy.sources.title}>
         <DataPreview copy={copy} labels={labels} name={copy.sources.title}>
           <SourcesList id="guide-sources" sources={sources} title={copy.sources.title} tone="lavender" />
         </DataPreview>
       </ComponentSheet>
 
       <div className={styles.paired}>
-        <ComponentSheet {...copy.errorSheet} codeName="ErrorPage" labels={labels} name={copy.errorSheet.title}>
+        <ComponentSheet {...copy.errorSheet} codeName="ErrorPage" labels={labels} previewSurface="desk" name={copy.errorSheet.title}>
           <DataPreview copy={copy} initial="error" labels={labels} name={copy.errorSheet.title}>
             <Note>{copy.ready}</Note>
           </DataPreview>
         </ComponentSheet>
-        <ComponentSheet {...copy.emptySheet} codeName="EmptyState" labels={labels} name={copy.emptySheet.title}>
+        <ComponentSheet {...copy.emptySheet} codeName="EmptyState" labels={labels} previewSurface="desk" name={copy.emptySheet.title}>
           <DataPreview copy={copy} initial="empty" labels={labels} name={copy.emptySheet.title}>
             <Note>{copy.ready}</Note>
           </DataPreview>

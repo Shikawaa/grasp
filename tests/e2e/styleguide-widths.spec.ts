@@ -106,13 +106,14 @@ test("les états interactifs et de données restent distincts", async ({ page })
   const weekStripSheet = page.locator("[data-component-sheet]").filter({
     has: page.locator("code", { hasText: "WeekStrip" }),
   });
-  await expect(weekStripSheet.locator("[data-highlight]")).toHaveCount(4);
+  await expect(weekStripSheet.locator("li [data-highlight]")).toHaveCount(4);
   await expect(weekStripSheet).toContainText("4 sur 7 cette semaine");
   await expect(weekStripSheet.getByLabel("mardi, fait")).toBeVisible();
   await expect(weekStripSheet.getByLabel("jeudi, aujourd’hui")).toBeVisible();
   const retry = weekStripSheet.getByRole("button", { name: "Réessayer" });
   await expect(retry).toBeVisible();
   await expect(retry).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(retry.locator("[data-highlight]")).toHaveCSS("background-image", /linear-gradient/);
 
   const tallySheet = page.locator("[data-component-sheet]").filter({
     has: page.locator("code", { hasText: "Tally" }),

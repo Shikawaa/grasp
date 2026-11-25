@@ -45,6 +45,10 @@
   );
 }
 
+.preview[data-preview-surface="desk"] {
+  background: var(--desk);
+}
+
 .details {
   display: grid;
   gap: var(--space-3);

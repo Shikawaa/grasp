@@ -158,7 +158,7 @@
 | `Page` | Page lignée avec sa marge colorée. Props : `color`, `grid` (24 ou 32), `tilt` |
 | `Tape` | Ruban adhésif coloré, avec son texte en manuscrit. Longueur, angle et découpe des bords (`clip-path` en dents irrégulières) sont tirés d'une graine fixe (`seed`). Semi-opaque (opacité de 0,9) |
 | `TapeButton` | Le bouton principal : ruban noir, texte `--on-ink` en Caveat 22 px (26 px en desktop), 44 px de haut minimum, légèrement incliné. États : repos, appui, focus (contour pointillé `--ink` décalé de 3 px), chargement (`LoadingStroke` sans changement de taille), désactivé (ruban atténué et courte raison visible et accessible). Un seul par écran |
-| `SecondaryAction` | Action secondaire manuscrite soulignée, pour « Rejouer », « Réessayer » et les actions discrètes. Ce n'est jamais un ruban noir |
+| `SecondaryAction` | Action secondaire manuscrite soulignée. La variante accentuée emploie la taille `note`, une graisse plus marquée et un surlignage sous le libellé. « Réessayer » utilise Beurre et « Explique-moi » la couleur du thème. Le ruban noir indique l'action principale |
 | `MarkerUnderline` | Trait de marqueur de 5 px, légèrement ondulé, sous un titre, sur 55 à 62 % de sa largeur, dans la couleur du thème |
 | `Highlight` | Surlignage sur 60 % de la hauteur de la ligne, rayon de 3 px, avec `box-decoration-break: clone` pour qu'un surlignage sur plusieurs lignes garde ses bords sur chaque ligne. Variante animée (balayage) |
 | `PenCircle` | Ellipse tracée à la main autour d'un mot ou d'un signe, tracé progressif (`stroke-dasharray`), trait de 1,6 px. La variante libre entoure les mots ; la variante ronde compacte entoure un chiffre ou un jour. Elle contient toute la boîte du texte avec une marge ; seule la reprise volontaire de fin de trait se chevauche |
@@ -190,7 +190,8 @@
 - Chaque composant apparaît dans ses dispositions téléphone (moins de 640 px), tablette (640 à 1023 px) et desktop (1024 px et plus).
 - Chaque fiche indique l'usage, les propriétés, les variantes et les états applicables. Les contrôles montrent repos, survol, focus, appui, chargement et erreur. Un état sans sens pour un élément statique est explicitement noté « sans objet », jamais simulé artificiellement.
 - Tout composant dépendant de données montre ses états normal, chargement, vide et erreur. Le chargement utilise `LoadingStroke`, jamais un rectangle gris.
-- Chaque état d'erreur d'un composant dépendant de données garde son message entièrement lisible et propose l'action secondaire manuscrite « Réessayer », dans le même style que « Rejouer ». « Réessayer » n'utilise jamais `TapeButton`. Aucun tracé décoratif ne chevauche le texte d'erreur.
+- Chaque état de chargement, de vide ou d'erreur occupe une seule feuille. Dans le guide, l'exemple de feuille entière repose sur un fond de bureau uni.
+- Chaque état d'erreur d'un composant dépendant de données garde son message entièrement lisible et propose l'action secondaire accentuée « Réessayer ». Aucun tracé décoratif ne chevauche le texte d'erreur.
 - `TapeButton` est réservé à l'action principale et n'apparaît qu'une fois par écran. Sur une question obligatoire du questionnaire, il reste désactivé tant que la réponse n'est pas valide ; le ruban est atténué et une courte phrase visible et accessible explique ce qui manque. Le trait barré reste réservé aux réponses fausses.
 - Un ruban de thème accepte au plus 55 caractères, espaces compris. Un titre d'étape ou de leçon tient sur deux lignes au maximum aux largeurs de référence. Un contenu invalide n'est ni tronqué ni enregistré silencieusement.
 

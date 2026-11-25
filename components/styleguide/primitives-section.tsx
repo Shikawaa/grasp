@@ -94,7 +94,7 @@ export function PrimitivesSection({
           <div className={styles.stateGrid}>
             {secondaryActionStates.map(({ label, state }) => (
               <StateSample key={state} label={label}>
-                <SecondaryAction state={state}>
+                <SecondaryAction accent="butter" state={state}>
                   {primitives.secondaryAction.label}
                 </SecondaryAction>
               </StateSample>

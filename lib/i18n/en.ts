@@ -249,7 +249,7 @@ const rawEn = {
         codeName: "SecondaryAction",
         name: "Secondary action",
         usage: "Replay, retry, or open an action that is not the primary one.",
-        variants: "Underlined handwritten link; never black tape",
+        variants: "Underlined handwritten button, with a marker accent for actions that should stand out.",
         states: "Rest, hover, focus, and press. Loading and error: not applicable.",
         label: "Try again",
       },

@@ -101,7 +101,7 @@ export function ExplainSheet({
             <>
               <h4 className={paper.title} data-paper-title>{question}</h4>
               <p className={paper.body}>{answer}</p>
-              <SecondaryAction className={paper.action} onClick={() => setOpen(true)} ref={trigger}>
+              <SecondaryAction accent={tone} className={paper.action} onClick={() => setOpen(true)} ref={trigger}>
                 {copy.open}
               </SecondaryAction>
             </>
@@ -117,7 +117,7 @@ export function ExplainSheet({
         <h4 className={paper.title} data-paper-title>{question}</h4>
         <p className={paper.body}>{answer}</p>
         <Dialog.Trigger asChild>
-          <SecondaryAction className={paper.action}>{copy.open}</SecondaryAction>
+          <SecondaryAction accent={tone} className={paper.action}>{copy.open}</SecondaryAction>
         </Dialog.Trigger>
       </Page>
       <Dialog.Portal>

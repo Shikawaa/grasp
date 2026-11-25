@@ -116,6 +116,8 @@ for (const locale of ["fr", "en"] as const) {
       const copy = guides[locale];
       const explanation = sheet(page, "ExplainSheet");
       const open = explanation.getByRole("button", { name: copy.open, exact: true });
+      await expect(open.locator("[data-highlight]")).toHaveCSS("background-image", /linear-gradient/);
+      await expect(open).toHaveCSS("font-weight", "700");
       await open.focus();
       await page.keyboard.press("Enter");
       const panel = width === 375
@@ -151,14 +153,22 @@ for (const locale of ["fr", "en"] as const) {
       await expect(facts.locator('[data-current="true"]')).not.toHaveText(first ?? "");
 
       const sources = sheet(page, "SourcesList");
+      const preview = sources.locator('[data-preview-surface="desk"]');
+      await expect(preview).toHaveCSS("background-image", "none");
       const select = sources.getByRole("combobox");
       await select.selectOption("loading");
       await expect(sources.getByRole("status")).toBeVisible();
+      await expect(preview.locator("article")).toHaveCount(1);
       await select.selectOption("empty");
       await expect(sources.getByRole("button")).toBeVisible();
+      await expect(preview.locator("article")).toHaveCount(1);
       await select.selectOption("error");
       await expect(sources.getByRole("alert")).toBeVisible();
-      await sources.getByRole("button", { name: copy.retry }).click();
+      await expect(preview.locator("article")).toHaveCount(1);
+      const retry = sources.getByRole("button", { name: copy.retry });
+      await expect(retry.locator("[data-highlight]")).toHaveCSS("background-image", /linear-gradient/);
+      await expect(retry).toHaveCSS("font-weight", "700");
+      await retry.click();
       await expect(sources.getByRole("link")).toHaveCount(1);
       await expect(select).toBeFocused();
     });

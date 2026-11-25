@@ -251,7 +251,7 @@ const rawFr = {
         codeName: "SecondaryAction",
         name: "Action secondaire",
         usage: "Rejouer, réessayer ou ouvrir une action qui n’est pas principale.",
-        variants: "Lien manuscrit souligné ; jamais un ruban noir",
+        variants: "Bouton manuscrit souligné, avec accent de surligneur pour les actions à repérer vite.",
         states: "Repos, survol, focus et appui. Chargement et erreur : sans objet.",
         label: "Réessayer",
       },

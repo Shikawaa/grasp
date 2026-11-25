@@ -18,6 +18,17 @@
   color: var(--ink);
 }
 
+.action.accented {
+  color: var(--ink);
+  font-size: var(--font-note-mobile);
+  font-weight: 700;
+}
+
+.accented:hover,
+.accented[data-state="hover"] {
+  text-decoration-thickness: var(--pen-strike-width);
+}
+
 .action:focus-visible,
 .action[data-state="focus"] {
   outline: calc(var(--border-thin) * 2) dashed var(--ink);
@@ -32,6 +43,10 @@
 @media (--desktop) {
   .action {
     font-size: var(--font-note-small-desktop);
+  }
+
+  .action.accented {
+    font-size: var(--font-note-desktop);
   }
 }
 

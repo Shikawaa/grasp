@@ -23,7 +23,7 @@ export function ErrorPage({
         <h4 className={paper.title}><span className={styles.strike}>{title}</span></h4>
         <Note className={paper.note}>{explanation}</Note>
       </div>
-      <SecondaryAction className={paper.action} onClick={onRetry}>{retry}</SecondaryAction>
+      <SecondaryAction accent="butter" className={paper.action} onClick={onRetry}>{retry}</SecondaryAction>
     </Page>
   );
 }

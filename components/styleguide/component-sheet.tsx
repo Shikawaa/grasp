@@ -12,6 +12,7 @@ export function ComponentSheet({
   codeName,
   labels,
   name,
+  previewSurface = "ruled",
   states,
   usage,
   variants,
@@ -20,6 +21,7 @@ export function ComponentSheet({
   codeName: string;
   labels: SheetLabels;
   name: string;
+  previewSurface?: "ruled" | "desk";
   states: string;
   usage: string;
   variants: string;
@@ -30,7 +32,7 @@ export function ComponentSheet({
         <h3>{name}</h3>
         <code>{codeName}</code>
       </header>
-      <div className={styles.preview}>{children}</div>
+      <div className={styles.preview} data-preview-surface={previewSurface}>{children}</div>
       <dl className={styles.details}>
         <div>
           <dt>{labels.usage}</dt>
