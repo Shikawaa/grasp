@@ -46,11 +46,6 @@
   display: none;
 }
 
-.progress {
-  display: grid;
-  justify-items: start;
-}
-
 .meta {
   color: var(--ink-soft);
   font-size: var(--profile-meta);
@@ -81,16 +76,20 @@
 .fieldset {
   display: grid;
   min-inline-size: 0;
-  gap: var(--profile-grid);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+.responses {
+  gap: var(--space-3);
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-3);
+  column-gap: var(--space-2);
 }
 
 .single {
@@ -100,10 +99,13 @@
 
 .choice {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  max-inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: calc(2 * var(--profile-grid));
-  align-items: flex-start;
+  min-block-size: var(--tap-min);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  align-content: center;
   padding-inline: var(--space-1);
   cursor: pointer;
   font: 400 var(--profile-text)/var(--profile-grid) var(--font-fraunces), Georgia, serif;
@@ -125,15 +127,42 @@
   outline-offset: var(--focus-offset);
 }
 
-.choice > span {
-  position: relative;
-  inset-block-start: calc(-2 * var(--border-thin));
+.choiceLabel {
+  background-color: var(--page);
   pointer-events: none;
 }
 
-.choice[data-selected="true"] > span {
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
+.choice[data-selected="false"] .choiceText {
+  background-image: none;
+}
+
+.choice .choiceMark {
+  display: grid;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  place-items: center;
+  margin-block-start: calc((var(--profile-grid) - var(--space-4)) / 2);
+  border: var(--border-thin) solid var(--ink-soft);
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.choice .radioMark {
+  border-radius: 50%;
+}
+
+.radioDot {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border: var(--space-1) solid currentColor;
+  border-radius: inherit;
+}
+
+@media (hover: hover) {
+  .choice:hover .choiceMark {
+    background: var(--highlight-butter);
+  }
 }
 
 .writingGroup,
@@ -143,19 +172,43 @@
 }
 
 .writingGroup {
-  gap: 0;
+  gap: var(--space-1);
+}
+
+.writingArea {
+  display: grid;
+  min-block-size: var(--tap-min);
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  border-block-end: var(--border-thin) solid var(--ink-soft);
+  background-color: var(--paper);
+}
+
+.writingArea:has(:disabled) {
+  opacity: var(--disabled-opacity);
+}
+
+.writing,
+.writingMeasure {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border: 0;
+  color: var(--ink);
+  font: 500 var(--profile-note)/var(--profile-grid) var(--font-caveat), cursive;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .writing {
-  display: block;
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: 0;
-  resize: vertical;
-  border: 0;
+  block-size: 100%;
+  min-block-size: 0;
+  resize: none;
   background: transparent;
-  color: var(--ink);
-  font: 500 var(--profile-note)/var(--profile-grid) var(--font-caveat), cursive;
+}
+
+.writingMeasure {
+  visibility: hidden;
 }
 
 .writing::placeholder {
@@ -227,7 +280,7 @@
   }
 
   .leaf.question {
-    gap: var(--profile-grid);
+    gap: var(--space-3);
     padding: var(--space-8) var(--space-6) var(--space-8) var(--content-inset-desktop);
     border: var(--border-thin) solid var(--edge);
     background-color: var(--page);

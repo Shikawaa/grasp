@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import { submitQuestionnaire } from "@/app/actions/profile";
+import { CheckBoxMark } from "@/components/carnet/check-box";
 import { MarkerUnderline } from "@/components/carnet/drawings";
 import { Highlight } from "@/components/carnet/highlight";
 import { Logo } from "@/components/carnet/logo";
 import { Page } from "@/components/carnet/page";
 import { SecondaryAction } from "@/components/carnet/secondary-action";
 import { Spiral } from "@/components/carnet/spiral";
-import { Tally } from "@/components/carnet/tally";
 import { TapeButton } from "@/components/carnet/tape-button";
 import type { TapeTone } from "@/components/carnet/tape";
 import type { Dictionary } from "@/lib/i18n";
@@ -38,8 +38,29 @@ function Choice({
   return (
     <label className={styles.choice} data-selected={selected}>
       <input checked={selected} name={name} onChange={onChange} type={type} value={id} />
-      <span>{selected ? <Highlight tone={tone}>{children}</Highlight> : children}</span>
+      {type === "checkbox" ? (
+        <CheckBoxMark checked={selected} className={styles.choiceMark} id={`questionnaire:${name}:${id}`} />
+      ) : (
+        <span aria-hidden="true" className={clsx(styles.choiceMark, styles.radioMark)}>
+          {selected && <span className={styles.radioDot} />}
+        </span>
+      )}
+      <span className={styles.choiceLabel}>
+        <Highlight className={styles.choiceText} tone={tone}>{children}</Highlight>
+      </span>
     </label>
+  );
+}
+
+function Writing({ value, ...props }: Omit<ComponentProps<"textarea">, "value" | "rows"> & { value: string }) {
+  return (
+    <div className={styles.writingArea}>
+      {/* Keep trailing blank lines in the sizing layer. */}
+      <span aria-hidden="true" className={styles.writingMeasure}>
+        {`${value || props.placeholder || ""}\u200b`}
+      </span>
+      <textarea {...props} className={styles.writing} rows={1} value={value} />
+    </div>
   );
 }
 
@@ -144,14 +165,12 @@ export function Questionnaire({
       (value) => change("interests", toggleOption(draft.interests, value)), domainTones),
     curiosity: () => (
       <>
-        <textarea
+        <Writing
           aria-labelledby="question-title"
-          className={styles.writing}
           disabled={draft.curiosityUnknown}
           maxLength={maxFreeText}
           onChange={(event) => change("curiousText", event.target.value)}
           placeholder={labels.curiosityExample}
-          rows={3}
           value={draft.curiousText}
         />
         <Choice id="unknown" name="curiosity" onChange={() => {
@@ -187,10 +206,7 @@ export function Questionnaire({
       <header className={styles.brand}><Logo label={brand} /></header>
       <form className={styles.notebook} noValidate onSubmit={advance}>
         <Page className={clsx(styles.leaf, styles.question)}>
-          <div className={styles.progress}>
-            <p className={styles.meta}>{progress}</p>
-            <div aria-hidden="true"><Tally count={index + 1} id="questionnaire:steps" label={progress} /></div>
-          </div>
+          <p className={styles.meta}>{progress}</p>
           <div className={styles.heading}>
             <h1 id="question-title" tabIndex={-1} ref={heading}>{labels.questions[step]}</h1>
             <MarkerUnderline id={`questionnaire:${step}`} />
@@ -200,15 +216,15 @@ export function Questionnaire({
           {revisiting && index === 0 && <Link className={styles.link} href="/settings">{labels.cancel}</Link>}
         </Page>
         <Spiral />
-        <Page className={styles.leaf}>
+        <Page className={clsx(styles.leaf, styles.responses)}>
           <fieldset aria-labelledby="question-title" className={styles.fieldset} disabled={saving}>
             <div className={clsx(styles.choices, !multi && styles.single)}>{response[step]()}</div>
             {step === "interests" && (
               <div className={styles.writingGroup}>
                 <label className={styles.note} htmlFor="questionnaire-details">{labels.details} <span className={styles.meta}>({labels.optional})</span></label>
-                <textarea className={styles.writing} id="questionnaire-details" maxLength={maxFreeText}
+                <Writing id="questionnaire-details" maxLength={maxFreeText}
                   onChange={(event) => change("likesText", event.target.value)} placeholder={labels.detailsExample}
-                  rows={2} value={draft.likesText} />
+                  value={draft.likesText} />
               </div>
             )}
           </fieldset>

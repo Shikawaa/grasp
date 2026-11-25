@@ -5,6 +5,18 @@ import styles from "@/components/carnet/check-box.module.css";
 
 type CheckBoxState = "focus" | "hover" | "pressed" | "rest";
 
+export function CheckBoxMark({ checked, className, id }: {
+  checked: boolean;
+  className?: string;
+  id: string;
+}) {
+  return (
+    <span className={clsx(styles.checkbox, className)} aria-hidden="true">
+      {checked && <CheckMark className={styles.check} id={`${id}:mark`} />}
+    </span>
+  );
+}
+
 export function CheckBox({
   checked = false,
   className,
@@ -29,9 +41,7 @@ export function CheckBox({
       role="checkbox"
       type={props.type ?? "button"}
     >
-      <span className={styles.checkbox} aria-hidden="true">
-        {checked ? <CheckMark className={styles.check} id={`${id}:mark`} /> : null}
-      </span>
+      <CheckBoxMark checked={checked} id={id} />
     </button>
   );
 }

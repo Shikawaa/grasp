@@ -8,7 +8,8 @@
 
 ## Parcours et profil
 
-- Huit questions FR/EN, options surlignées, progression en bâtons et deux textes facultatifs. Question à gauche et réponses à droite en desktop, fiche simple sur mobile.
+- Huit questions FR/EN. Question à gauche et réponses à droite en desktop, fiche simple sur mobile.
+- Variante en revue après les retours du lot 4 : compteur texte seul, choix rapprochés avec ronds ou cases visibles au repos et surlignage à la sélection. Les deux champs facultatifs s'ajustent au texte saisi.
 - Le serveur valide et enregistre le profil à la dernière étape. La session décide quel compte peut enregistrer. L'accueil renvoie vers le questionnaire avant sa première validation.
 - Les réglages changent la langue ou le fuseau. Le premier fuseau vient de l'appareil, avec `Europe/Paris` en repli.
 - « Refaire le questionnaire » préremplit les réponses. L'enregistrement remplace les réponses et leurs signaux initiaux, avec conservation du fuseau, des signaux d'activité et de l'historique de thèmes.
@@ -19,9 +20,10 @@
 - Lint, types et build au vert. 48 tests Vitest, dont huit pour le questionnaire, le fuseau et les signaux. 57 contrôles Playwright sur le build de production, dont les six références du carnet et deux contrôles d'accès privé.
 - Avec des comptes fictifs, un service d'auth local et PostgreSQL isolé : parcours complet FR/EN, sauvegarde, retour, langue persistante, fuseau invalide, reprise et déconnexion. Lisibilité et focus sous Chromium et WebKit mobile. Axe sur le questionnaire et les réglages.
 - Essai PostgreSQL supplémentaire sur deux comptes : la reprise conserve le fuseau, les signaux d'activité et l'historique, et la validation refuse un fuseau invalide.
+- Après retouche : lint, types, build et cinq tests unitaires ciblés. Huit écrans contrôlés de 320 à 1440 px sous Chromium et à 375 px sous WebKit, au clavier et en mouvement réduit. Vérification des chevauchements, des cibles de 44 px, de la saisie multiligne, de l'effacement et d'Axe.
 
 ## En attente et suite
 
-- Revue visuelle du lot 4 sur la prévisualisation locale avec compte fictif. Tag après validation.
+- Revue de la variante sur la prévisualisation locale avec compte fictif. Reporter le choix dans le PRD et le guide de design, puis taguer le lot après validation.
 - Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app` avant la mise en service. Les suppressions V1 demandent un accord explicite.
 - Lot 5 ensuite : premières propositions à partir des réponses du questionnaire.
