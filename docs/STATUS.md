@@ -2,7 +2,7 @@
 
 ## Lot en cours
 
-- Lot 4 validé et marqué localement `v2-lot4`. Lot 5 sur `lot-5`, depuis ce tag. Revue technique et éditoriale en cours.
+- Lot 4 validé et marqué localement `v2-lot4`. Lot 5 sur `lot-5`, depuis ce tag. Écrans validés par Alexandre. Revue des parcours réels en attente.
 - Périmètre du lot 5, Wikipédia comme point de départ et les 14 domaines de `lib/ai/trusted-domains.ts` validés par Alexandre.
 - Les modèles de la route de la soie et du papier-monnaie sont intégrés aux prompts depuis `docs/lecons-modeles-lot-5.md`. L'introduction du papier-monnaie ouvre sur une question, après le retour d'Alexandre sur les débuts trop similaires.
 - Références : `docs/PRD.md` F3–F4, `docs/SPEC.md` §6.1–6.2, §7 et §14, `docs/DESIGN.md` §7, maquettes 04 pour le choix et 05 pour l'attente.
@@ -23,6 +23,6 @@
 
 ## Suite
 
-- Faire valider les écrans avec le nouveau lien direct et recueillir le retour sur l'ouverture ajustée. Quand Gemini répond, générer cinq parcours réels et vérifier la qualité éditoriale, les sources et les cartes.
+- Quand Gemini répond, générer cinq parcours réels et vérifier la qualité éditoriale, les sources et les cartes avec Alexandre.
 - Vérifier sur le projet réel la branche Neon `v1-backup` et le rôle `grasp_app` avant toute mise en service. Les suppressions V1 demandent un accord explicite.
 - Après validation, tag local `v2-lot5`. Reprendre ensuite dans un autre chat pour le lot 6. Push ou fusion sur demande explicite ; `main` déclenche le déploiement.
