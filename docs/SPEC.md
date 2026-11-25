@@ -146,6 +146,16 @@ L'identifiant utilisateur est celui de Neon Auth (vérifier son type pendant l'a
 - **`daily_log`** : `user_id`, `day` (date locale), `lesson_done` (bool), `reviews_done` (int), `objective_done` (bool). Clé primaire (`user_id`, `day`).
 - **`usage_counters`** : `user_id`, `day`, `kind` (capture, explain, theme, proposal_refresh), `count`. Clé primaire (`user_id`, `day`, `kind`).
 
+### 5.1 Migrations et accès à la V2
+
+- Les migrations Drizzle créent les tables dans `grasp_v2` et tiennent leur journal dans `grasp_v2_migrations`. Elles cohabitent avec les tables historiques de `public`.
+- `user_id` conserve l'identifiant textualisé renvoyé par la session Neon Auth. Les profils et la progression sont des données de l'application. La création et l'autorisation des comptes passent par Neon Auth et `OWNER_EMAILS`.
+- Les requêtes privées viennent de `withUserData()`. La session vérifiée fournit le propriétaire, transmis aux requêtes et aux règles d'isolation PostgreSQL pour la durée de la transaction.
+- La démo publique sélectionne la première leçon prête dans la langue demandée. Un thème de démo est identifié en tant que tel, sans propriétaire privé ni proposition associée.
+- `item_states` et `reviews` portent aussi `theme_id`. La base vérifie ensemble le thème, la carte et le propriétaire. La lecture des passages d'une leçon vérifie également leur appartenance au même thème.
+- `npm run db:generate -- --name=nom_du_changement` prépare le SQL. Pour exécuter `npm run db:migrate`, fournir explicitement la connexion directe `DATABASE_URL_UNPOOLED` de la base choisie. Le rôle d'exécution de l'app, `grasp_app`, utilise `APP_DATABASE_URL` et doit être distinct du rôle de migration, sans privilège de contournement de l'isolation.
+- Sur une base isolée fraîchement migrée, `tests/db/isolation.sql` vérifie les accès avec deux comptes fictifs, la démo et la suppression d'un thème. Le script annule ses données de test. Vérifier la sauvegarde `v1-backup` et obtenir l'accord d'Alexandre avant toute suppression sur la base principale.
+
 ## 6. Génération
 
 - Le modèle vient toujours de `GEMINI_MODEL` et n'est jamais écrit en dur dans le code. La valeur recommandée est `gemini-3.8-flash`.
