@@ -54,8 +54,9 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 **Méthode de travail**
 1. Un lot = une branche dédiée créée depuis le `main` validé. Aucun push ni aucune fusion dans `main` sans l'accord explicite d'Alexandre. Un push de branche sert uniquement à obtenir une prévisualisation Vercel demandée. Le lot 2 vit sur `lot-2`, fondée sur le commit du logo marqué localement `v2-lot1.1` ; `v2-lot1` reste le marqueur de fin du lot 1.
-2. Un lot à la fois, dans l'ordre de `docs/SPEC.md` (section 14). Propose un plan court avant de coder, puis attends la validation. Si ton outil propose un mode plan ou lecture seule, utilise-le pour l'audit et au début de chaque lot.
-3. En fin de lot :
+2. Un lot à la fois, dans l'ordre de `docs/SPEC.md` (§14). Avant de coder, soumets ensemble le périmètre, l'ordre des étapes et les décisions qui changent le résultat. Relis `DESIGN.md` et les maquettes, puis montre un exemple rapide pour les choix visuels encore ouverts. Pour chaque lot ou sous-lot, recommande le modèle et le raisonnement les moins coûteux qui conviennent, justifie le choix et précise le changement à faire si le réglage actif est connu.
+3. Après validation, développe le lot d'un bloc. Scinde-le si son volume ou une dépendance rend la livraison groupée difficile à vérifier. Priorise les résultats visibles pour l'apprentissage, la clarté des actions et la fiabilité du parcours. Tranche les détails réversibles avec les guides. Regroupe les vraies questions par série et attends la réponse avant la suivante.
+4. En fin de lot, présente une seule revue avec une prévisualisation testable. Alexandre fait son retour point par point, puis les corrections sont traitées en une passe groupée. Pour clôturer le lot :
    - lint, typecheck, test et build passent ;
    - un commit local par sujet, puis un tag après validation (`v2-lot2a`, puis `v2-lot2`) ;
    - résumé simple : ce qui a changé, comment le tester en production, ce qu'Alexandre doit faire ;
@@ -64,11 +65,11 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 **Budget de consommation**
 1. Générer les captures demandées sans jamais les ouvrir ; donner leurs chemins à Alexandre. La justesse se vérifie par les tests, pas à l’œil.
-2. Si un test ou une mesure révèle un défaut, le signaler en une ligne sans le corriger en boucle ; Alexandre décide.
+2. Corrige les défauts du périmètre avec des contrôles ciblés. Remonte les arbitrages qui changent l'expérience ou le périmètre dans la prochaine série.
 3. Pendant le travail, lancer uniquement les tests unitaires concernés. Lancer Playwright une seule fois par point d’étape et la batterie complète seulement en fin de lot.
 4. Après deux essais infructueux sur un même point, arrêter et demander à Alexandre.
 5. Respecter strictement le périmètre demandé ; lister les autres défauts repérés sans les corriger.
-6. Pour une tâche qui semble nécessiter beaucoup d’itérations, proposer d’abord un plan court et attendre l’accord.
+6. Garde les points intermédiaires pour un blocage, une décision produit ou un résultat qui change la suite du lot.
 7. Limiter chaque compte rendu à 10 lignes, sans répéter ce qui n’a pas changé.
 8. À la fin de chaque point d’étape, mettre à jour `docs/STATUS.md` en moins de 40 lignes : lot et étape, décisions du lot, validations en attente et prochaine action. Une reprise doit nécessiter seulement `AGENTS.md`, `docs/STATUS.md` et les références qu’ils indiquent.
 
@@ -100,7 +101,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 ## Fidélité au design
 
 1. Sources de vérité : `docs/DESIGN.md` pour les règles, `docs/mockups/` pour l’esprit exact. En cas de différence, `DESIGN.md` fait foi.
-2. Avant chaque écran : ouvre la maquette correspondante et liste les composants, tokens et gestes que tu vas utiliser. Si l’écran n’a pas de maquette, pars de la plus proche et de `docs/DESIGN.md`, puis montre à Alexandre une première version avant de la terminer.
+2. À la préparation du lot, ouvre les maquettes des écrans concernés et identifie les composants, tokens et gestes à réutiliser. Si une direction visuelle reste à définir, pars de la maquette la plus proche et de `docs/DESIGN.md`, puis soumets un exemple dans la validation groupée.
 3. Aucun écart silencieux : si une règle ou une maquette semble impossible ou mauvaise à appliquer, explique pourquoi et propose une alternative. Une fois validée, mets à jour `docs/DESIGN.md` dans la foulée, pour qu’il reste la seule référence.
 4. Aucune valeur en dur : couleurs, polices, tailles, espacements, durées et grilles passent uniquement par les tokens. Un contrôle lancé avec `npm run lint` échoue si une couleur hexadécimale apparaît dans le code d’interface en dehors du fichier des tokens.
 5. Composants uniques : les éléments du carnet listés en section 6 de `docs/DESIGN.md` (`Page`, `Tape`, `TapeButton`, `Highlight`, `PenCircle`, `PenStrike`, `CheckBox`, `Note`, etc.) n’existent qu’une fois, dans `components/carnet`, et chaque écran les réutilise.
