@@ -52,6 +52,14 @@ BEGIN
     RAISE EXCEPTION 'An image row accepted a raw payload';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
+
+  BEGIN
+    UPDATE grasp_v2.themes
+    SET user_id = NULL, is_demo = true, demo_locale = 'fr'
+    WHERE id = '00000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'Account A can publish a private theme';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 END $$;
 
 SET LOCAL app.user_id = 'grasp-test-b';
