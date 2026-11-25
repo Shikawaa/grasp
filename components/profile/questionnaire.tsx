@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import { submitQuestionnaire } from "@/app/actions/profile";
-import { CheckBoxMark } from "@/components/carnet/check-box";
-import { MarkerUnderline } from "@/components/carnet/drawings";
+import { CheckMark, MarkerUnderline } from "@/components/carnet/drawings";
 import { Highlight } from "@/components/carnet/highlight";
 import { Logo } from "@/components/carnet/logo";
 import { Page } from "@/components/carnet/page";
@@ -38,13 +37,11 @@ function Choice({
   return (
     <label className={styles.choice} data-selected={selected}>
       <input checked={selected} name={name} onChange={onChange} type={type} value={id} />
-      {type === "checkbox" ? (
-        <CheckBoxMark checked={selected} className={styles.choiceMark} id={`questionnaire:${name}:${id}`} />
-      ) : (
-        <span aria-hidden="true" className={clsx(styles.choiceMark, styles.radioMark)}>
-          {selected && <span className={styles.radioDot} />}
-        </span>
-      )}
+      <span aria-hidden="true" className={styles.choiceMark}>
+        {selected && (type === "checkbox"
+          ? <CheckMark className={styles.choiceCheck} id={`questionnaire:${name}:${id}:mark`} />
+          : <span className={styles.radioDot} />)}
+      </span>
       <span className={styles.choiceLabel}>
         <Highlight className={styles.choiceText} tone={tone}>{children}</Highlight>
       </span>
@@ -206,9 +203,15 @@ export function Questionnaire({
       <header className={styles.brand}><Logo label={brand} /></header>
       <form className={styles.notebook} noValidate onSubmit={advance}>
         <Page className={clsx(styles.leaf, styles.question)}>
-          <p className={styles.meta}>{progress}</p>
+          <div className={styles.progress}>
+            <p className={styles.meta} id="question-progress">{progress}</p>
+            <div className={styles.progressTrack} style={{ "--progress-remaining": 1 - (index + 1) / steps.length } as CSSProperties}>
+              <MarkerUnderline className={styles.progressGuide} id="questionnaire:progress" />
+              <MarkerUnderline className={styles.progressStroke} id="questionnaire:progress" />
+            </div>
+          </div>
           <div className={styles.heading}>
-            <h1 id="question-title" tabIndex={-1} ref={heading}>{labels.questions[step]}</h1>
+            <h1 aria-describedby="question-progress" id="question-title" tabIndex={-1} ref={heading}>{labels.questions[step]}</h1>
             <MarkerUnderline id={`questionnaire:${step}`} />
           </div>
           {multi && <p className={styles.note}>{labels.chooseMany}</p>}

@@ -46,6 +46,37 @@
   display: none;
 }
 
+.progress {
+  display: grid;
+  justify-self: start;
+}
+
+.progressTrack {
+  display: grid;
+}
+
+.progressTrack > svg {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+}
+
+.progressTrack .progressGuide path {
+  stroke: var(--pencil);
+  stroke-width: var(--border-thin);
+}
+
+.progressStroke path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--progress-remaining);
+  transition: stroke-dashoffset var(--dur-sweep) var(--ease-press);
+}
+
+@media (--reduced-motion) {
+  .progressStroke path {
+    transition: none;
+  }
+}
+
 .meta {
   color: var(--ink-soft);
   font-size: var(--profile-meta);
@@ -128,40 +159,52 @@
 }
 
 .choiceLabel {
-  background-color: var(--page);
   pointer-events: none;
+}
+
+.choiceText {
+  mix-blend-mode: multiply;
 }
 
 .choice[data-selected="false"] .choiceText {
   background-image: none;
 }
 
-.choice .choiceMark {
+.choiceMark {
   display: grid;
   inline-size: var(--space-4);
   block-size: var(--space-4);
   place-items: center;
   margin-block-start: calc((var(--profile-grid) - var(--space-4)) / 2);
-  border: var(--border-thin) solid var(--ink-soft);
-  background: var(--paper);
   color: var(--ink);
   pointer-events: none;
 }
 
-.choice .radioMark {
-  border-radius: 50%;
+.choice[data-selected="false"] .choiceMark::before {
+  inline-size: var(--space-2);
+  block-size: calc(2 * var(--border-thin));
+  border-radius: var(--radius-highlight);
+  background-color: var(--ink-soft);
+  transform: rotate(var(--tilt-tape-2));
+  content: "";
+}
+
+.choiceCheck {
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 .radioDot {
   inline-size: var(--space-2);
   block-size: var(--space-2);
   border: var(--space-1) solid currentColor;
-  border-radius: inherit;
+  border-radius: 50%;
 }
 
 @media (hover: hover) {
-  .choice:hover .choiceMark {
-    background: var(--highlight-butter);
+  .choice[data-selected="false"]:hover .choiceText {
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
   }
 }
 

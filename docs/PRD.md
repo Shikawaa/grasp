@@ -111,7 +111,7 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
   - « Et plus précisément ? », sous la question des domaines, avec des exemples en gris (« les samouraïs, les jeux vidéo, l'histoire du jazz »).
   - « Qu'aimerais-tu mieux comprendre ? », avec une réponse « Je ne sais pas encore ».
 - Toutes les autres questions sont obligatoires. Il n'y a pas de bouton « Passer ».
-- La progression s'affiche en bâtons, par paquets de cinq.
+- La progression indique « Question n sur 8 » et se matérialise par un trait de surligneur qui grandit quand on avance.
 - À la fin, les 3 premières propositions sont générées, puis affichées.
 - Les questions validées figurent à l'annexe A.
 
