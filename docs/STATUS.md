@@ -19,7 +19,8 @@
 - Lint, types, build, 56 tests Vitest et 62 contrôles Playwright réussis. Les six références visuelles correspondent. Scripts SQL d'isolation et de sélection de la file testés sur les trois migrations.
 - Données simulées et base isolée : parcours FR complet jusqu'à trois leçons, nouveau tirage EN, accès refusé à un autre compte, ouverture anticipée, reprise d'une étape et contrôles Axe.
 - Aperçu local sur le port 3128 : `/preview-profile` utilise un profil fictif déjà renseigné et ouvre les trois thèmes. Un contrôle navigateur a suivi ce lien jusqu'à la première leçon et vérifié la fin d'un parcours simulé. Les quatre tests ciblés passent, dont le rejet des formules d'ouverture répétées.
-- Wikipédia a répondu sur les recherches de contrôle. Gemini renvoie 503 sur le modèle configuré ; l'essai sur un autre Flash a expiré. Les cinq parcours réels à soumettre à Alexandre restent à produire.
+- Essai réel sur base isolée : Route de la soie, papier-monnaie, heure ferroviaire, glaciers et marées. La même clé donne 200 sur la fiche du modèle et sur une génération courte avec Gemini 3.5 Flash-Lite. Le modèle configuré répond 503 (forte demande). Le modèle de secours est intermittent : aucun parcours complet sur cinq, une leçon et trois cartes générées pour la soie, écartées à la relecture.
+- Corrections issues de l'essai réel : le pitch accompagne la recherche et le plan, Wikipédia est filtrée sur l'angle, les reprises de 14 mots et les segments collés sont détectés. Lint, types, build et 60 tests unitaires au vert. Un nouvel essai du papier-monnaie avec le pitch a trouvé les jiaozi et atteint la rédaction, interrompue par Gemini. Refaire le contrôle de bout en bout avec toutes les corrections quand le service répond.
 
 ## Suite
 
