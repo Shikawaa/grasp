@@ -1,0 +1,193 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const preview = "/preview-memory";
+const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+test("l’essai court garde le détail des réponses au retour du passage", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(preview);
+  const book = page.locator("[data-read-book]");
+  const title = page.getByRole("heading", { name: /Pourquoi se tester aide à retenir/ });
+  const read = page.getByRole("button", { name: "J’ai lu", exact: true });
+  const review = page.getByRole("button", { name: "Revoir le passage", exact: true });
+  const back = page.getByRole("button", { name: "Revenir à la carte", exact: true });
+  const card = page.locator("[data-card-series]");
+  const question = card.getByRole("heading", { level: 2 });
+  const correction = card.locator('[aria-live="polite"]');
+  const next = page.getByRole("button", { name: "Continuer", exact: true });
+
+  await expect(title).toBeVisible();
+  await expect(page.getByRole("link", { name: /Roediger & Karpicke/ })).toHaveAttribute("href", /doi\.org/);
+  await read.focus();
+  await page.keyboard.press("Enter");
+  await expect(book).toHaveAttribute("data-phase", "recall");
+  await expect(question).toBeFocused();
+  await expect(question).toBeInViewport();
+  await expect(page.locator("#recall-delays")).toBeHidden();
+  await expect(review).toHaveCount(0);
+
+  await page.keyboard.press("1");
+  await expect(correction).toContainText("Presque.");
+  await expect(card.locator('[data-answer="wrong"]')).toContainText("Relire tout le texte");
+  await expect(card.locator('[data-answer="correct"]')).toContainText("Fermer le texte");
+  await expect(review).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#recall-delays")).toBeFocused();
+  await expect(page.locator("#recall-delays")).toBeInViewport();
+  await expect(back).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(question).toBeFocused();
+  await expect(correction).toContainText("Presque.");
+  await expect(card.locator('[data-answer="wrong"]')).toContainText("Relire tout le texte");
+  await next.click();
+
+  await expect(question).toHaveText("Complète la phrase.");
+  await expect(card.locator("[data-card-motion]")).toHaveCount(0);
+  await expect(question).toBeFocused();
+  const field = card.getByRole("textbox");
+  await field.fill("MEMOIRE");
+  await field.press("Enter");
+  await expect(correction).toContainText("Bien vu.");
+  await review.click();
+  await expect(page.locator("#recall-try")).toBeFocused();
+  await back.click();
+  await expect(correction).toContainText("Bien vu.");
+  await expect(card.getByText("mémoire", { exact: true })).toBeVisible();
+  await next.click();
+
+  await expect(question).toContainText("Se sentir sûr de soi");
+  await expect(card.locator("[data-card-motion]")).toHaveCount(0);
+  await expect(question).toBeFocused();
+  await page.keyboard.press("f");
+  await expect(correction).toContainText("Maintenant, pourquoi");
+  await review.click();
+  await expect(page.locator("#recall-confidence")).toBeFocused();
+  await back.click();
+  await expect(correction).toContainText("Maintenant, pourquoi");
+  await expect(card.getByRole("button", { name: "Faux", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("3");
+  await expect(correction).toContainText("Bien vu.");
+  await review.click();
+  await back.click();
+  await expect(correction).toContainText("Bien vu.");
+  await expect(card.locator('[data-answer="correct"]').last()).toContainText("mesurent deux choses");
+  await page.getByRole("button", { name: "Terminer la leçon" }).click();
+
+  await expect(page.getByRole("heading", { name: "Essai terminé" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Lire la leçon suivante" })).toBeVisible();
+  await page.getByRole("button", { name: "Recommencer le parcours" }).click();
+  await expect(title).toBeFocused();
+  await expect(read).toBeVisible();
+  await read.click();
+  await expect(correction).toBeEmpty();
+  await expect(card.getByText("1 / 3")).toBeVisible();
+});
+
+test("l’aperçu anglais se poursuit jusqu’à une fin explicite et repart de la première leçon", async ({ page }) => {
+  await page.goto(`${preview}?lang=en`);
+  await expect(page.getByRole("main")).toHaveAttribute("lang", "en");
+  const card = page.locator("[data-card-series]");
+  const heading = card.getByRole("heading");
+
+  for (const [lesson, choice, binary, reason] of [
+    ["Why does testing yourself help?", "2", "f", "3"],
+    ["What can a mistake teach you?", "3", "f", "1"],
+    ["When to open the notebook again", "4", "t", "2"],
+  ]) {
+    await expect(page.getByRole("heading", { name: lesson, exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "I’ve read it" }).click();
+    await expect(heading).toBeFocused();
+    await page.keyboard.press(choice);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+
+    if (lesson.startsWith("Why")) {
+      const field = card.getByRole("textbox");
+      await field.fill("guess");
+      await field.press("Enter");
+      await expect(card.getByText("guess", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Revisit the passage" }).click();
+      await page.getByRole("button", { name: "Back to the card" }).click();
+      await expect(card.getByText("guess", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+    }
+
+    await expect(heading).toBeFocused();
+    await expect(card.locator("[data-card-motion]")).toHaveCount(0);
+    await page.keyboard.press(binary);
+    await expect(card.locator('[aria-live="polite"]')).toContainText("Now, why");
+    await page.keyboard.press(reason);
+    await expect(card.locator('[aria-live="polite"]')).toContainText("Nicely done.");
+    await page.getByRole("button", { name: "Finish the lesson" }).click();
+    const next = page.getByRole("button", { name: "Read the next lesson" });
+    if (!lesson.startsWith("When")) await next.click();
+    else await expect(next).toHaveCount(0);
+  }
+
+  await expect(page.getByRole("heading", { name: "Journey complete" })).toBeFocused();
+  await page.getByRole("button", { name: "Restart the journey" }).click();
+  await expect(page.getByRole("heading", { name: "Why does testing yourself help?" })).toBeFocused();
+});
+
+for (const width of [375, 768, 1024, 1440]) {
+  test(`le carnet reste lisible et le passage animé fonctionne à ${width} px`, async ({ page, browserName }) => {
+    test.skip(browserName === "webkit" && width !== 375, "WebKit mobile à 375 px");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(preview);
+    await page.evaluate(() => document.fonts.ready);
+
+    const book = page.locator("[data-read-book]");
+    const actions = page.locator("[data-card-series]");
+    const question = actions.getByRole("heading");
+    await book.evaluate((node) => {
+      const watch = new MutationObserver(() => {
+        if (node.getAttribute("data-phase") !== "closing") return;
+        const mark = node.querySelector("[data-read-mark]");
+        node.setAttribute("data-animated-mark", String(Boolean(mark?.getClientRects().length)));
+        watch.disconnect();
+      });
+      watch.observe(node, { attributes: true, attributeFilter: ["data-phase"] });
+    });
+
+    await page.getByRole("button", { name: "J’ai lu" }).click();
+    await expect(book).toHaveAttribute("data-animated-mark", String(width < 1024));
+    await expect(book).toHaveAttribute("data-phase", "recall");
+    await expect(question).toBeFocused();
+    await expect(question).toBeInViewport();
+    await page.keyboard.press("2");
+    await expect(actions.locator('[data-answer="correct"]')).toBeVisible();
+
+    const geometry = await question.evaluate((heading) => {
+      const arrow = heading.querySelector("[data-hand-arrow]");
+      const text = heading.lastElementChild!.getBoundingClientRect();
+      const card = heading.closest("article")!;
+      const tape = card.querySelector("[data-cut]")!.getBoundingClientRect();
+      const meta = card.querySelector("header")!.getBoundingClientRect();
+      const choice = card.querySelector('[data-answer="correct"]')!;
+      const circle = choice.querySelector("[data-pen-circle] path")!.getBoundingClientRect();
+      const label = choice.lastElementChild!.getBoundingClientRect();
+      return {
+        arrow: Boolean(arrow?.getClientRects().length),
+        arrowGap: text.left - (arrow?.getBoundingClientRect().right ?? 0),
+        tapeGap: meta.top - tape.bottom,
+        circleGap: label.left - circle.right,
+        width: document.documentElement.scrollWidth,
+      };
+    });
+
+    expect(geometry.width).toBe(width);
+    expect(geometry.arrow).toBe(width >= 1024);
+    if (geometry.arrow) expect(geometry.arrowGap).toBeGreaterThan(0);
+    expect(geometry.tapeGap).toBeGreaterThan(0);
+    expect(geometry.circleGap).toBeGreaterThan(0);
+
+    if (width === 375 && browserName === "chromium") {
+      const axe = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+      expect(axe.violations).toHaveLength(0);
+    }
+    await page.screenshot({ path: `screenshots/lot-6-memoire-${browserName}-${width}.png`, fullPage: true });
+  });
+}

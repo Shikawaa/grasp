@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Clôture du lot 5 comme prototype actée par Alexandre. La livraison CV suit les lots 6, 8 et 9. Lire `docs/STATUS.md` pour la reprise.
+Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Clôture du lot 5 comme prototype actée par Alexandre. Le lot 6 entre en revue locale sur la branche `lot-6`. Lire `docs/STATUS.md` pour la reprise.
 
 ## Journal des décisions
 

@@ -25,7 +25,7 @@ export default defineConfig({
     },
     {
       name: "webkit-375",
-      testMatch: /(?:landing-webkit|paper-guide)\.spec\.ts/,
+      testMatch: /(?:landing-webkit|paper-guide|memory-journey)\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: { height: 812, width: 375 },
@@ -37,6 +37,7 @@ export default defineConfig({
       ? undefined
       : {
           command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${port}`,
+          env: { GRASP_LOT6_PREVIEW: "1" },
           url: baseURL,
           reuseExistingServer: false,
           timeout: 120_000,
