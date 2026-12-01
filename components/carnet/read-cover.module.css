@@ -38,6 +38,17 @@
   font: 500 var(--font-title-mobile)/var(--reading-grid) var(--font-fraunces), Georgia, serif;
 }
 
+.expanded .lessonTitle {
+  margin-block-end: 0;
+  text-wrap: pretty;
+}
+
+.lessonUnderline {
+  display: block;
+  max-inline-size: 62%;
+  margin-block-end: calc(var(--reading-grid) - var(--space-2));
+}
+
 .passageFrame {
   position: relative;
   display: grid;
@@ -51,8 +62,14 @@
   margin: 0;
 }
 
-.passage p + p {
+.passage p + p,
+.inlineReturn {
   margin-block-start: var(--reading-grid);
+}
+
+.inlineReturn {
+  min-block-size: calc(2 * var(--reading-grid));
+  margin-block-end: var(--reading-grid);
 }
 
 .book[data-phase="recall"] .passage {
@@ -135,17 +152,19 @@
   overflow-wrap: anywhere;
 }
 
-.question .arrow {
+.question .arrow,
+.handoff .arrow {
   display: none;
 }
 
-.question .underline {
+.question .underline,
+.handoff .underline {
   position: absolute;
   inset-block-start: calc(100% + var(--space-1));
   inset-inline-start: 0;
 }
 
-.book[data-first-read] .question .underline path {
+.book[data-first-read] :is(.question, .handoff) .underline path {
   animation: trace var(--dur-card) var(--ease-press) both;
 }
 
@@ -210,20 +229,21 @@
     left: var(--content-inset-desktop);
   }
 
-  .question {
+  .question,
+  .handoff {
     display: grid;
     grid-template-columns: var(--space-6) minmax(0, 1fr);
     column-gap: var(--space-2);
   }
 
-  .question .arrow {
+  :is(.question, .handoff) .arrow {
     display: block;
     width: 100%;
     height: var(--reading-grid);
     overflow: clip;
   }
 
-  .question .arrow svg {
+  :is(.question, .handoff) .arrow svg {
     position: static;
     display: block;
     width: 100%;
@@ -232,11 +252,11 @@
     transform: none;
   }
 
-  .question .underline {
+  :is(.question, .handoff) .underline {
     display: none;
   }
 
-  .book[data-first-read] .question .arrow path {
+  .book[data-first-read] :is(.question, .handoff) .arrow path {
     animation: trace var(--dur-sweep) var(--ease-press) var(--dur-press) both;
   }
 }
@@ -244,8 +264,8 @@
 @media (--reduced-motion) {
   .book[data-phase="review"] .passage,
   .book[data-first-read] .readMark path,
-  .book[data-first-read] .question .arrow path,
-  .book[data-first-read] .question .underline path {
+  .book[data-first-read] :is(.question, .handoff) .arrow path,
+  .book[data-first-read] :is(.question, .handoff) .underline path {
     animation: none;
   }
 }

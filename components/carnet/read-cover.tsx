@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import clsx from "clsx";
 import { CheckMark, HandDrawnArrow, MarkerUnderline } from "@/components/carnet/drawings";
 import { Note } from "@/components/carnet/note";
 import { Page } from "@/components/carnet/page";
@@ -10,32 +11,53 @@ import type { Dictionary } from "@/lib/i18n";
 import styles from "./read-cover.module.css";
 
 type Phase = "reading" | "closing" | "recall" | "review";
+type BookControls = {
+  phase: Phase;
+  firstRead: boolean;
+  review: (id?: string) => void;
+  restart: () => void;
+};
+type PassageReview = { id: string; returnAction: ReactNode };
+type BookCopy = Pick<Dictionary["readGuide"], "fromMemory" | "read" | "readDone" | "backToCard">;
 
-export function ReadCover({
-  answered, children, copy, id, lesson, onReset, question, theme,
+export function ReadHandoff({ children, id }: { children: ReactNode; id: string }) {
+  return (
+    <>
+      <HandDrawnArrow className={styles.arrow} direction="right" id={`${id}:question`} />
+      <span className={styles.questionText}>
+        {children}
+        <MarkerUnderline className={styles.underline} id={`${id}:underline`} tone="lavender" />
+      </span>
+    </>
+  );
+}
+
+export function ReadingBook({
+  children, copy, id, lesson, meta, title, tone, focusOnMount = false, expanded = false,
 }: {
-  answered: boolean;
-  children: ReactNode;
-  copy: Dictionary["readGuide"];
+  children: (controls: BookControls) => ReactNode;
+  copy: BookCopy;
   id: string;
-  lesson: ReactNode;
-  onReset: () => void;
-  question: string;
-  theme: { name: string; tone: TapeTone };
+  lesson: ReactNode | ((review?: PassageReview) => ReactNode);
+  meta: string;
+  title: string;
+  tone: TapeTone;
+  focusOnMount?: boolean;
+  expanded?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>("reading");
   const [firstRead, setFirstRead] = useState(false);
+  const [passageId, setPassageId] = useState<string>();
+  const [restartCount, setRestartCount] = useState(focusOnMount ? 1 : 0);
   const book = useRef<HTMLDivElement>(null);
   const passage = useRef<HTMLDivElement>(null);
   const readingPage = useRef<HTMLElement>(null);
-  const cardPage = useRef<HTMLElement>(null);
-  const questionRef = useRef<HTMLHeadingElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const reviewAction = useRef<HTMLDivElement>(null);
   const activeFade = useRef<Animation | null>(null);
   const pending = useRef(false);
-  const replaying = useRef(false);
+  const lastFocusedRestart = useRef(0);
   const inRecall = phase === "recall";
+  const Title = expanded ? "h1" : "h3";
 
   useEffect(() => () => activeFade.current?.cancel(), []);
 
@@ -46,33 +68,33 @@ export function ReadCover({
     pending.current = false;
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     const desktop = matchMedia("(min-width: 64rem)").matches;
-    const showReading = phase === "review" || replaying.current;
-    if (showReading) {
-      replaying.current = false;
-      titleRef.current?.focus({ preventScroll: true });
-      readingPage.current?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
+
+    if (phase === "review" || lastFocusedRestart.current !== restartCount) {
+      lastFocusedRestart.current = restartCount;
+      const excerpt = passageId ? document.getElementById(passageId) : null;
+      (excerpt ?? titleRef.current)?.focus({ preventScroll: true });
+      if (excerpt) excerpt.scrollIntoView({ block: "center", behavior });
+      else readingPage.current?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
     } else if (phase === "recall") {
       const currentBook = book.current;
-      questionRef.current?.focus({ preventScroll: true });
+      const heading = currentBook?.querySelector<HTMLElement>("[data-reading-entry]");
+      heading?.focus({ preventScroll: true });
       if (desktop && firstRead && currentBook) {
         const height = currentBook.getBoundingClientRect().height;
         const viewport = document.documentElement.clientHeight;
         currentBook.scrollIntoView({ block: height <= viewport ? "center" : "start", inline: "nearest", behavior });
       } else {
-        cardPage.current?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
+        const target = desktop && expanded ? heading : heading?.closest("[data-reading-deck], article");
+        target?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
       }
     }
-  }, [firstRead, phase]);
-
-  useEffect(() => {
-    if (answered && inRecall) reviewAction.current?.querySelector("button")?.focus({ preventScroll: true });
-  }, [answered, inRecall]);
+  }, [expanded, firstRead, passageId, phase, restartCount]);
 
   function read() {
     if (pending.current) return;
     const text = passage.current;
     setFirstRead(phase === "reading");
-    if (!text || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!text || typeof text.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("recall");
       return;
     }
@@ -87,25 +109,46 @@ export function ReadCover({
     void fade.finished.then(() => setPhase("recall"), () => {});
   }
 
+  function review(id?: string) {
+    setFirstRead(false);
+    setPassageId(id);
+    setPhase("review");
+  }
+
+  function restart() {
+    if (phase === "closing") return;
+    setRestartCount((count) => count + 1);
+    setFirstRead(false);
+    setPassageId(undefined);
+    setPhase("reading");
+  }
+
+  const returning = phase === "review" || (phase === "closing" && !firstRead);
+  const readAction = (
+    <TapeButton aria-disabled={phase === "closing" || undefined} id={`${id}:read`} onClick={read}>
+      {returning ? copy.backToCard : copy.read}
+    </TapeButton>
+  );
+  const passageReview = returning && passageId && typeof lesson === "function"
+    ? { id: passageId, returnAction: <div className={styles.inlineReturn}>{readAction}</div> }
+    : undefined;
+
   return (
     <div className={styles.workspace}>
-      <div className={styles.book} data-read-book data-phase={phase}
+      <div className={clsx(styles.book, expanded && styles.expanded)} data-read-book data-phase={phase}
         data-first-read={firstRead || undefined} ref={book}>
-        <Page className={styles.lesson} color={theme.tone} ref={readingPage}>
-          <p className={styles.meta}>{copy.lessonMeta}</p>
-          <h3 className={styles.lessonTitle} ref={titleRef} tabIndex={-1}>{copy.lessonTitle}</h3>
+        <Page className={styles.lesson} color={tone} ref={readingPage}>
+          <p className={styles.meta}>{meta}</p>
+          <Title className={styles.lessonTitle} ref={titleRef} tabIndex={-1}>{title}</Title>
+          {expanded && <MarkerUnderline className={styles.lessonUnderline} id={id} tone="lavender" />}
           <div className={styles.passageFrame}>
-            <div className={styles.passage} inert={inRecall || phase === "closing"} ref={passage}>{lesson}</div>
+            <div className={styles.passage} inert={inRecall || phase === "closing"} ref={passage}>
+              {typeof lesson === "function" ? lesson(passageReview) : lesson}
+            </div>
             {inRecall && <Note className={styles.note}>{copy.fromMemory}</Note>}
           </div>
           <div className={styles.actions}>
-            {!inRecall && (
-              <span className={styles.readAction}>
-                <TapeButton aria-disabled={phase === "closing" || undefined} id={`${id}:read`} onClick={read}>
-                  {phase === "review" ? copy.backToCard : copy.read}
-                </TapeButton>
-              </span>
-            )}
+            {!inRecall && !passageReview && <span className={styles.readAction}>{readAction}</span>}
             {(phase === "closing" || inRecall) && (
               <span className={styles.readMark} data-read-mark>
                 <CheckMark id={`${id}:read-mark`} />
@@ -115,25 +158,48 @@ export function ReadCover({
           </div>
         </Page>
         <Spiral />
-        <Page className={styles.card} color={theme.tone} ref={cardPage}>
+        {children({ phase, firstRead, review, restart })}
+      </div>
+    </div>
+  );
+}
+
+export function ReadCover({
+  answered, children, copy, id, lesson, onReset, question, theme,
+}: {
+  answered: boolean;
+  children: ReactNode;
+  copy: Dictionary["readGuide"];
+  id: string;
+  lesson: ReactNode;
+  onReset: () => void;
+  question: string;
+  theme: { name: string; tone: TapeTone };
+}) {
+  const reviewAction = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (answered) reviewAction.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [answered]);
+
+  return (
+    <ReadingBook copy={copy} id={id} lesson={lesson} meta={copy.lessonMeta} title={copy.lessonTitle} tone={theme.tone}>
+      {({ phase, firstRead, review, restart }) => (
+        <Page className={styles.card} color={theme.tone}>
           <Tape className={styles.tape} id={`${id}:theme`} tone={theme.tone}>{theme.name}</Tape>
           <h3 className={styles.cardTitle}>{copy.cardTitle}</h3>
           {phase === "reading" || (phase === "closing" && firstRead) ? (
             <Note small>{copy.cardWaiting}</Note>
           ) : (
             <>
-              <h4 className={styles.question} ref={questionRef} tabIndex={-1}>
-                <HandDrawnArrow className={styles.arrow} direction="right" id={`${id}:question`} />
-                <span className={styles.questionText}>
-                  {question}
-                  <MarkerUnderline className={styles.underline} id={`${id}:underline`} tone="lavender" />
-                </span>
+              <h4 className={styles.question} data-reading-entry tabIndex={-1}>
+                <ReadHandoff id={id}>{question}</ReadHandoff>
               </h4>
               <div inert={phase === "closing"}>{children}</div>
               <div className={styles.cardActions}>
-                {inRecall && answered && (
+                {phase === "recall" && answered && (
                   <div ref={reviewAction}>
-                    <SecondaryAction className={styles.cardAction} onClick={() => { setFirstRead(false); setPhase("review"); }}>
+                    <SecondaryAction className={styles.cardAction} onClick={() => review()}>
                       <span>{copy.reread}</span>
                     </SecondaryAction>
                   </div>
@@ -142,10 +208,8 @@ export function ReadCover({
                   aria-disabled={phase === "closing" || undefined}
                   className={styles.cardAction}
                   onClick={() => {
-                    if (pending.current) return;
-                    replaying.current = true;
-                    setFirstRead(false);
-                    setPhase("reading");
+                    if (phase === "closing") return;
+                    restart();
                     onReset();
                   }}
                 >
@@ -155,7 +219,7 @@ export function ReadCover({
             </>
           )}
         </Page>
-      </div>
-    </div>
+      )}
+    </ReadingBook>
   );
 }

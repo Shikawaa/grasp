@@ -1,0 +1,35 @@
+import { notFound } from "next/navigation";
+import { Logo } from "@/components/carnet/logo";
+import { MemoryJourney } from "@/components/lesson/memory-journey";
+import profile from "@/components/profile/profile.module.css";
+import { getMemoryLessons, memorySources } from "@/lib/content/memory";
+import { getDictionary } from "@/lib/i18n";
+import { defaultLocale, isLocale } from "@/lib/i18n/config";
+
+export default async function MemoryPreview({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string | string[] }>;
+}) {
+  if (process.env.GRASP_LOT6_PREVIEW !== "1") notFound();
+
+  const { lang } = await searchParams;
+  const locale = typeof lang === "string" && isLocale(lang) ? lang : defaultLocale;
+  const { brand, cards, memory, readGuide, paperGuide } = getDictionary(locale);
+  const { backToCard, cardTitle, cardWaiting, fromMemory, read, readDone, reread } = readGuide;
+
+  return (
+    <main className={profile.desk} lang={locale}>
+      <header className={profile.brand}><Logo label={brand} /></header>
+      <MemoryJourney
+        cardsCopy={cards}
+        copy={memory}
+        lessons={getMemoryLessons(locale)}
+        locale={locale}
+        readingCopy={{ backToCard, cardTitle, cardWaiting, fromMemory, read, readDone, reread }}
+        sources={memorySources}
+        sourcesTitle={paperGuide.sources.title}
+      />
+    </main>
+  );
+}

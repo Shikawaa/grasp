@@ -414,7 +414,18 @@ const rawFr = {
     next: "Continuer",
     validate: "Valider",
     replay: "Rejouer la série",
+    finish: "Terminer la leçon",
     advanceHint: "Glisse vers la gauche ou appuie sur Entrée.",
+  },
+  memory: {
+    theme: "La mémoire",
+    lessonPosition: "Leçon {step} sur {total}",
+    firstDone: "Essai terminé",
+    lessonDone: "Leçon terminée",
+    journeyDone: "Parcours terminé",
+    nextLesson: "Lire la leçon suivante",
+    restart: "Recommencer le parcours",
+    takeaway: "Ferme le carnet, retrouve l’idée, puis vérifie ta réponse.",
   },
   cardGuide: {
     title: "Les cartes du carnet",

@@ -34,6 +34,12 @@ function copyAuthCookies(source: NextResponse, target: NextResponse): NextRespon
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (pathname === "/preview-memory") {
+    return process.env.GRASP_LOT6_PREVIEW === "1"
+      ? NextResponse.next()
+      : new NextResponse(null, { status: 404 });
+  }
+
   if (pathname.startsWith("/api/auth") || pathname === "/api/cron/generation" || publicPaths.has(pathname)) {
     return NextResponse.next();
   }

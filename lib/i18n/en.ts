@@ -412,7 +412,18 @@ const rawEn = {
     next: "Continue",
     validate: "Check answer",
     replay: "Replay the cards",
+    finish: "Finish the lesson",
     advanceHint: "Swipe left or press Enter.",
+  },
+  memory: {
+    theme: "Memory",
+    lessonPosition: "Lesson {step} of {total}",
+    firstDone: "First lesson complete",
+    lessonDone: "Lesson complete",
+    journeyDone: "Journey complete",
+    nextLesson: "Read the next lesson",
+    restart: "Restart the journey",
+    takeaway: "Close the notebook, recall the idea, then check your answer.",
   },
   cardGuide: {
     title: "Notebook cards",

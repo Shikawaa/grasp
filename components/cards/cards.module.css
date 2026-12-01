@@ -5,6 +5,10 @@
   gap: var(--space-4);
 }
 
+.lessonSeries {
+  max-width: none;
+}
+
 .picker,
 .actions {
   display: flex;
@@ -152,6 +156,19 @@
 
 .feedback:empty {
   margin: 0;
+}
+
+.lessonSeries .choices {
+  gap: 0;
+}
+
+.lessonSeries :is(.choice, .binaryChoice) {
+  min-height: calc(2 * var(--card-grid));
+  padding-block: 0 var(--card-grid);
+}
+
+.lessonSeries .feedback:not(:empty) {
+  margin-block-start: var(--card-grid);
 }
 
 .sentence {
