@@ -1,8 +1,8 @@
 # Grasp V2 : PRD
 
 > Propriétaire : Alexandre Andurand
-> Statut : validé, prêt pour le développement
-> Mise à jour : 26/09/2026
+> Statut · Périmètre CV validé par Alexandre
+> Mise à jour · 01/12/2026
 > Production : https://grasp-gold.vercel.app
 > Documents liés : `SPEC.md` (comment on construit), `DESIGN.md` (direction « Le carnet »), `../AGENTS.md` (règles de travail)
 
@@ -35,12 +35,21 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 
 ## 3. Objectifs et indicateurs
 
+### Livraison CV validée
+
+- Le lien du CV, `https://grasp-gold.vercel.app/`, ouvre la page d’accueil qui présente Grasp. Le ruban « Essayer la démo » ouvre explicitement `/demo`.
+- Le parcours bilingue explique pourquoi se tester aide à retenir. La première leçon et ses cartes constituent un essai court. Deux leçons supplémentaires prolongent le parcours. Les textes, les cartes, leurs corrections et les sources sont préparés et validés avant publication.
+- Le visiteur choisit FR ou EN. Il peut lire, répondre, revoir le passage en conservant sa réponse, terminer et recommencer. La progression vit pendant la session. La bascule de langue conserve la progression du parcours.
+- L’accueil et la démo fonctionnent sans compte. Les contenus de démo sont intégrés à l’application. La livraison CV fonctionne sans clé Gemini et sa génération planifiée est désactivée.
+- L’ordre de livraison est 5 (clôture du prototype), 6 (boucle d’apprentissage), 8 (démo publique) et 9 (livraison CV). Le lot 7, le profil adaptatif, la génération automatique et la répétition espacée complète sont en réserve.
+- Le contrôle final part de l’URL du CV en navigation privée, sur mobile et desktop, avec une passe au clavier. Le récit personnel pour l’entretien est prévu dans un document local hors du dépôt public.
+
 **Objectif 1 : une vitrine qui convainc un recruteur en moins d'une minute, sans compte.**
 - La landing explique Grasp et mène à la démo en un clic, sur mobile comme sur desktop.
 - La démo fonctionne sans compte et sans aucun appel à l'IA : elle est toujours disponible et ne coûte rien.
 - Lighthouse mobile : score de 90 ou plus en performance et en accessibilité, sur la landing et la démo.
 
-**Objectif 2 : un produit dont Alexandre est fier et qu'il utilise vraiment.**
+**Objectif du périmètre initial, conservé pour une reprise de l’application quotidienne.**
 - **Rétention** : objectif du jour atteint au moins 5 jours sur 7, pendant les 4 semaines qui suivent le lancement.
 - **Qualité** : au moins 70 % des leçons notées « Top », et moins de 5 % signalées « Il y a une erreur ».
 - **Fiabilité** : au moins 90 % des parcours générés sans erreur.
@@ -63,7 +72,7 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 
 ## 6. Périmètre
 
-### P0 : indispensable pour la V2
+### Référence du périmètre initial de l’application quotidienne
 
 | ID | Feature | Résumé |
 |---|---|---|
@@ -207,7 +216,7 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 - Sur desktop, le premier écran occupe toute la hauteur visible. Sur mobile, sa hauteur suit le contenu, sans espace artificiel sous les fiches. Il associe l'accroche et le bouton « Essayer la démo » à deux fiches réelles du produit, superposées et inclinées.
 - **Contenu** :
   - l'accroche et un sous-titre ;
-  - le bouton « Essayer la démo », avec la mention « Sans compte, en 2 minutes » ;
+  - le bouton « Essayer la démo », avec une mention « Sans compte » et une durée vérifiée sur l’essai court ;
   - deux aperçus de leçons ou de cartes, qui ouvrent la démo quand on clique dessus ;
   - un mur de huit angles précis montrant la variété des thèmes ;
   - « Comment ça marche » en quatre étapes, avec des fragments réels du questionnaire, du choix de thème, d'une leçon et des révisions ;
@@ -216,10 +225,10 @@ Grasp apprend à te connaître, te propose des thèmes qui te ressemblent, te le
 - Les métadonnées et l'image d'aperçu donnent un rendu propre quand le lien est partagé sur LinkedIn.
 
 **F16. Démo**
-- Un thème pré-généré, en français et en anglais, dont on joue la leçon 1 et ses cartes, y compris « J'ai lu », les gestes et l'explique-moi (avec l'explication préparée uniquement).
-- Aucun compte, aucun appel à l'IA, aucune écriture en base.
-- La démo s'affiche dans la langue du visiteur.
-- La fin de la démo présente l'auteur, avec ses liens.
+- Un parcours relu sur la mémoire, avec le passage de la leçon aux cartes et le retour au passage. La première leçon et ses cartes offrent un parcours court.
+- Aucun compte, aucun appel à l’IA, aucune écriture en base.
+- Le bouton FR / EN affiche les traductions préparées, y compris les cartes et leurs corrections.
+- La fin de la démo propose de recommencer ou de retourner à l’accueil et présente l’auteur avec ses liens.
 
 **F17. Accès restreint**
 - Aucune page ni aucun lien d'inscription.
@@ -252,7 +261,7 @@ C'est le premier risque du produit. Six leviers, détaillés dans la SPEC (secti
 
 ## 10. Parcours clés
 
-- **Le recruteur** : lien du CV → landing (dans sa langue) → « Essayer la démo » → leçon 1 → « J'ai lu » → 3 cartes avec leurs gestes → fin de démo avec l'auteur et ses liens.
+- **Le recruteur** · Lien du CV → accueil de présentation → « Essayer la démo » → leçon et cartes dans sa langue → fin de démo avec l’auteur et ses liens.
 - **Le premier jour** : connexion → questionnaire → 3 propositions → choix → attente d'environ 40 secondes → leçon 1 → cartes → avis → « Demain » → Aujourd'hui (« 1 sur 7, un bon début »).
 - **Un jour normal** : Aujourd'hui → « Commencer » → leçon du jour → cartes → révisions → objectif atteint.
 - **La fin d'un thème** : dernière leçon (synthèse) → « Thème terminé » → 3 nouvelles propositions.

@@ -1,6 +1,7 @@
 # Grasp V2 : SPEC technique
 
 > Lire d'abord `PRD.md`. Ce document décrit comment construire la V2 : stack, routes, données, génération IA, sécurité et lots de livraison. L'interface et ses composants sont décrits dans `DESIGN.md`.
+> Pour la livraison CV, le périmètre validé du `PRD.md` et les lots 5, 6, 8 et 9 de cette spec font foi. Le reste documente l’application quotidienne et le prototype.
 
 ## 1. Principes
 
@@ -42,9 +43,9 @@
 
 | Route | Accès | Rôle |
 |---|---|---|
-| `/` | Public et privé | Visiteur : rewrite vers `/welcome`. Connecté : Aujourd'hui (ou `/onboarding` si le profil n'existe pas) |
+| `/` | Public et privé | Adresse d’entrée du CV. Le visiteur voit l’accueil de présentation avec le lien « Essayer la démo ». L’accès connecté est celui du prototype. |
 | `/welcome` | Public | Landing (l'URL affichée reste `/`) |
-| `/demo` | Public | Démo : leçon 1 et cartes du thème de démo, dans la langue du visiteur |
+| `/demo` | Public | Parcours sur la mémoire et cartes relues, disponibles en FR et EN |
 | `/sign-in` | Public | Connexion, sans lien d'inscription ; accès privé et lien vers `/demo` au lot 8 |
 | `/onboarding` | Privé | Questionnaire d'accueil |
 | `/themes` | Privé | Thème en cours et thèmes passés |
@@ -286,21 +287,21 @@ Ces règles figurent dans les prompts, avec deux leçons modèles validées par 
 
 ## 10. Landing et démo
 
-- **Thèmes de démo** : deux thèmes générés normalement (un en français, un en anglais), puis marqués avec `npm run demo:set -- <themeId> --locale fr|en`. Le script retire la marque de l'ancien thème de démo de la même langue.
-- **`/demo`** : lecture seule de la leçon 1 et de ses cartes, dans la langue du visiteur.
+- **Contenu de démo** · Un même parcours relu sur la mémoire, intégré à l’application en français et en anglais avec ses cartes, ses corrections et ses sources. Les identifiants de leçons et de cartes correspondent entre les langues.
+- **`/demo`** · Route publique. La première leçon et ses cartes forment l’essai court. Le visiteur peut poursuivre, terminer, recommencer ou revenir à l’accueil. Le bouton FR / EN bascule l’interface et le contenu prétraduit en conservant la progression de la session.
 - **`/sign-in`** : conserve le formulaire et ajoute un court message vers la démo. En français : « Grasp est en accès privé pour l'instant. » puis le lien « Essayer la démo ». En anglais : “Grasp is currently private.” puis le lien “Try the demo”. Ces quatre textes vivent dans les dictionnaires.
-- **Lien depuis la landing** : dès que `/demo` existe, « La démo jouable arrive bientôt. » et son équivalent anglais deviennent un lien vers `/demo`. Le lien « Se connecter » reste visible dans l'en-tête.
-  - L'état reste dans React, sans aucune écriture en base ni appel externe.
-  - L'explique-moi n'affiche que l'explication préparée.
+- **Entrée depuis le CV** · `https://grasp-gold.vercel.app/` conserve la page d’accueil qui présente Grasp. À l’ouverture de la démo, le ruban « Essayer la démo » remplace l’annonce d’attente et ouvre `/demo`. Le lien « Se connecter » reste discret dans l’en-tête.
+  - La progression vit pendant la session, sans écriture en base. L’accueil et la démo se testent sans clé Gemini ni accès à la base.
+  - Le déploiement CV désactive la tâche Vercel de génération.
   - Les sources et leurs licences sont affichées.
-- **Landing** : Server Component, revalidé toutes les heures. Les aperçus viennent du thème de démo. S'il n'y en a pas, des aperçus de secours écrits dans le code prennent le relais, pour que la landing ne casse jamais.
+- **Landing** · Server Component. Les aperçus peuvent utiliser les contenus de démo intégrés.
 - **Métadonnées** : `metadataBase` depuis `NEXT_PUBLIC_SITE_URL`, titre, description, Open Graph et `app/opengraph-image.tsx`, dans la langue du visiteur.
 
 ## 11. Sécurité et accès
 
 - **Inscriptions fermées** : désactiver l'inscription dans Neon Auth ou Better Auth, et vérifier qu'une inscription directe via l'API est refusée.
 - **E-mails autorisés** : `requireUser()` vérifie la session et l'appartenance à `OWNER_EMAILS`. Sinon, déconnexion et redirection.
-- **Isolation des données** : chaque requête est filtrée par `user_id`. La démo ne lit que `is_demo = true`.
+- **Isolation des données** · Les requêtes privées sont filtrées par `user_id`. La démo CV utilise les contenus intégrés décrits en section 10.
 - **Tâche planifiée** : `/api/cron/generation` exige l'en-tête `Authorization: Bearer <CRON_SECRET>`.
 - **URL** : uniquement http ou https, sans `localhost` ni adresse privée, pour les captures comme pour les sources.
 - **Images** : jamais enregistrées ni journalisées. Taille et type vérifiés côté serveur.
@@ -362,8 +363,8 @@ Chaque lot se termine par :
 | 2b. Design system | Polices, fonction d'imperfections déterministes, module de tracés, traductions et typographie, tous les composants `carnet/` et `cards/` avec leurs états et animations, page publique `/styleguide`, axe et batterie visuelle finale. La landing adopte les tracés communs comme changement visuel présenté avant toute mise à jour de référence | **Validation visuelle d'Alexandre**, puis tag `v2-lot2` |
 | 3. Données | Vérification de la branche Neon `v1-backup`, suppression des tables V1 (avec l'accord d'Alexandre), nouveau schéma et migrations sur la base principale, couche `lib/db` filtrée par utilisateur | Migrations appliquées ; requêtes typées |
 | 4. Questionnaire et profil | `/onboarding`, `profiles`, signaux, réglages (langue, refaire le questionnaire) | Questionnaire complet enregistré, en FR et en EN |
-| 5. Propositions et parcours | Propositions, recherche, plan, leçons, relecture, cartes, écran d'attente, démarrage anticipé, tâche planifiée, erreurs | **Alexandre juge la qualité de 5 parcours réels** et valide la liste des domaines fiables et les leçons modèles |
-| 6. Leçon et révisions | `/lessons/[id]` (« J'ai lu », cartes, gestes, balayage, avis, « Demain »), FSRS, `/review`, Aujourd'hui, semaine, objectif, `/themes` | Une journée complète fonctionne ; tests au vert |
-| 7. Capture et explique-moi | `/capture` (lien, texte, image), explique-moi, signalement, adaptation du profil | Une capture apparaît dans les propositions suivantes |
-| 8. Landing et démo | Landing FR/EN, aperçus, `/demo`, script `demo:set`, lien de la landing vers la démo, message d'accès privé et lien `/demo` sur `/sign-in`, métadonnées et image d'aperçu | Démo complète sans aucun appel externe, dans les deux langues ; « Se connecter » reste visible dans l'en-tête |
-| 9. Finitions et lancement | Revue finale des états, de l'accessibilité et de la performance, README, nettoyage des variables inutiles, création des deux thèmes de démo | Liste finale de vérification au vert en production |
+| 5. Propositions et parcours | Clôture documentaire du prototype. Conserver les essais réels, leurs résultats et la voie de reprise de la génération. | Le bilan est consigné. La validation des cinq parcours automatiques passe en réserve. |
+| 6. Boucle d’apprentissage | Relier la leçon, « J’ai lu », les cartes, « Revoir le passage », la fin de parcours et la reprise. Préparer et relire le contenu sur la mémoire. | Le passage leçon → cartes → correction → fin fonctionne. Revoir le passage conserve la réponse. |
+| 7. Capture et explique-moi | En réserve pour une reprise du produit quotidien. Inclut les captures, les explications, le signalement et l’adaptation du profil. | Hors du périmètre de livraison CV. |
+| 8. Accueil et démo | Garder l’accueil de présentation à l’adresse du CV, ajouter « Essayer la démo », ouvrir `/demo` et relier les versions FR/EN. | Le visiteur arrive depuis `/`, ouvre la démo en un clic et peut changer de langue en session. La démo fonctionne sans compte ni appel à Gemini. |
+| 9. Livraison CV | Revue sur mobile, desktop et au clavier, aperçu du lien, contrôle de la version déployée et fiche locale d’entretien. | Le parcours complet fonctionne depuis le lien exact du CV, en navigation privée, après publication autorisée. |

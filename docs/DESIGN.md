@@ -278,7 +278,7 @@ Après la dernière carte : « Top / Bof / Il y a une erreur » en manuscrit, pu
 - Sur desktop, le premier écran occupe exactement toute la hauteur visible (`100svh`). L'en-tête, le contenu principal et l'indication « la suite, par ici » sont répartis dans cette hauteur. Sur mobile, sa hauteur suit le contenu : elle n'est pas forcée à `100svh` et l'espace sous les fiches reste réduit.
 - L'accroche reste sur papier uni. Les aperçus, exercices et démonstrations du produit utilisent des fiches ou des bandes lignées.
 - La landing se poursuit avec un mur de thèmes, puis « Comment ça marche », puis un pied de page neutre.
-- Jusqu'à l'arrivée de la démo, les aperçus sont statiques et la note indique « La démo jouable arrive bientôt. ». Au lot 8, le ruban noir « Essayer la démo » et la mention « Sans compte, en 2 minutes » s'ajoutent, et les aperçus peuvent ouvrir `/demo`.
+- Jusqu'à l'arrivée de la démo, les aperçus sont statiques et la note indique « La démo jouable arrive bientôt. ». Au lot 8, la page d’accueil reste à l’adresse du CV. Le ruban noir « Essayer la démo » devient l’action principale et ouvre `/demo`. Les aperçus peuvent aussi ouvrir la démo. La durée annoncée est vérifiée sur l’essai court.
 
 **Premier écran, mobile** :
 - En haut : le logo avec son trait, le bouton `FR EN` et « Se connecter » en lien discret.

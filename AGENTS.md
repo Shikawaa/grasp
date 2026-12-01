@@ -111,10 +111,11 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Lot 5 sur `lot-5` en revue. Lire `docs/STATUS.md` pour la validation et la reprise.
+Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Clôture du lot 5 comme prototype actée par Alexandre. La livraison CV suit les lots 6, 8 et 9. Lire `docs/STATUS.md` pour la reprise.
 
 ## Journal des décisions
 
+- 2026-12-01 · Livraison CV validée. La racine reste l’accueil de présentation et « Essayer la démo » ouvre le parcours FR/EN sur la mémoire, sans compte ni Gemini. Le lot 7 et la génération personnalisée restent en réserve.
 - 2026-09-26 : nouveau concept V2. Grasp devient une app d'apprentissage par thèmes (questionnaire, 3 propositions, leçons quotidiennes, révisions FSRS). L'import devient une capture légère qui nourrit les propositions.
 - 2026-09-26 : retrait de l'import complet, de YouTube, du podcast, du chat, du partage, des XP et des séries.
 - 2026-09-26 : inscriptions fermées. Base repartie de zéro. Plus de stockage de fichiers.
