@@ -75,12 +75,23 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(question).toContainText("Se sentir sûr de soi");
   await expect(card.locator("[data-card-motion]")).toHaveCount(0);
   await expect(question).toBeFocused();
+  await expect(card.locator("legend")).toHaveCount(0);
+  await expect(card.getByRole("button")).toHaveCount(2);
+  const binaryGaps = await question.evaluate((heading) => ({
+    before: heading.getBoundingClientRect().top - heading.previousElementSibling!.getBoundingClientRect().bottom,
+    after: heading.nextElementSibling!.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
+    line: Number.parseFloat(getComputedStyle(heading).lineHeight),
+  }));
+  expect(binaryGaps.before).toBeCloseTo(binaryGaps.line);
+  expect(binaryGaps.after).toBeCloseTo(0);
+  await page.keyboard.press("f");
+  await expect(card.locator("legend")).toHaveText(/Pourquoi/);
+  await expect(card.locator("fieldset button").first()).toBeFocused();
   const reasonGap = await card.locator("legend").evaluate((legend) => {
     const binary = legend.closest("fieldset")!.previousElementSibling!;
     return legend.getBoundingClientRect().top - binary.getBoundingClientRect().bottom;
   });
-  expect(reasonGap).toBeLessThanOrEqual(8);
-  await page.keyboard.press("f");
+  expect(reasonGap).toBeCloseTo(binaryGaps.line);
   await expect(correction).toContainText("Maintenant, pourquoi");
   await review.click();
   await expect(page.locator("#recall-confidence")).toBeFocused();
@@ -103,6 +114,34 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await read.click();
   await expect(correction).toBeEmpty();
   await expect(card.getByText("1 / 3")).toBeVisible();
+});
+
+test("les cartes se centrent sous le logo à 440 px et remontent à la saisie", async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 956 });
+  await page.goto(preview);
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole("button", { name: "J’ai lu" }).click();
+  const series = page.locator("[data-card-series]");
+  const paper = series.locator("article");
+  await expect(series.getByRole("heading")).toBeFocused();
+  const gaps = await paper.evaluate((article) => {
+    const main = article.closest("main")!;
+    const logo = main.firstElementChild!;
+    const top = logo.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(logo).marginBottom);
+    const bottom = main.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(main).paddingBottom);
+    const rect = article.getBoundingClientRect();
+    return { top: rect.top - top, bottom: bottom - rect.bottom };
+  });
+  expect(gaps.top).toBeGreaterThan(0);
+  expect(gaps.top).toBeCloseTo(gaps.bottom, 0);
+
+  await page.keyboard.press("2");
+  await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  await expect(series.getByRole("heading")).toHaveText("Complète la phrase.");
+  await expect(series.locator("[data-card-motion]")).toHaveCount(0);
+  const centered = (await paper.boundingBox())!.y;
+  await series.getByRole("textbox").focus();
+  await expect.poll(async () => (await paper.boundingBox())!.y).toBeLessThan(centered);
 });
 
 test("l’aperçu anglais se poursuit jusqu’à une fin explicite et repart de la première leçon", async ({ page }) => {
@@ -195,7 +234,8 @@ for (const width of [375, 440, 768, 1024, 1440]) {
       const buttons = [...card.querySelectorAll<HTMLButtonElement>("button[data-answer], button[aria-disabled]")];
       const options = buttons.map((button) => button.getBoundingClientRect());
       const action = card.querySelector("[data-card-actions]")?.getBoundingClientRect();
-      const feedback = card.querySelector("[aria-live]")!.getBoundingClientRect();
+      const feedback = card.querySelector("[aria-live]")!;
+      const feedbackBounds = feedback.getBoundingClientRect();
       return {
         left: bounds.left,
         cardWidth: bounds.width,
@@ -203,8 +243,10 @@ for (const width of [375, 440, 768, 1024, 1440]) {
         circleGap: label.left - circle.right,
         minOptionHeight: Math.min(...options.map((option) => option.height)),
         maxOptionGap: Math.max(...options.slice(1).map((option, i) => option.top - options[i].bottom)),
-        correctionGap: feedback.top - options.at(-1)!.bottom,
-        actionFits: Boolean(action && action.top >= feedback.bottom && action.bottom <= bounds.bottom),
+        correctionGap: feedbackBounds.top - options.at(-1)!.bottom,
+        actionGap: action ? action.top - feedbackBounds.bottom : 0,
+        line: Number.parseFloat(getComputedStyle(feedback).lineHeight),
+        actionFits: Boolean(action && action.bottom <= bounds.bottom),
         width: document.documentElement.scrollWidth,
       };
     });
@@ -216,13 +258,14 @@ for (const width of [375, 440, 768, 1024, 1440]) {
     expect(geometry.circleGap).toBeGreaterThan(0);
     expect(geometry.minOptionHeight).toBeGreaterThanOrEqual(44);
     expect(geometry.maxOptionGap).toBeLessThanOrEqual(8);
-    expect(geometry.correctionGap).toBeLessThanOrEqual(8);
+    expect(geometry.correctionGap).toBeCloseTo(geometry.line);
+    expect(geometry.actionGap).toBeCloseTo(geometry.line);
     expect(geometry.actionFits).toBe(true);
 
     if (width === 375 && browserName === "chromium") {
       const axe = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
       expect(axe.violations).toHaveLength(0);
     }
-    await page.screenshot({ path: `screenshots/lot-6-revue-2-${browserName}-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `screenshots/lot-6-revue-3-${browserName}-${width}.png`, fullPage: true });
   });
 }

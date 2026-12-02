@@ -21,7 +21,7 @@ export default async function MemoryPreview({
   const { backToCard, fromMemory, read, readDone, reread } = readGuide;
 
   return (
-    <main className={profile.desk} lang={locale}>
+    <main className={clsx(profile.desk, styles.desk)} lang={locale}>
       <header className={clsx(profile.brand, styles.brand)}><Logo label={brand} /></header>
       <MemoryJourney
         cardsCopy={cards}

@@ -1,21 +1,22 @@
 # État de reprise
 
-## Lot 6 · Deuxième revue locale
+## Lot 6 · Troisième revue locale
 
 - Branche `lot-6` créée depuis `v2-lot5-prototype` (`3506881`). Le bilan du lot 5 reste à `v2-lot5-prototype:docs/STATUS.md` dans l’historique Git. La modification locale d’Alexandre sur `.env.local.example` est préservée.
 - Périmètre CV validé dans [le PRD](PRD.md) et [la spec](SPEC.md), §7, §10 et §14. Le lot 8 porte l’accueil public, `/demo` et le sélecteur de langue.
 - La première leçon sur le rappel de mémoire et ses trois cartes forment l’essai court. Deux leçons facultatives prolongent le parcours, sur la correction puis l’espacement. Les sept cartes, leurs passages et leurs identifiants concordent en français et en anglais.
-- Suite au retour d’Alexandre, la variante en revue affiche un feuillet centré pour la lecture, puis la carte seule au même emplacement. En révision, le trait sous la question et le rappel de raccourcis disparaissent. Les actions font partie du feuillet animé. Les espacements des réponses, de « Pourquoi ? » et de la correction sont resserrés.
+- La variante en revue affiche un feuillet centré pour la lecture, puis la carte seule. Les actions font partie du feuillet animé. Une ligne du carnet sépare la réponse de la correction, puis la correction des actions.
+- Pour le vrai ou faux, une ligne sépare l’en-tête de l’énoncé et les deux choix restent près de la question. « Pourquoi ? » et les justifications apparaissent après le choix. Sur téléphone, les cartes courtes se centrent sous le logo. Le texte à trous remonte quand le champ prend le focus.
 - « Revoir le passage » ouvre le paragraphe ciblé et garde la réponse, y compris entre le choix vrai ou faux et sa justification. La source est dans un volet replié à la lecture et à la relecture. Le volet est absent pendant les cartes.
 - La fin de l’essai permet de continuer ou de recommencer. La fin de la troisième leçon ramène à la première sur demande. Le guide de styles garde son action « Rejouer la série ».
 
 ## Aperçu et contrôles
 
-- Produire un nouvel aperçu HTML interactif à chaque passe de revue du lot. La deuxième version est dans `screenshots/grasp-lot-6-revue-2.html`, à ouvrir dans Chrome. Elle embarque les composants et les polices du projet. `?lang=en` permet de vérifier la version anglaise.
+- Produire un nouvel aperçu HTML interactif à chaque passe de revue du lot. La troisième version est dans `screenshots/grasp-lot-6-revue-3.html`, à ouvrir dans Chrome. Elle embarque les composants et les polices du projet. `?lang=en` permet de vérifier la version anglaise.
 - Pour servir la page avec Next.js en local, lancer `GRASP_LOT6_PREVIEW=1 npm run dev -- --hostname 127.0.0.1`, puis ouvrir `/preview-memory`. La route nécessite cet indicateur.
 - Lint, types et cinq tests unitaires ciblés réussis. Build de production réussi en copie isolée avec Webpack et les fichiers de polices du build du lot 5, utilisés hors ligne.
-- L’aperçu autonome de la deuxième revue a passé les vérifications DOM en FR et EN. Feuillet unique, sources repliées, clavier, balayage et boutons, conservation des réponses, mouvement réduit, poursuite et recommencement.
-- Les tests Playwright de la deuxième revue incluent la largeur de 440 px pour l’iPhone 16 Pro Max. Le processus navigateur de test déclenche une erreur macOS et le bac à sable empêche de démarrer le serveur de test. Les mesures visuelles, Axe et les comparaisons aux références Playwright restent à exécuter.
+- L’aperçu autonome de la troisième revue a passé les vérifications DOM en FR et EN. Le vrai ou faux affiche bien deux choix avant de révéler les justifications, puis restaure l’étape en cours après relecture. Le clavier, le balayage, la poursuite et le recommencement ont aussi été contrôlés.
+- Les tests Playwright couvrent les espacements et le centrage à 440 × 956 px, avec un contrôle au focus de la saisie. Le processus navigateur de test déclenche une erreur macOS et le bac à sable empêche de démarrer le serveur de test. Les mesures sur navigateur, Axe et les comparaisons aux références restent à exécuter.
 
 ## Suite
 

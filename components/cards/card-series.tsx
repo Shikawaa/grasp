@@ -211,7 +211,7 @@ export function CardSeries({
               <span>{copy.kinds[card.kind]}</span>
               <span>{copy.position.replace("{step}", String(index + 1)).replace("{total}", String(cards.length))}</span>
             </header>
-            <Title className={styles.question}
+            <Title className={clsx(styles.question, card.kind === "trueFalse" && styles.binaryQuestion)}
               data-reading-entry={inLesson || undefined} ref={questionRef} tabIndex={inLesson ? -1 : 0}>
               {card.question}
             </Title>
@@ -225,7 +225,7 @@ export function CardSeries({
             {card.kind === "trueFalse" && (
               <CardTrueFalse card={card} labels={copy} onChoose={answerBinary}
                 onReason={answerReason} reasonId={answer.reason} reasonRef={reasonsRef}
-                tone={theme.color} value={answer.binary} />
+                revealAfterChoice={inLesson} tone={theme.color} value={answer.binary} />
             )}
             <p aria-live="polite" className={styles.feedback}>{feedback}</p>
             {inLesson && actions}

@@ -5,7 +5,7 @@ import type { TrueFalse } from "./types";
 import styles from "./cards.module.css";
 
 export function CardTrueFalse({
-  card, value, reasonId, tone, onChoose, onReason, reasonRef, labels,
+  card, value, reasonId, tone, onChoose, onReason, reasonRef, labels, revealAfterChoice = false,
 }: {
   card: TrueFalse;
   value: boolean | null;
@@ -15,6 +15,7 @@ export function CardTrueFalse({
   onReason: (id: string) => void;
   reasonRef: Ref<HTMLFieldSetElement>;
   labels: { true: string; false: string; why: string };
+  revealAfterChoice?: boolean;
 }) {
   const labelsForChoice = [
     { id: "true", label: labels.true },
@@ -32,17 +33,19 @@ export function CardTrueFalse({
         selectedId={value === null ? null : String(value)}
         tone={tone}
       />
-      <fieldset className={styles.reasons} disabled={value === null} ref={reasonRef}>
-        <legend>{labels.why}</legend>
-        <CardChoices
-          choices={card.reasons}
-          correctId={card.correctReasonId}
-          id={`${card.id}:reasons`}
-          onChoose={onReason}
-          selectedId={reasonId}
-          tone={tone}
-        />
-      </fieldset>
+      {(!revealAfterChoice || value !== null) && (
+        <fieldset className={styles.reasons} disabled={value === null} ref={reasonRef}>
+          <legend>{labels.why}</legend>
+          <CardChoices
+            choices={card.reasons}
+            correctId={card.correctReasonId}
+            id={`${card.id}:reasons`}
+            onChoose={onReason}
+            selectedId={reasonId}
+            tone={tone}
+          />
+        </fieldset>
+      )}
     </>
   );
 }
