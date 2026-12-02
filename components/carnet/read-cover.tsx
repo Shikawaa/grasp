@@ -20,7 +20,7 @@ type BookControls = {
 type PassageReview = { id: string; returnAction: ReactNode };
 type BookCopy = Pick<Dictionary["readGuide"], "fromMemory" | "read" | "readDone" | "backToCard">;
 
-export function ReadHandoff({ children, id }: { children: ReactNode; id: string }) {
+function ReadHandoff({ children, id }: { children: ReactNode; id: string }) {
   return (
     <>
       <HandDrawnArrow className={styles.arrow} direction="right" id={`${id}:question`} />
@@ -33,7 +33,7 @@ export function ReadHandoff({ children, id }: { children: ReactNode; id: string 
 }
 
 export function ReadingBook({
-  children, copy, id, lesson, meta, title, tone, focusOnMount = false, expanded = false,
+  children, copy, id, lesson, meta, title, tone, focusOnMount = false, singlePage = false,
 }: {
   children: (controls: BookControls) => ReactNode;
   copy: BookCopy;
@@ -43,7 +43,7 @@ export function ReadingBook({
   title: string;
   tone: TapeTone;
   focusOnMount?: boolean;
-  expanded?: boolean;
+  singlePage?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>("reading");
   const [firstRead, setFirstRead] = useState(false);
@@ -57,7 +57,7 @@ export function ReadingBook({
   const pending = useRef(false);
   const lastFocusedRestart = useRef(0);
   const inRecall = phase === "recall";
-  const Title = expanded ? "h1" : "h3";
+  const Title = singlePage ? "h1" : "h3";
 
   useEffect(() => () => activeFade.current?.cancel(), []);
 
@@ -66,33 +66,35 @@ export function ReadingBook({
     activeFade.current?.cancel();
     activeFade.current = null;
     pending.current = false;
-    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    const behavior = singlePage || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     const desktop = matchMedia("(min-width: 64rem)").matches;
 
     if (phase === "review" || lastFocusedRestart.current !== restartCount) {
       lastFocusedRestart.current = restartCount;
       const excerpt = passageId ? document.getElementById(passageId) : null;
       (excerpt ?? titleRef.current)?.focus({ preventScroll: true });
-      if (excerpt) excerpt.scrollIntoView({ block: "center", behavior });
+      if (singlePage) book.current?.scrollIntoView({ block: "start", behavior });
+      else if (excerpt) excerpt.scrollIntoView({ block: "center", behavior });
       else readingPage.current?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
     } else if (phase === "recall") {
       const currentBook = book.current;
       const heading = currentBook?.querySelector<HTMLElement>("[data-reading-entry]");
       heading?.focus({ preventScroll: true });
-      if (desktop && firstRead && currentBook) {
+      if (singlePage) {
+        currentBook?.scrollIntoView({ block: "start", behavior });
+      } else if (desktop && firstRead && currentBook) {
         const height = currentBook.getBoundingClientRect().height;
         const viewport = document.documentElement.clientHeight;
         currentBook.scrollIntoView({ block: height <= viewport ? "center" : "start", inline: "nearest", behavior });
       } else {
-        const target = desktop && expanded ? heading : heading?.closest("[data-reading-deck], article");
-        target?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
+        heading?.closest("article")?.scrollIntoView({ block: desktop ? "nearest" : "start", behavior });
       }
     }
-  }, [expanded, firstRead, passageId, phase, restartCount]);
+  }, [firstRead, passageId, phase, restartCount, singlePage]);
 
   function read() {
     if (pending.current) return;
-    const text = passage.current;
+    const text = singlePage ? readingPage.current : passage.current;
     setFirstRead(phase === "reading");
     if (!text || typeof text.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("recall");
@@ -134,30 +136,34 @@ export function ReadingBook({
     : undefined;
 
   return (
-    <div className={styles.workspace}>
-      <div className={clsx(styles.book, expanded && styles.expanded)} data-read-book data-phase={phase}
-        data-first-read={firstRead || undefined} ref={book}>
-        <Page className={styles.lesson} color={tone} ref={readingPage}>
-          <p className={styles.meta}>{meta}</p>
-          <Title className={styles.lessonTitle} ref={titleRef} tabIndex={-1}>{title}</Title>
-          {expanded && <MarkerUnderline className={styles.lessonUnderline} id={id} tone="lavender" />}
-          <div className={styles.passageFrame}>
-            <div className={styles.passage} inert={inRecall || phase === "closing"} ref={passage}>
-              {typeof lesson === "function" ? lesson(passageReview) : lesson}
+    <div className={clsx(styles.workspace, singlePage && styles.singleWorkspace)}>
+      <div className={clsx(styles.book, singlePage && styles.singlePage)} data-read-book data-phase={phase}
+        data-first-read={firstRead || undefined} data-single-page={singlePage || undefined} ref={book}>
+        {(!singlePage || !inRecall) && (
+          <Page className={styles.lesson} color={tone} ref={readingPage}>
+            <p className={styles.meta}>{meta}</p>
+            <Title className={styles.lessonTitle} ref={titleRef} tabIndex={-1}>{title}</Title>
+            {singlePage && <MarkerUnderline className={styles.lessonUnderline} id={id} tone="lavender" />}
+            <div className={styles.passageFrame}>
+              <div className={styles.passage} inert={inRecall || phase === "closing"} ref={passage}>
+                {typeof lesson === "function" ? lesson(passageReview) : lesson}
+              </div>
+              {inRecall && <Note className={styles.note}>{copy.fromMemory}</Note>}
             </div>
-            {inRecall && <Note className={styles.note}>{copy.fromMemory}</Note>}
-          </div>
-          <div className={styles.actions}>
-            {!inRecall && !passageReview && <span className={styles.readAction}>{readAction}</span>}
-            {(phase === "closing" || inRecall) && (
-              <span className={styles.readMark} data-read-mark>
-                <CheckMark id={`${id}:read-mark`} />
-                <span>{copy.readDone}</span>
-              </span>
+            {(!singlePage || !passageReview) && (
+              <div className={styles.actions}>
+                {!inRecall && !passageReview && <span className={styles.readAction}>{readAction}</span>}
+                {(phase === "closing" || inRecall) && (
+                  <span className={styles.readMark} data-read-mark>
+                    <CheckMark id={`${id}:read-mark`} />
+                    <span>{copy.readDone}</span>
+                  </span>
+                )}
+              </div>
             )}
-          </div>
-        </Page>
-        <Spiral />
+          </Page>
+        )}
+        {!singlePage && <Spiral />}
         {children({ phase, firstRead, review, restart })}
       </div>
     </div>

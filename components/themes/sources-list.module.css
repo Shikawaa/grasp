@@ -13,3 +13,26 @@
 .source p {
   margin: 0;
 }
+
+.details {
+  --content-grid: var(--grid-mobile);
+  --content-title: var(--font-question-mobile);
+  --content-meta: var(--font-meta-mobile);
+  margin-block-start: var(--space-4);
+}
+
+.details summary {
+  min-block-size: var(--tap-min);
+  align-content: center;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: var(--content-meta)/var(--content-grid) var(--font-geist-sans), sans-serif;
+}
+
+@media (--desktop) {
+  .details {
+    --content-grid: var(--grid-desktop);
+    --content-title: var(--font-question-desktop);
+    --content-meta: var(--font-meta-desktop);
+  }
+}

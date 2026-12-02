@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import clsx from "clsx";
 import { Page } from "@/components/carnet/page";
-import { ReadHandoff } from "@/components/carnet/read-cover";
-import readStyles from "@/components/carnet/read-cover.module.css";
 import { SecondaryAction } from "@/components/carnet/secondary-action";
 import { Tape } from "@/components/carnet/tape";
 import { TapeButton } from "@/components/carnet/tape-button";
@@ -50,8 +48,7 @@ export function CardSeries({
   const inputRef = useRef<HTMLInputElement>(null);
   const card = cards[index] ?? cards[0];
   const inLesson = onComplete !== undefined;
-  const Title = inLesson ? "h2" : "h3";
-  const handoff = inLesson && index === 0;
+  const Title = inLesson ? "h1" : "h3";
   const complete = card.kind === "cloze" ? answer.cloze !== null
     : card.kind === "mcq" ? answer.choice !== null : answer.reason !== null;
   const correct = card.kind === "cloze" ? answer.cloze
@@ -60,6 +57,8 @@ export function CardSeries({
   const finalCard = index === cards.length - 1;
   const canValidate = card.kind === "cloze" && typed.trim().length > 0;
   const needReason = card.kind === "trueFalse" && answer.binary !== null && answer.reason === null;
+  const showPrimary = !inLesson || complete || card.kind === "cloze";
+  const passage = complete || needReason ? reviewPassage : undefined;
   const feedback = complete
     ? (correct ? copy.correct : copy.wrong).replace("{explanation}", card.explanation)
     : needReason ? (answer.binary === card.answer ? copy.trueStepCorrect : copy.trueStepWrong) : "";
@@ -70,7 +69,11 @@ export function CardSeries({
       : focus.current === "reason" ? reasonsRef.current?.querySelector("button")
         : actionRef.current?.querySelector("button");
     target?.focus({ preventScroll: true });
-    if (inLesson) target?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (inLesson && focus.current === "question") {
+      target?.closest("article")?.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (inLesson) {
+      target?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
     focus.current = null;
   }, [answer, index, inLesson, phase]);
 
@@ -127,6 +130,7 @@ export function CardSeries({
   function shortcuts(event: KeyboardEvent<HTMLDivElement>) {
     if (phase || event.altKey || event.ctrlKey || event.metaKey ||
       event.nativeEvent.isComposing || event.repeat) return;
+    if (event.target instanceof Element && event.target.closest("[data-card-actions]")) return;
     if (event.target instanceof HTMLInputElement) {
       if (event.target === inputRef.current && event.key === "Enter") {
         event.preventDefault();
@@ -153,6 +157,29 @@ export function CardSeries({
       else answerReason(choice.id);
     }
   }
+
+  const actions = (showPrimary || passage) && (
+    <div className={styles.actions} data-card-actions ref={actionRef}>
+      {passage && (
+        <SecondaryAction disabled={phase !== null} onClick={() => passage.open(card.id)}>
+          {passage.label}
+        </SecondaryAction>
+      )}
+      {showPrimary && (
+        <TapeButton
+          disabled={(!inLesson && phase !== null) || (!complete && !canValidate)}
+          disabledReason={!inLesson && phase ? copy.turning : card.kind === "cloze" ? copy.write
+            : needReason ? copy.chooseReason : copy.choose}
+          id={`${id}:action`}
+          onClick={primaryAction}
+        >
+          {complete ? (finalCard ? (onComplete ? copy.finish : copy.replay) : copy.next)
+            : card.kind === "cloze" ? copy.validate : copy.next}
+        </TapeButton>
+      )}
+      {!inLesson && complete && !finalCard && phase === null && <span>{copy.advanceHint}</span>}
+    </div>
+  );
 
   return (
     <div className={clsx(styles.series, inLesson && styles.lessonSeries)} data-card-series>
@@ -184,9 +211,9 @@ export function CardSeries({
               <span>{copy.kinds[card.kind]}</span>
               <span>{copy.position.replace("{step}", String(index + 1)).replace("{total}", String(cards.length))}</span>
             </header>
-            <Title className={clsx(styles.question, handoff && readStyles.handoff)}
+            <Title className={styles.question}
               data-reading-entry={inLesson || undefined} ref={questionRef} tabIndex={inLesson ? -1 : 0}>
-              {handoff ? <ReadHandoff id={card.id}>{card.question}</ReadHandoff> : card.question}
+              {card.question}
             </Title>
             {card.kind === "mcq" && (
               <CardMcq card={card} onChoose={answerChoice} selectedId={answer.choice} tone={theme.color} />
@@ -201,27 +228,11 @@ export function CardSeries({
                 tone={theme.color} value={answer.binary} />
             )}
             <p aria-live="polite" className={styles.feedback}>{feedback}</p>
+            {inLesson && actions}
           </Page>
         </SwipeContainer>
       </div>
-      <div className={styles.actions} ref={actionRef}>
-        {reviewPassage && (complete || needReason) && (
-          <SecondaryAction disabled={phase !== null} onClick={() => reviewPassage.open(card.id)}>
-            {reviewPassage.label}
-          </SecondaryAction>
-        )}
-        <TapeButton
-          disabled={phase !== null || (!complete && !canValidate)}
-          disabledReason={phase ? copy.turning : card.kind === "cloze" ? copy.write
-            : needReason ? copy.chooseReason : copy.choose}
-          id={`${id}:action`}
-          onClick={primaryAction}
-        >
-          {complete ? (finalCard ? (onComplete ? copy.finish : copy.replay) : copy.next)
-            : card.kind === "cloze" ? copy.validate : copy.next}
-        </TapeButton>
-        {complete && !finalCard && phase === null && <span>{copy.advanceHint}</span>}
-      </div>
+      {!inLesson && actions}
     </div>
   );
 }

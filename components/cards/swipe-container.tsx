@@ -24,6 +24,7 @@ export function SwipeContainer({
 
   function start(event: PointerEvent<HTMLDivElement>) {
     if (!enabled || !event.isPrimary || event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest("[data-card-actions]")) return;
     const root = event.currentTarget;
     const edge = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5;
     if (event.clientX < edge || event.clientX > innerWidth - edge) return;

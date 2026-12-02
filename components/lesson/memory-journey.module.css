@@ -1,3 +1,7 @@
+.brand {
+  inline-size: min(100%, var(--single-page-width));
+}
+
 .deck {
   min-inline-size: 0;
   scroll-margin-block-start: var(--space-4);
@@ -7,12 +11,6 @@
   display: grid;
   min-inline-size: 0;
   gap: var(--grid-mobile);
-}
-
-.tape {
-  position: absolute;
-  inset-block-start: calc(-1 * var(--space-3));
-  inset-inline-start: var(--content-inset-mobile);
 }
 
 .title {
@@ -28,18 +26,9 @@
   gap: var(--space-2) var(--space-4);
 }
 
-.sources {
-  max-inline-size: var(--single-page-width);
-  margin: var(--space-8) auto 0;
-}
-
 @media (--desktop) {
   .sheet {
     gap: var(--grid-desktop);
-  }
-
-  .tape {
-    inset-inline-start: var(--content-inset-desktop);
   }
 
   .title {
