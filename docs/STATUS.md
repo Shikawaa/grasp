@@ -20,5 +20,6 @@
 
 ## Suite
 
+- Le centrage des cartes sur téléphone laisse encore trop de surface vide dans la revue d’Alexandre. Le fichier `screenshots/grasp-lot-6-comparatif-mobile.html` compare quatre pistes sur le même cadre mobile. Page continue, bureau texturé, réponse en bas et série visible. Attendre le choix d’Alexandre avant de modifier la composition du parcours.
 - Faire la revue éditoriale et visuelle avec Alexandre sur l’HTML et reporter la variante de mise en page dans `DESIGN.md` après validation.
 - Après validation et contrôle navigateur, marquer `v2-lot6`. La publication et la fusion nécessitent un accord explicite.
