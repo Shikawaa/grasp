@@ -251,6 +251,13 @@ Mémoire ■■■□□   Revoir le passage
 ```
 Après la dernière carte : « Top / Bof / Il y a une erreur » en manuscrit, puis la `TomorrowCard` et « Envie de continuer ? Lire la leçon 2 maintenant ».
 
+**Parcours mémoire (lot 6)**. La leçon tient sur un seul feuillet centré. Pendant les exercices, seule la fiche active est affichée au-dessus de « Dans cette série ». Les intercalaires numérotés indiquent la fiche active, portent une coche pour les cartes déjà corrigées et conservent les réponses et le brouillon lors d’un changement de fiche.
+
+- Sur téléphone, le fond pointillé porte la fiche près du haut. Le feuillet N2, en papier mat, dépasse légèrement sous la pile. Les intercalaires s’alignent près du bas lorsque la fiche est courte et suivent la fiche si elle est longue. La saisie du texte à trous garde la fiche près du haut.
+- Sur grand écran, les intercalaires prennent place sous la fiche centrale. Le décor en papier à fibres sur grand écran reste à décider.
+- « J’ai lu » fait place à la série. Lors d’un changement de carte, le feuillet entier, actions comprises, glisse et disparaît en 220 ms. La suivante entre du côté opposé en 260 ms. Le mouvement s’inverse au retour et le changement est immédiat en mouvement réduit.
+- Sur le vrai ou faux, « Pourquoi ? » apparaît après le premier choix. Une ligne du carnet sépare la réponse de sa correction, puis la correction des actions. « Revoir le passage » ouvre le paragraphe ciblé. Les sources sont repliées sur le feuillet de lecture et restent accessibles lors de la relecture.
+
 **Aujourd'hui** : « Bonjour Alexandre » et la date, la `WeekStrip`, la fiche « Objectif du jour », le ruban « Commencer », puis la fiche du thème en cours (ruban du thème, « Leçon 2 sur 5 », jauge, « Tu retiens 3 idées sur 4 »), et la `BottomNav`. Quand l'objectif est atteint, les tâches sont cochées et barrées, avec « Objectif atteint. À demain. », puis la `TomorrowCard`. Le premier jour, la semaine n'a qu'un jour surligné, avec « 1 sur 7, un bon début ».
 
 **Révisions** : le même format de cartes, avec le ruban du thème d'origine de chaque carte. En fin de série : « 12 cartes revues. 3 idées tiennent mieux. »
