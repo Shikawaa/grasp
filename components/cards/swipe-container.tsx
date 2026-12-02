@@ -6,9 +6,10 @@ export type SwipePhase = "leaving" | "arriving" | null;
 const swipeThreshold = 70;
 
 export function SwipeContainer({
-  children, enabled, phase, onSwipe, onMotionEnd,
+  children, direction, enabled, phase, onSwipe, onMotionEnd,
 }: {
   children: ReactNode;
+  direction?: "forward" | "backward";
   enabled: boolean;
   phase: SwipePhase;
   onSwipe: () => void;
@@ -55,6 +56,7 @@ export function SwipeContainer({
     const vertical = Math.abs(start.y - event.clientY);
     if (event.type === "pointerup" && horizontal > swipeThreshold && horizontal > vertical) {
       event.currentTarget.removeAttribute("data-dragging");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) clearDrag(event.currentTarget);
       onSwipe();
       return;
     }
@@ -64,6 +66,7 @@ export function SwipeContainer({
   return (
     <div
       className={clsx(styles.swipe, phase && styles[phase])}
+      data-card-direction={phase ? direction : undefined}
       data-card-motion={phase ?? undefined}
       data-swipe-ready={enabled || undefined}
       inert={phase === "leaving"}

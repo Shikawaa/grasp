@@ -395,6 +395,9 @@ const rawEn = {
   cards: {
     kinds: { mcq: "Multiple choice", cloze: "Fill in the blank", trueFalse: "True or false" },
     pickerLabel: "Demo cards",
+    seriesLabel: "In this set",
+    cardLabel: "Card {step} · {kind}",
+    completedCardLabel: "Card {step} · {kind} · Completed",
     position: "{step} / {total}",
     true: "True",
     false: "False",

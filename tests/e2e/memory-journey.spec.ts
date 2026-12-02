@@ -31,7 +31,8 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(question).toBeInViewport();
   await expect(page.locator("#recall-delays")).toHaveCount(0);
   await expect(sources).toHaveCount(0);
-  await expect(book.locator("article:visible")).toHaveCount(1);
+  await expect(card.locator("[data-card-stage] article")).toBeVisible();
+  await expect(card.getByRole("navigation", { name: "Dans cette série" })).toBeVisible();
   await expect(next).toHaveCount(0);
   await expect(review).toHaveCount(0);
 
@@ -76,7 +77,7 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(card.locator("[data-card-motion]")).toHaveCount(0);
   await expect(question).toBeFocused();
   await expect(card.locator("legend")).toHaveCount(0);
-  await expect(card.getByRole("button")).toHaveCount(2);
+  await expect(card.locator("[data-card-stage]").getByRole("button")).toHaveCount(2);
   const binaryGaps = await question.evaluate((heading) => ({
     before: heading.getBoundingClientRect().top - heading.previousElementSibling!.getBoundingClientRect().bottom,
     after: heading.nextElementSibling!.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
@@ -113,42 +114,76 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(read).toBeVisible();
   await read.click();
   await expect(correction).toBeEmpty();
-  await expect(card.getByText("1 / 3")).toBeVisible();
+  await expect(card.getByRole("button", { name: /Carte 1/ })).toHaveAttribute("aria-current", "step");
 });
 
-test("les cartes se centrent sous le logo à 440 px et remontent à la saisie", async ({ page }) => {
+test("les intercalaires conservent les réponses et le brouillon à 440 px", async ({ page }) => {
   await page.setViewportSize({ width: 440, height: 956 });
   await page.goto(preview);
   await page.evaluate(() => document.fonts.ready);
   await page.getByRole("button", { name: "J’ai lu" }).click();
   const series = page.locator("[data-card-series]");
-  const paper = series.locator("article");
-  await expect(series.getByRole("heading")).toBeFocused();
-  const gaps = await paper.evaluate((article) => {
-    const main = article.closest("main")!;
-    const logo = main.firstElementChild!;
-    const top = logo.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(logo).marginBottom);
-    const bottom = main.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(main).paddingBottom);
-    const rect = article.getBoundingClientRect();
-    return { top: rect.top - top, bottom: bottom - rect.bottom };
-  });
-  expect(gaps.top).toBeGreaterThan(0);
-  expect(gaps.top).toBeCloseTo(gaps.bottom, 0);
+  const stage = series.locator("[data-card-stage]");
+  const heading = stage.getByRole("heading", { level: 1 });
+  const index = series.getByRole("navigation", { name: "Dans cette série" });
+  const first = index.getByRole("button", { name: /Carte 1/ });
+  const second = index.getByRole("button", { name: /Carte 2/ });
+  const third = index.getByRole("button", { name: /Carte 3/ });
 
-  await page.keyboard.press("2");
-  await page.getByRole("button", { name: "Continuer", exact: true }).click();
-  await expect(series.getByRole("heading")).toHaveText("Complète la phrase.");
-  await expect(series.locator("[data-card-motion]")).toHaveCount(0);
-  const centered = (await paper.boundingBox())!.y;
-  await series.getByRole("textbox").focus();
-  await expect.poll(async () => (await paper.boundingBox())!.y).toBeLessThan(centered);
+  await expect(heading).toBeFocused();
+  expect(await stage.evaluate((element) => getComputedStyle(element, "::before").blockSize)).toBe("120px");
+  await second.click();
+  const field = stage.getByRole("textbox");
+  await field.fill("mé");
+  await third.click();
+  await heading.press("f");
+  await expect(stage.locator("fieldset button").first()).toBeFocused();
+  await page.keyboard.press("3");
+  await expect(third).toHaveAttribute("data-card-complete", "true");
+  await expect(stage.getByRole("button", { name: "Terminer la leçon" })).toHaveCount(0);
+  await stage.getByRole("button", { name: "Continuer", exact: true }).click();
+
+  await expect(first).toHaveAttribute("aria-current", "step");
+  await heading.press("2");
+  await expect(first).toHaveAttribute("data-card-complete", "true");
+  await second.click();
+  await expect(field).toHaveValue("mé");
+  await field.fill("mémoire");
+  await field.press("Enter");
+  await third.click();
+  await expect(stage.locator('[aria-live="polite"]')).toContainText("Bien vu.");
+  await stage.getByRole("button", { name: "Terminer la leçon" }).click();
+  await expect(page.getByRole("heading", { name: "Essai terminé" })).toBeVisible();
+});
+
+test("les intercalaires desktop déclenchent un glissement dans les deux sens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(preview);
+  await page.getByRole("button", { name: "J’ai lu" }).click();
+  const stage = page.locator("[data-card-stage]");
+  const index = page.getByRole("navigation", { name: "Dans cette série" });
+  const heading = stage.getByRole("heading", { level: 1 });
+  await expect(heading).toBeFocused();
+  const paper = await stage.boundingBox();
+  const tabs = await index.boundingBox();
+  expect(tabs!.y).toBeGreaterThan(paper!.y + paper!.height);
+  expect(await stage.evaluate((element) => getComputedStyle(element, "::before").content)).toBe("none");
+
+  for (const [label, direction] of [[/Carte 2/, "forward"], [/Carte 1/, "backward"]] as const) {
+    const tab = index.getByRole("button", { name: label });
+    await tab.click();
+    await expect(stage.locator(`[data-card-direction="${direction}"]`)).toHaveCount(1);
+    await expect(tab).toHaveAttribute("aria-current", "step");
+    await expect(heading).toBeFocused();
+  }
 });
 
 test("l’aperçu anglais se poursuit jusqu’à une fin explicite et repart de la première leçon", async ({ page }) => {
   await page.goto(`${preview}?lang=en`);
   await expect(page.getByRole("main")).toHaveAttribute("lang", "en");
   const card = page.locator("[data-card-series]");
-  const heading = card.getByRole("heading");
+  const heading = card.getByRole("heading", { level: 1 });
 
   for (const [lesson, choice, binary, reason] of [
     ["Why does testing yourself help?", "2", "f", "3"],
@@ -199,7 +234,7 @@ for (const width of [375, 440, 768, 1024, 1440]) {
 
     const book = page.locator("[data-read-book]");
     const series = page.locator("[data-card-series]");
-    const question = series.getByRole("heading");
+    const question = series.getByRole("heading", { level: 1 });
     const lesson = book.locator("article:visible");
     await expect(lesson).toHaveCount(1);
     const opening = await lesson.boundingBox();
@@ -220,7 +255,7 @@ for (const width of [375, 440, 768, 1024, 1440]) {
     await expect(question).toBeInViewport();
     await page.keyboard.press("2");
     await expect(series.locator('[data-answer="correct"]')).toBeVisible();
-    await expect(book.locator("article:visible")).toHaveCount(1);
+    await expect(series.locator("[data-card-stage] article")).toBeVisible();
     await expect(question.locator("svg")).toHaveCount(0);
 
     const geometry = await question.evaluate((heading) => {
@@ -266,6 +301,6 @@ for (const width of [375, 440, 768, 1024, 1440]) {
       const axe = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
       expect(axe.violations).toHaveLength(0);
     }
-    await page.screenshot({ path: `screenshots/lot-6-revue-3-${browserName}-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `screenshots/lot-6-revue-finale-${browserName}-${width}.png`, fullPage: true });
   });
 }

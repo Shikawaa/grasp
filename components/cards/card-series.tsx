@@ -10,9 +10,10 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { matchesClozeAnswer } from "@/lib/cards/cloze";
 import { CardCloze } from "./card-cloze";
+import { CardIndex } from "./card-index";
 import { CardMcq } from "./card-mcq";
 import { CardTrueFalse } from "./card-true-false";
-import { SwipeContainer, type SwipePhase } from "./swipe-container";
+import { SwipeContainer } from "./swipe-container";
 import type { CardTheme, ExerciseCard } from "./types";
 import styles from "./cards.module.css";
 
@@ -21,9 +22,18 @@ type Answer = {
   binary: boolean | null;
   reason: string | null;
   cloze: boolean | null;
+  typed: string;
 };
 
-const noAnswer: Answer = { choice: null, binary: null, reason: null, cloze: null };
+type CardMotion = { phase: "leaving" | "arriving"; destination: number; direction: "forward" | "backward" };
+
+const noAnswer: Answer = { choice: null, binary: null, reason: null, cloze: null, typed: "" };
+
+function isAnswered(card: ExerciseCard, answer = noAnswer): boolean {
+  if (card.kind === "cloze") return answer.cloze !== null;
+  if (card.kind === "mcq") return answer.choice !== null;
+  return answer.reason !== null;
+}
 
 export function CardSeries({
   cards, copy, id, locale, theme, showPicker = false, onComplete, reviewPassage,
@@ -38,24 +48,25 @@ export function CardSeries({
   reviewPassage?: { label: string; open: (cardId: string) => void };
 }) {
   const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState<Answer>(noAnswer);
-  const [typed, setTyped] = useState("");
-  const [phase, setPhase] = useState<SwipePhase>(null);
+  const [answers, setAnswers] = useState<Partial<Record<string, Answer>>>({});
+  const [motion, setMotion] = useState<CardMotion | null>(null);
   const focus = useRef<"question" | "reason" | "action" | null>(null);
   const questionRef = useRef<HTMLHeadingElement>(null);
   const reasonsRef = useRef<HTMLFieldSetElement>(null);
   const actionRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const card = cards[index] ?? cards[0];
+  const answer = answers[card.id] ?? noAnswer;
+  const phase = motion?.phase ?? null;
   const inLesson = onComplete !== undefined;
   const Title = inLesson ? "h1" : "h3";
-  const complete = card.kind === "cloze" ? answer.cloze !== null
-    : card.kind === "mcq" ? answer.choice !== null : answer.reason !== null;
+  const complete = isAnswered(card, answer);
   const correct = card.kind === "cloze" ? answer.cloze
     : card.kind === "mcq" ? answer.choice === card.correctId
       : answer.binary === card.answer && answer.reason === card.correctReasonId;
   const finalCard = index === cards.length - 1;
-  const canValidate = card.kind === "cloze" && typed.trim().length > 0;
+  const firstUnanswered = cards.findIndex((item) => !isAnswered(item, answers[item.id]));
+  const canValidate = card.kind === "cloze" && answer.typed.trim().length > 0;
   const needReason = card.kind === "trueFalse" && answer.binary !== null && answer.reason === null;
   const showPrimary = !inLesson || complete || card.kind === "cloze";
   const passage = complete || needReason ? reviewPassage : undefined;
@@ -80,42 +91,58 @@ export function CardSeries({
   function open(position: number) {
     focus.current = "question";
     setIndex(position);
-    setAnswer({ ...noAnswer });
-    setTyped("");
+    if (!inLesson) setAnswers({});
+  }
+
+  function move(position: number) {
+    if (phase || position === index) return;
+    if (inLesson && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      open(position);
+      return;
+    }
+    setMotion({ phase: "leaving", destination: position, direction: position > index ? "forward" : "backward" });
   }
 
   function advance() {
     if (phase || !complete) return;
-    if (!finalCard) setPhase("leaving");
-    else if (onComplete) onComplete();
-    else open(0);
+    if (!finalCard) move(index + 1);
+    else if (!onComplete) open(0);
+    else if (firstUnanswered !== -1) move(firstUnanswered);
+    else onComplete();
   }
 
   function finishMotion() {
-    if (phase === "leaving") {
-      open(index + 1);
-      setPhase("arriving");
+    if (motion?.phase === "leaving") {
+      open(motion.destination);
+      setMotion({ ...motion, phase: "arriving" });
     } else {
-      setPhase(null);
+      setMotion(null);
     }
+  }
+
+  function recordAnswer(change: Partial<Answer>) {
+    setAnswers((previous) => ({
+      ...previous,
+      [card.id]: { ...(previous[card.id] ?? noAnswer), ...change },
+    }));
   }
 
   function answerChoice(value: string) {
     if (phase || answer.choice !== null) return;
     focus.current = "action";
-    setAnswer({ ...answer, choice: value });
+    recordAnswer({ choice: value });
   }
 
   function answerBinary(value: boolean) {
     if (phase || answer.binary !== null) return;
     focus.current = "reason";
-    setAnswer({ ...answer, binary: value });
+    recordAnswer({ binary: value });
   }
 
   function answerReason(value: string) {
     if (phase || !needReason) return;
     focus.current = "action";
-    setAnswer({ ...answer, reason: value });
+    recordAnswer({ reason: value });
   }
 
   function primaryAction() {
@@ -123,7 +150,7 @@ export function CardSeries({
     if (complete) advance();
     else if (card.kind === "cloze" && canValidate) {
       focus.current = "action";
-      setAnswer({ ...answer, cloze: matchesClozeAnswer(typed, card.answer, locale) });
+      recordAnswer({ cloze: matchesClozeAnswer(answer.typed, card.answer, locale) });
     }
   }
 
@@ -173,7 +200,8 @@ export function CardSeries({
           id={`${id}:action`}
           onClick={primaryAction}
         >
-          {complete ? (finalCard ? (onComplete ? copy.finish : copy.replay) : copy.next)
+          {complete ? (finalCard && !inLesson ? copy.replay
+            : finalCard && firstUnanswered === -1 ? copy.finish : copy.next)
             : card.kind === "cloze" ? copy.validate : copy.next}
         </TapeButton>
       )}
@@ -198,8 +226,9 @@ export function CardSeries({
           ))}
         </nav>
       )}
-      <div onKeyDown={shortcuts}>
+      <div className={styles.stage} data-card-stage onKeyDown={shortcuts}>
         <SwipeContainer
+          direction={motion?.direction}
           enabled={complete && !finalCard && phase === null}
           onMotionEnd={finishMotion}
           onSwipe={advance}
@@ -209,7 +238,9 @@ export function CardSeries({
             <Tape className={styles.tape} id={theme.id} tone={theme.color}>{theme.name}</Tape>
             <header className={styles.meta}>
               <span>{copy.kinds[card.kind]}</span>
-              <span>{copy.position.replace("{step}", String(index + 1)).replace("{total}", String(cards.length))}</span>
+              {!inLesson && (
+                <span>{copy.position.replace("{step}", String(index + 1)).replace("{total}", String(cards.length))}</span>
+              )}
             </header>
             <Title className={clsx(styles.question, card.kind === "trueFalse" && styles.binaryQuestion)}
               data-reading-entry={inLesson || undefined} ref={questionRef} tabIndex={inLesson ? -1 : 0}>
@@ -219,8 +250,8 @@ export function CardSeries({
               <CardMcq card={card} onChoose={answerChoice} selectedId={answer.choice} tone={theme.color} />
             )}
             {card.kind === "cloze" && (
-              <CardCloze card={card} inputRef={inputRef} onChange={setTyped}
-                result={answer.cloze} tone={theme.color} value={typed} />
+              <CardCloze card={card} inputRef={inputRef} onChange={(typed) => recordAnswer({ typed })}
+                result={answer.cloze} tone={theme.color} value={answer.typed} />
             )}
             {card.kind === "trueFalse" && (
               <CardTrueFalse card={card} labels={copy} onChoose={answerBinary}
@@ -232,6 +263,10 @@ export function CardSeries({
           </Page>
         </SwipeContainer>
       </div>
+      {inLesson && (
+        <CardIndex cards={cards} copy={copy} current={index} id={id} onSelect={move}
+          moving={phase !== null} isComplete={(item) => isAnswered(item, answers[item.id])} tone={theme.color} />
+      )}
       {!inLesson && actions}
     </div>
   );

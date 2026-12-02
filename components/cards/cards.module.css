@@ -7,6 +7,8 @@
 
 .lessonSeries {
   max-width: none;
+  grid-template-rows: auto auto;
+  gap: var(--space-8);
 }
 
 .picker,
@@ -162,6 +164,47 @@
   scroll-margin-block-start: var(--space-4);
 }
 
+@media (--phone) {
+  .lessonSeries {
+    grid-template-rows: auto 1fr;
+  }
+
+  .lessonSeries .stage,
+  .lessonSeries .swipe {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lessonSeries .stage::before,
+  .lessonSeries .swipe::before,
+  .lessonSeries .swipe::after {
+    position: absolute;
+    z-index: -1;
+    border: var(--border-thin) solid var(--pencil);
+    border-radius: var(--radius-page);
+    pointer-events: none;
+    content: "";
+  }
+
+  .lessonSeries .stage::before {
+    inset: calc(100% - var(--space-12)) var(--space-3) auto;
+    block-size: calc(5 * var(--grid-mobile));
+    background: var(--desk) url("/textures/memory-paper-matte.webp") repeat;
+    transform: rotate(calc(-1 * var(--tilt-card-back-phone)));
+  }
+
+  .lessonSeries .swipe::after {
+    inset: var(--space-2) var(--space-2) calc(-1 * var(--space-2));
+    background: var(--paper);
+  }
+
+  .lessonSeries .swipe::before {
+    z-index: -2;
+    inset: var(--space-2) var(--space-4) calc(-1 * var(--space-4));
+    background: var(--edge);
+  }
+}
+
 .lessonSeries .question {
   margin-block: 0 var(--card-grid);
 }
@@ -218,6 +261,7 @@
 
 .swipe {
   --drag: calc(var(--space-1) * 0);
+  --motion-direction: 1;
   --visible-exit-distance: var(--space-2);
   --visible-exit-tilt: var(--tilt-tape);
   min-width: 0;
@@ -245,6 +289,34 @@
   animation: arrive var(--dur-card-enter) cubic-bezier(.22, .61, .36, 1) both;
 }
 
+.swipe[data-card-direction="backward"] {
+  --motion-direction: -1;
+}
+
+.lessonSeries .swipe[data-card-motion] {
+  pointer-events: none;
+}
+
+.lessonSeries .leaving {
+  animation: leave-lesson var(--dur-read-mobile) var(--ease-press) both;
+}
+
+.lessonSeries .arriving {
+  animation: arrive var(--dur-read-desktop) var(--ease-press) both;
+}
+
+@keyframes leave-lesson {
+  from {
+    transform: translateX(var(--drag));
+    opacity: var(--drag-opacity, 1);
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--space-6) * var(--motion-direction))) rotate(calc(var(--tilt-card-fade) * var(--motion-direction)));
+    opacity: 0;
+  }
+}
+
 @keyframes leave {
   from {
     transform: translateX(var(--drag)) rotate(0);
@@ -264,7 +336,7 @@
 
 @keyframes arrive {
   from {
-    transform: translateX(var(--space-4));
+    transform: translateX(calc(var(--space-4) * var(--motion-direction)));
     opacity: 0;
   }
 
@@ -301,11 +373,13 @@
     opacity: 1;
   }
 
-  .leaving {
+  .leaving,
+  .lessonSeries .leaving {
     animation: fade-out var(--dur-reduced) both;
   }
 
-  .arriving {
+  .arriving,
+  .lessonSeries .arriving {
     animation: fade-in var(--dur-reduced) both;
   }
 

@@ -397,6 +397,9 @@ const rawFr = {
   cards: {
     kinds: { mcq: "QCM", cloze: "Texte à trous", trueFalse: "Vrai ou faux" },
     pickerLabel: "Cartes de démonstration",
+    seriesLabel: "Dans cette série",
+    cardLabel: "Carte {step} · {kind}",
+    completedCardLabel: "Carte {step} · {kind} · Terminée",
     position: "{step} / {total}",
     true: "Vrai",
     false: "Faux",
