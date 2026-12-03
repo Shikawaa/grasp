@@ -397,7 +397,10 @@ const rawEn = {
     pickerLabel: "Demo cards",
     seriesLabel: "In this set",
     cardLabel: "Card {step} · {kind}",
-    completedCardLabel: "Card {step} · {kind} · Completed",
+    resultCardLabels: {
+      correct: "Card {step} · {kind} · Correct answer",
+      wrong: "Card {step} · {kind} · Incorrect answer",
+    },
     position: "{step} / {total}",
     true: "True",
     false: "False",

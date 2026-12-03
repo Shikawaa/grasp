@@ -29,4 +29,5 @@ export type TrueFalse = Exercise & Readonly<{
 }>;
 
 export type ExerciseCard = Mcq | Cloze | TrueFalse;
+export type CardResult = "correct" | "wrong";
 export type CardTheme = Readonly<{ id: string; name: string; color: TapeTone }>;

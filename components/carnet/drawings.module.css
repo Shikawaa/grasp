@@ -1,6 +1,6 @@
 .arrow path,
 .gesture path,
-.check path,
+.smallMark path,
 .loop path,
 .underline path,
 .loading path {
@@ -83,7 +83,7 @@
 }
 
 .circle path,
-.check path,
+.smallMark path,
 .loop path {
   stroke-width: var(--pen-circle-width);
 }
@@ -98,13 +98,13 @@
   stroke-width: var(--pen-strike-width);
 }
 
-.check,
+.smallMark,
 .loop {
   display: block;
   overflow: visible;
 }
 
-.check {
+.smallMark {
   width: var(--space-6);
   height: var(--space-6);
 }

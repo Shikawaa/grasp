@@ -4,6 +4,7 @@ import {
   getArrowGeometry,
   getCheckGeometry,
   getCircleGeometry,
+  getCrossGeometry,
   getLoadingStrokeGeometry,
   getLoopGeometry,
   getStrikeGeometry,
@@ -121,12 +122,25 @@ export function CheckMark({
 
   return (
     <svg
-      className={clsx(styles.check, className)}
+      className={clsx(styles.smallMark, className)}
       viewBox={`0 0 ${check.viewBox.width} ${check.viewBox.height}`}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
       <path pathLength="1" d={check.path} />
+    </svg>
+  );
+}
+
+export function CrossMark({ className, id }: { className?: string; id: string }) {
+  const cross = getCrossGeometry(id);
+  return (
+    <svg
+      className={clsx(styles.smallMark, className)}
+      viewBox={`0 0 ${cross.viewBox.width} ${cross.viewBox.height}`}
+      aria-hidden="true"
+    >
+      {cross.paths.map((path) => <path d={path} key={path} />)}
     </svg>
   );
 }

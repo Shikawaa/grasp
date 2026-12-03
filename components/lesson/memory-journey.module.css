@@ -26,15 +26,17 @@
   gap: var(--space-2) var(--space-4);
 }
 
+.desk:has([data-phase="recall"] [data-card-series]) {
+  overflow-x: clip;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-faint) 50%, var(--desk)) var(--border-thin), transparent var(--border-thin));
+  background-size: var(--space-3) var(--space-3);
+}
+
 @media (--phone) {
   .desk:has([data-phase="recall"] [data-card-series]) {
     display: grid;
     grid-template-rows: auto 1fr;
-    overflow-x: clip;
-    background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-faint) 50%, var(--desk)) var(--border-thin), transparent var(--border-thin));
-    background-size: var(--space-3) var(--space-3);
   }
-
   .desk [data-read-book][data-phase="recall"]:has([data-card-series]) {
     align-self: stretch;
   }

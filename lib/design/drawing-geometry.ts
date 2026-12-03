@@ -188,6 +188,17 @@ export function getCheckGeometry(identifier: string, variant: CheckVariant) {
   };
 }
 
+export function getCrossGeometry(identifier: string) {
+  const sample = sampler(identifier);
+  return {
+    paths: [
+      polylinePath([point(6, 6), point(12, 12 + sample(0, 0.6)), point(18, 18 + sample(1, 0.6))]),
+      polylinePath([point(18, 6 + sample(2, 0.6)), point(12, 12 + sample(3, 0.6)), point(6, 18)]),
+    ],
+    viewBox: { height: 24, width: 24 },
+  };
+}
+
 export type StrikeVariant = "double" | "single";
 
 export function getStrikeGeometry(identifier: string, variant: StrikeVariant) {

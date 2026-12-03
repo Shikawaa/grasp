@@ -399,7 +399,10 @@ const rawFr = {
     pickerLabel: "Cartes de démonstration",
     seriesLabel: "Dans cette série",
     cardLabel: "Carte {step} · {kind}",
-    completedCardLabel: "Carte {step} · {kind} · Terminée",
+    resultCardLabels: {
+      correct: "Carte {step} · {kind} · Réponse correcte",
+      wrong: "Carte {step} · {kind} · Réponse incorrecte",
+    },
     position: "{step} / {total}",
     true: "Vrai",
     false: "Faux",

@@ -251,9 +251,9 @@ Mémoire ■■■□□   Revoir le passage
 ```
 Après la dernière carte : « Top / Bof / Il y a une erreur » en manuscrit, puis la `TomorrowCard` et « Envie de continuer ? Lire la leçon 2 maintenant ».
 
-**Parcours mémoire (lot 6)**. La leçon tient sur un seul feuillet centré. Pendant les exercices, seule la fiche active est affichée au-dessus de « Dans cette série ». Les intercalaires numérotés indiquent la fiche active, portent une coche pour les cartes déjà corrigées et conservent les réponses et le brouillon lors d’un changement de fiche.
+**Parcours mémoire (lot 6)**. La leçon tient sur un seul feuillet centré. Les exercices reposent sur un fond pointillé à toutes les tailles d’écran. Au-dessus de « Dans cette série », la fiche active garde l’accent. Dès la correction, chaque intercalaire montre une coche pour une bonne réponse ou une croix manuscrite pour une erreur. Les intercalaires conservent les réponses et le brouillon lors d’un changement de fiche.
 
-- Sur téléphone, le fond pointillé porte la fiche près du haut. Le feuillet N2, en papier mat, dépasse légèrement sous la pile. Les intercalaires s’alignent près du bas lorsque la fiche est courte et suivent la fiche si elle est longue. La saisie du texte à trous garde la fiche près du haut.
+- Sur téléphone, la fiche reste près du haut. Le feuillet N2, en papier mat, dépasse légèrement sous la pile. Les intercalaires s’alignent près du bas lorsque la fiche est courte et suivent la fiche si elle est longue. La saisie du texte à trous garde la fiche près du haut.
 - Sur grand écran, les intercalaires prennent place sous la fiche centrale. Le décor en papier à fibres sur grand écran reste à décider.
 - « J’ai lu » fait place à la série. Lors d’un changement de carte, le feuillet entier, actions comprises, glisse et disparaît en 220 ms. La suivante entre du côté opposé en 260 ms. Le mouvement s’inverse au retour et le changement est immédiat en mouvement réduit.
 - Sur le vrai ou faux, « Pourquoi ? » apparaît après le premier choix. Une ligne du carnet sépare la réponse de sa correction, puis la correction des actions. « Revoir le passage » ouvre le paragraphe ciblé. Les sources sont repliées sur le feuillet de lecture et restent accessibles lors de la relecture.

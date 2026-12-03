@@ -14,7 +14,7 @@ import { CardIndex } from "./card-index";
 import { CardMcq } from "./card-mcq";
 import { CardTrueFalse } from "./card-true-false";
 import { SwipeContainer } from "./swipe-container";
-import type { CardTheme, ExerciseCard } from "./types";
+import type { CardResult, CardTheme, ExerciseCard } from "./types";
 import styles from "./cards.module.css";
 
 type Answer = {
@@ -29,10 +29,18 @@ type CardMotion = { phase: "leaving" | "arriving"; destination: number; directio
 
 const noAnswer: Answer = { choice: null, binary: null, reason: null, cloze: null, typed: "" };
 
-function isAnswered(card: ExerciseCard, answer = noAnswer): boolean {
-  if (card.kind === "cloze") return answer.cloze !== null;
-  if (card.kind === "mcq") return answer.choice !== null;
-  return answer.reason !== null;
+function getResult(card: ExerciseCard, answer = noAnswer): CardResult | null {
+  switch (card.kind) {
+    case "cloze":
+      if (answer.cloze === null) return null;
+      return answer.cloze ? "correct" : "wrong";
+    case "mcq":
+      if (answer.choice === null) return null;
+      return answer.choice === card.correctId ? "correct" : "wrong";
+    case "trueFalse":
+      if (answer.reason === null) return null;
+      return answer.binary === card.answer && answer.reason === card.correctReasonId ? "correct" : "wrong";
+  }
 }
 
 export function CardSeries({
@@ -60,18 +68,16 @@ export function CardSeries({
   const phase = motion?.phase ?? null;
   const inLesson = onComplete !== undefined;
   const Title = inLesson ? "h1" : "h3";
-  const complete = isAnswered(card, answer);
-  const correct = card.kind === "cloze" ? answer.cloze
-    : card.kind === "mcq" ? answer.choice === card.correctId
-      : answer.binary === card.answer && answer.reason === card.correctReasonId;
+  const result = getResult(card, answer);
+  const complete = result !== null;
   const finalCard = index === cards.length - 1;
-  const firstUnanswered = cards.findIndex((item) => !isAnswered(item, answers[item.id]));
+  const firstUnanswered = cards.findIndex((item) => getResult(item, answers[item.id]) === null);
   const canValidate = card.kind === "cloze" && answer.typed.trim().length > 0;
   const needReason = card.kind === "trueFalse" && answer.binary !== null && answer.reason === null;
   const showPrimary = !inLesson || complete || card.kind === "cloze";
   const passage = complete || needReason ? reviewPassage : undefined;
   const feedback = complete
-    ? (correct ? copy.correct : copy.wrong).replace("{explanation}", card.explanation)
+    ? copy[result].replace("{explanation}", card.explanation)
     : needReason ? (answer.binary === card.answer ? copy.trueStepCorrect : copy.trueStepWrong) : "";
 
   useEffect(() => {
@@ -265,7 +271,7 @@ export function CardSeries({
       </div>
       {inLesson && (
         <CardIndex cards={cards} copy={copy} current={index} id={id} onSelect={move}
-          moving={phase !== null} isComplete={(item) => isAnswered(item, answers[item.id])} tone={theme.color} />
+          moving={phase !== null} getResult={(item) => getResult(item, answers[item.id])} tone={theme.color} />
       )}
       {!inLesson && actions}
     </div>

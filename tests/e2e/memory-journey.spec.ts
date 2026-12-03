@@ -38,6 +38,9 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
 
   await page.keyboard.press("1");
   await expect(correction).toContainText("Presque.");
+  const firstTab = card.getByRole("button", { name: /Carte 1/ });
+  await expect(firstTab).toHaveAttribute("data-card-result", "wrong");
+  await expect(firstTab).toHaveAccessibleName(/Réponse incorrecte/);
   await expect(card.locator('[data-answer="wrong"]')).toContainText("Relire tout le texte");
   await expect(card.locator('[data-answer="correct"]')).toContainText("Fermer le texte");
   await expect(review).toBeFocused();
@@ -87,6 +90,8 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   expect(binaryGaps.after).toBeCloseTo(0);
   await page.keyboard.press("f");
   await expect(card.locator("legend")).toHaveText(/Pourquoi/);
+  const lastTab = card.getByRole("button", { name: /Carte 3/ });
+  await expect(lastTab).not.toHaveAttribute("data-card-result");
   await expect(card.locator("fieldset button").first()).toBeFocused();
   const reasonGap = await card.locator("legend").evaluate((legend) => {
     const binary = legend.closest("fieldset")!.previousElementSibling!;
@@ -101,6 +106,7 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(card.getByRole("button", { name: "Faux", exact: true })).toHaveAttribute("aria-disabled", "true");
   await page.keyboard.press("3");
   await expect(correction).toContainText("Bien vu.");
+  await expect(lastTab).toHaveAttribute("data-card-result", "correct");
   await review.click();
   await back.click();
   await expect(correction).toContainText("Bien vu.");
@@ -139,13 +145,13 @@ test("les intercalaires conservent les réponses et le brouillon à 440 px", asy
   await heading.press("f");
   await expect(stage.locator("fieldset button").first()).toBeFocused();
   await page.keyboard.press("3");
-  await expect(third).toHaveAttribute("data-card-complete", "true");
+  await expect(third).toHaveAttribute("data-card-result", "correct");
   await expect(stage.getByRole("button", { name: "Terminer la leçon" })).toHaveCount(0);
   await stage.getByRole("button", { name: "Continuer", exact: true }).click();
 
   await expect(first).toHaveAttribute("aria-current", "step");
   await heading.press("2");
-  await expect(first).toHaveAttribute("data-card-complete", "true");
+  await expect(first).toHaveAttribute("data-card-result", "correct");
   await second.click();
   await expect(field).toHaveValue("mé");
   await field.fill("mémoire");
@@ -165,6 +171,8 @@ test("les intercalaires desktop déclenchent un glissement dans les deux sens", 
   const index = page.getByRole("navigation", { name: "Dans cette série" });
   const heading = stage.getByRole("heading", { level: 1 });
   await expect(heading).toBeFocused();
+  expect(await page.getByRole("main").evaluate((main) => getComputedStyle(main).backgroundImage))
+    .toContain("radial-gradient");
   const paper = await stage.boundingBox();
   const tabs = await index.boundingBox();
   expect(tabs!.y).toBeGreaterThan(paper!.y + paper!.height);
