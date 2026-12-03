@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import clsx from "clsx";
 import { Page } from "@/components/carnet/page";
 import { SecondaryAction } from "@/components/carnet/secondary-action";
@@ -25,7 +25,7 @@ type Answer = {
   typed: string;
 };
 
-type CardMotion = { phase: "leaving" | "arriving"; destination: number; direction: "forward" | "backward" };
+type CardMotion = { phase: "leaving" | "arriving" | "tucking"; destination: number; direction: "forward" | "backward" };
 
 const noAnswer: Answer = { choice: null, binary: null, reason: null, cloze: null, typed: "" };
 
@@ -63,6 +63,9 @@ export function CardSeries({
   const reasonsRef = useRef<HTMLFieldSetElement>(null);
   const actionRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const outgoingRef = useRef<HTMLElement>(null);
+  const incomingRef = useRef<HTMLElement>(null);
   const card = cards[index] ?? cards[0];
   const answer = answers[card.id] ?? noAnswer;
   const phase = motion?.phase ?? null;
@@ -74,11 +77,36 @@ export function CardSeries({
   const firstUnanswered = cards.findIndex((item) => getResult(item, answers[item.id]) === null);
   const canValidate = card.kind === "cloze" && answer.typed.trim().length > 0;
   const needReason = card.kind === "trueFalse" && answer.binary !== null && answer.reason === null;
-  const showPrimary = !inLesson || complete || card.kind === "cloze";
-  const passage = complete || needReason ? reviewPassage : undefined;
-  const feedback = complete
-    ? copy[result].replace("{explanation}", card.explanation)
-    : needReason ? (answer.binary === card.answer ? copy.trueStepCorrect : copy.trueStepWrong) : "";
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const outgoing = outgoingRef.current;
+    const incoming = incomingRef.current;
+    if (phase !== "tucking" || !stage || !outgoing || !incoming) return;
+
+    function measure(stage: HTMLDivElement, outgoing: HTMLElement, incoming: HTMLElement) {
+      const start = getComputedStyle(outgoing).blockSize;
+      const end = getComputedStyle(incoming).blockSize;
+      stage.style.setProperty("--stack-from", start);
+      stage.style.setProperty("--stack-to", end);
+      stage.dataset.cardResize = parseFloat(start) < parseFloat(end) ? "grow" : "shrink";
+    }
+
+    measure(stage, outgoing, incoming);
+    const observer = new ResizeObserver(() => measure(stage, outgoing, incoming));
+    observer.observe(outgoing);
+    observer.observe(incoming);
+    const bounds = stage.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.top >= innerHeight) {
+      stage.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    return () => {
+      observer.disconnect();
+      stage.style.removeProperty("--stack-from");
+      stage.style.removeProperty("--stack-to");
+      delete stage.dataset.cardResize;
+    };
+  }, [phase]);
 
   useEffect(() => {
     if (phase || focus.current === null) return;
@@ -86,10 +114,11 @@ export function CardSeries({
       : focus.current === "reason" ? reasonsRef.current?.querySelector("button")
         : actionRef.current?.querySelector("button");
     target?.focus({ preventScroll: true });
-    if (inLesson && focus.current === "question") {
-      target?.closest("article")?.scrollIntoView({ block: "start", behavior: "instant" });
-    } else if (inLesson) {
-      target?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (inLesson && target) {
+      const bounds = target.getBoundingClientRect();
+      if (bounds.top < 0 || bounds.bottom > innerHeight) {
+        target.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
     }
     focus.current = null;
   }, [answer, index, inLesson, phase]);
@@ -106,7 +135,11 @@ export function CardSeries({
       open(position);
       return;
     }
-    setMotion({ phase: "leaving", destination: position, direction: position > index ? "forward" : "backward" });
+    setMotion({
+      phase: inLesson ? "tucking" : "leaving",
+      destination: position,
+      direction: position > index ? "forward" : "backward",
+    });
   }
 
   function advance() {
@@ -118,7 +151,10 @@ export function CardSeries({
   }
 
   function finishMotion() {
-    if (motion?.phase === "leaving") {
+    if (motion?.phase === "tucking") {
+      open(motion.destination);
+      setMotion(null);
+    } else if (motion?.phase === "leaving") {
       open(motion.destination);
       setMotion({ ...motion, phase: "arriving" });
     } else {
@@ -191,29 +227,82 @@ export function CardSeries({
     }
   }
 
-  const actions = (showPrimary || passage) && (
-    <div className={styles.actions} data-card-actions ref={actionRef}>
-      {passage && (
-        <SecondaryAction disabled={phase !== null} onClick={() => passage.open(card.id)}>
-          {passage.label}
-        </SecondaryAction>
-      )}
-      {showPrimary && (
-        <TapeButton
-          disabled={(!inLesson && phase !== null) || (!complete && !canValidate)}
-          disabledReason={!inLesson && phase ? copy.turning : card.kind === "cloze" ? copy.write
-            : needReason ? copy.chooseReason : copy.choose}
-          id={`${id}:action`}
-          onClick={primaryAction}
-        >
-          {complete ? (finalCard && !inLesson ? copy.replay
-            : finalCard && firstUnanswered === -1 ? copy.finish : copy.next)
-            : card.kind === "cloze" ? copy.validate : copy.next}
-        </TapeButton>
-      )}
-      {!inLesson && complete && !finalCard && phase === null && <span>{copy.advanceHint}</span>}
-    </div>
-  );
+  function renderActions(item: ExerciseCard, position: number, active: boolean) {
+    const state = answers[item.id] ?? noAnswer;
+    const answered = getResult(item, state) !== null;
+    const needsReason = item.kind === "trueFalse" && state.binary !== null && state.reason === null;
+    const showPrimary = !inLesson || answered || item.kind === "cloze";
+    const passage = answered || needsReason ? reviewPassage : undefined;
+    const canSubmit = item.kind === "cloze" && state.typed.trim().length > 0;
+    const isLast = position === cards.length - 1;
+    if (!showPrimary && !passage) return null;
+
+    return (
+      <div className={styles.actions} data-card-actions ref={active ? actionRef : undefined}>
+        {passage && (
+          <SecondaryAction disabled={phase !== null} onClick={() => passage.open(item.id)}>
+            {passage.label}
+          </SecondaryAction>
+        )}
+        {showPrimary && (
+          <TapeButton
+            disabled={(!inLesson && phase !== null) || (!answered && !canSubmit)}
+            disabledReason={!inLesson && phase ? copy.turning : item.kind === "cloze" ? copy.write
+              : needsReason ? copy.chooseReason : copy.choose}
+            id={inLesson ? `${id}:${item.id}:action` : `${id}:action`}
+            onClick={primaryAction}
+          >
+            {answered ? (isLast && !inLesson ? copy.replay
+              : isLast && firstUnanswered === -1 ? copy.finish : copy.next)
+              : item.kind === "cloze" ? copy.validate : copy.next}
+          </TapeButton>
+        )}
+        {!inLesson && answered && !isLast && phase === null && <span>{copy.advanceHint}</span>}
+      </div>
+    );
+  }
+
+  function renderCard(item: ExerciseCard, position: number, active: boolean) {
+    const state = answers[item.id] ?? noAnswer;
+    const outcome = getResult(item, state);
+    const feedback = outcome
+      ? copy[outcome].replace("{explanation}", item.explanation)
+      : item.kind === "trueFalse" && state.binary !== null
+        ? (state.binary === item.answer ? copy.trueStepCorrect : copy.trueStepWrong) : "";
+
+    return (
+      <Page className={styles.card} color={theme.color} ref={active ? outgoingRef : incomingRef}>
+        <Tape className={styles.tape} id={theme.id} tone={theme.color}>{theme.name}</Tape>
+        <header className={styles.meta}>
+          <span>{copy.kinds[item.kind]}</span>
+          {!inLesson && (
+            <span>{copy.position.replace("{step}", String(position + 1)).replace("{total}", String(cards.length))}</span>
+          )}
+        </header>
+        <Title className={clsx(styles.question, item.kind === "trueFalse" && styles.binaryQuestion)}
+          data-reading-entry={inLesson && active || undefined} ref={active ? questionRef : undefined}
+          tabIndex={active ? (inLesson ? -1 : 0) : undefined}>
+          {item.question}
+        </Title>
+        {item.kind === "mcq" && (
+          <CardMcq card={item} onChoose={answerChoice} selectedId={state.choice} tone={theme.color} />
+        )}
+        {item.kind === "cloze" && (
+          <CardCloze card={item} inputRef={active ? inputRef : null} onChange={(typed) => recordAnswer({ typed })}
+            result={state.cloze} tone={theme.color} value={state.typed} />
+        )}
+        {item.kind === "trueFalse" && (
+          <CardTrueFalse card={item} labels={copy} onChoose={answerBinary}
+            onReason={answerReason} reasonId={state.reason} reasonRef={active ? reasonsRef : null}
+            revealAfterChoice={inLesson} tone={theme.color} value={state.binary} />
+        )}
+        <p aria-live={active ? "polite" : undefined} className={styles.feedback}>{feedback}</p>
+        {inLesson && renderActions(item, position, active)}
+      </Page>
+    );
+  }
+
+  const incoming = motion?.phase === "tucking" ? cards[motion.destination] : undefined;
 
   return (
     <div className={clsx(styles.series, inLesson && styles.lessonSeries)} data-card-series>
@@ -232,7 +321,13 @@ export function CardSeries({
           ))}
         </nav>
       )}
-      <div className={styles.stage} data-card-stage onKeyDown={shortcuts}>
+      <div className={styles.stage} data-card-stage onKeyDown={shortcuts} ref={stageRef}>
+        {inLesson && <div aria-hidden="true" className={styles.backing} />}
+        {incoming && motion && (
+          <div aria-hidden="true" className={styles.incoming} data-card-under inert>
+            {renderCard(incoming, motion.destination, false)}
+          </div>
+        )}
         <SwipeContainer
           direction={motion?.direction}
           enabled={complete && !finalCard && phase === null}
@@ -240,40 +335,14 @@ export function CardSeries({
           onSwipe={advance}
           phase={phase}
         >
-          <Page className={styles.card} color={theme.color}>
-            <Tape className={styles.tape} id={theme.id} tone={theme.color}>{theme.name}</Tape>
-            <header className={styles.meta}>
-              <span>{copy.kinds[card.kind]}</span>
-              {!inLesson && (
-                <span>{copy.position.replace("{step}", String(index + 1)).replace("{total}", String(cards.length))}</span>
-              )}
-            </header>
-            <Title className={clsx(styles.question, card.kind === "trueFalse" && styles.binaryQuestion)}
-              data-reading-entry={inLesson || undefined} ref={questionRef} tabIndex={inLesson ? -1 : 0}>
-              {card.question}
-            </Title>
-            {card.kind === "mcq" && (
-              <CardMcq card={card} onChoose={answerChoice} selectedId={answer.choice} tone={theme.color} />
-            )}
-            {card.kind === "cloze" && (
-              <CardCloze card={card} inputRef={inputRef} onChange={(typed) => recordAnswer({ typed })}
-                result={answer.cloze} tone={theme.color} value={answer.typed} />
-            )}
-            {card.kind === "trueFalse" && (
-              <CardTrueFalse card={card} labels={copy} onChoose={answerBinary}
-                onReason={answerReason} reasonId={answer.reason} reasonRef={reasonsRef}
-                revealAfterChoice={inLesson} tone={theme.color} value={answer.binary} />
-            )}
-            <p aria-live="polite" className={styles.feedback}>{feedback}</p>
-            {inLesson && actions}
-          </Page>
+          {renderCard(card, index, true)}
         </SwipeContainer>
       </div>
       {inLesson && (
         <CardIndex cards={cards} copy={copy} current={index} id={id} onSelect={move}
           moving={phase !== null} getResult={(item) => getResult(item, answers[item.id])} tone={theme.color} />
       )}
-      {!inLesson && actions}
+      {!inLesson && renderActions(card, index, true)}
     </div>
   );
 }

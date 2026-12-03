@@ -18,8 +18,10 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   const next = page.getByRole("button", { name: "Continuer", exact: true });
   const sources = book.locator("details");
   const source = sources.getByRole("link", { name: /Roediger & Karpicke/ });
+  const desk = page.getByRole("main");
 
   await expect(title).toBeVisible();
+  await expect(desk).toHaveCSS("background-image", /radial-gradient/);
   await expect(book.locator("article:visible")).toHaveCount(1);
   await expect(source).toBeHidden();
   await sources.locator("summary").click();
@@ -47,6 +49,7 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(page.getByText("Glisse vers la gauche", { exact: false })).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(page.locator("#recall-delays")).toBeFocused();
+  await expect(desk).toHaveCSS("background-image", /radial-gradient/);
   await expect(page.locator("#recall-delays")).toBeInViewport();
   await expect(back).toBeInViewport();
   await expect(page.locator("#recall-familiarity")).toHaveCount(0);
@@ -114,6 +117,7 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await page.getByRole("button", { name: "Terminer la leçon" }).click();
 
   await expect(page.getByRole("heading", { name: "Essai terminé" })).toBeFocused();
+  await expect(desk).toHaveCSS("background-image", /radial-gradient/);
   await expect(page.getByRole("button", { name: "Lire la leçon suivante" })).toBeVisible();
   await page.getByRole("button", { name: "Recommencer le parcours" }).click();
   await expect(title).toBeFocused();
@@ -162,7 +166,7 @@ test("les intercalaires conservent les réponses et le brouillon à 440 px", asy
   await expect(page.getByRole("heading", { name: "Essai terminé" })).toBeVisible();
 });
 
-test("les intercalaires desktop déclenchent un glissement dans les deux sens", async ({ page }) => {
+test("les intercalaires ajustent la hauteur de la pile dans les deux sens", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(preview);
@@ -178,12 +182,18 @@ test("les intercalaires desktop déclenchent un glissement dans les deux sens", 
   expect(tabs!.y).toBeGreaterThan(paper!.y + paper!.height);
   expect(await stage.evaluate((element) => getComputedStyle(element, "::before").content)).toBe("none");
 
-  for (const [label, direction] of [[/Carte 2/, "forward"], [/Carte 1/, "backward"]] as const) {
+  for (const [label, direction, resize] of [
+    [/Carte 2/, "forward", "shrink"], [/Carte 1/, "backward", "grow"],
+  ] as const) {
     const tab = index.getByRole("button", { name: label });
     await tab.click();
     await expect(stage.locator(`[data-card-direction="${direction}"]`)).toHaveCount(1);
+    await expect(stage).toHaveAttribute("data-card-resize", resize);
+    const height = await stage.locator("[data-card-under] article").evaluate((article) =>
+      Number.parseFloat(getComputedStyle(article).blockSize));
     await expect(tab).toHaveAttribute("aria-current", "step");
     await expect(heading).toBeFocused();
+    expect(await stage.evaluate((element) => element.getBoundingClientRect().height)).toBeCloseTo(height);
   }
 });
 

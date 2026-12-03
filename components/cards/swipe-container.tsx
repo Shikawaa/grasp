@@ -2,7 +2,7 @@ import { useRef, type PointerEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import styles from "./cards.module.css";
 
-export type SwipePhase = "leaving" | "arriving" | null;
+export type SwipePhase = "leaving" | "arriving" | "tucking" | null;
 const swipeThreshold = 70;
 
 export function SwipeContainer({
@@ -69,10 +69,10 @@ export function SwipeContainer({
       data-card-direction={phase ? direction : undefined}
       data-card-motion={phase ?? undefined}
       data-swipe-ready={enabled || undefined}
-      inert={phase === "leaving"}
+      inert={phase === "leaving" || phase === "tucking"}
       onAnimationEnd={(event) => {
         if (event.target !== event.currentTarget || !phase) return;
-        if (phase === "leaving") clearDrag(event.currentTarget);
+        if (phase !== "arriving") clearDrag(event.currentTarget);
         onMotionEnd();
       }}
       onLostPointerCapture={finish}

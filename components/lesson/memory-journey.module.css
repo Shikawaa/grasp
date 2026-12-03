@@ -26,7 +26,7 @@
   gap: var(--space-2) var(--space-4);
 }
 
-.desk:has([data-phase="recall"] [data-card-series]) {
+main.desk {
   overflow-x: clip;
   background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-faint) 50%, var(--desk)) var(--border-thin), transparent var(--border-thin));
   background-size: var(--space-3) var(--space-3);

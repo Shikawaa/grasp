@@ -160,8 +160,39 @@
   margin: 0;
 }
 
+.lessonSeries .stage,
 .lessonSeries .card {
   scroll-margin-block-start: var(--space-4);
+}
+
+.lessonSeries .stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.backing {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.backing::before,
+.backing::after {
+  position: absolute;
+  border: var(--border-thin) solid var(--pencil);
+  border-radius: var(--radius-page);
+  content: "";
+}
+
+.backing::before {
+  inset: var(--space-2) var(--space-4) calc(-1 * var(--space-4));
+  background: var(--edge);
+}
+
+.backing::after {
+  inset: var(--space-2) var(--space-2) calc(-1 * var(--space-2));
+  background: var(--paper);
 }
 
 @media (--phone) {
@@ -169,40 +200,19 @@
     grid-template-rows: auto 1fr;
   }
 
-  .lessonSeries .stage,
-  .lessonSeries .swipe {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .lessonSeries .stage::before,
-  .lessonSeries .swipe::before,
-  .lessonSeries .swipe::after {
+  .lessonSeries .stage::before {
     position: absolute;
-    z-index: -1;
+    z-index: -2;
     border: var(--border-thin) solid var(--pencil);
     border-radius: var(--radius-page);
     pointer-events: none;
     content: "";
-  }
-
-  .lessonSeries .stage::before {
     inset: calc(100% - var(--space-12)) var(--space-3) auto;
     block-size: calc(5 * var(--grid-mobile));
     background: var(--desk) url("/textures/memory-paper-matte.webp") repeat;
     transform: rotate(calc(-1 * var(--tilt-card-back-phone)));
   }
 
-  .lessonSeries .swipe::after {
-    inset: var(--space-2) var(--space-2) calc(-1 * var(--space-2));
-    background: var(--paper);
-  }
-
-  .lessonSeries .swipe::before {
-    z-index: -2;
-    inset: var(--space-2) var(--space-4) calc(-1 * var(--space-4));
-    background: var(--edge);
-  }
 }
 
 .lessonSeries .question {
@@ -297,24 +307,73 @@
   pointer-events: none;
 }
 
-.lessonSeries .leaving {
-  animation: leave-lesson var(--dur-read-mobile) var(--ease-press) both;
+.lessonSeries .swipe[data-dragging] {
+  opacity: 1;
 }
 
-.lessonSeries .arriving {
-  animation: arrive var(--dur-read-desktop) var(--ease-press) both;
+.incoming {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  pointer-events: none;
+  animation: lift-from-stack var(--dur-card) var(--ease-press) both;
 }
 
-@keyframes leave-lesson {
-  from {
+.tucking {
+  position: relative;
+  animation: tuck-card var(--dur-card) ease-in-out both;
+}
+
+.stage[data-card-resize="grow"] {
+  animation: grow-stack var(--dur-card) ease-in-out both;
+}
+
+.stage[data-card-resize="shrink"] {
+  animation: shrink-stack var(--dur-card) ease-in-out both;
+}
+
+@keyframes tuck-card {
+  0% {
+    z-index: 2;
     transform: translateX(var(--drag));
-    opacity: var(--drag-opacity, 1);
   }
 
-  to {
-    transform: translateX(calc(-1 * var(--space-6) * var(--motion-direction))) rotate(calc(var(--tilt-card-fade) * var(--motion-direction)));
+  49% {
+    z-index: 2;
+    transform: translateX(calc(min(34%, 3 * var(--space-12)) * -1 * var(--motion-direction)))
+      rotate(calc(var(--tilt-card-fade) * var(--motion-direction)));
+  }
+
+  50%, 60% {
+    z-index: 0;
+    transform: translateX(calc(min(34%, 3 * var(--space-12)) * -1 * var(--motion-direction)))
+      rotate(calc(var(--tilt-card-fade) * var(--motion-direction)));
+    opacity: 1;
+  }
+
+  100% {
+    z-index: 0;
+    transform: translateY(var(--space-2));
     opacity: 0;
   }
+}
+
+@keyframes lift-from-stack {
+  0%, 12% { transform: translateY(var(--space-2)); }
+
+  68%, 100% { transform: translateY(0); }
+}
+
+@keyframes grow-stack {
+  from { block-size: var(--stack-from); }
+
+  55%, to { block-size: var(--stack-to); }
+}
+
+@keyframes shrink-stack {
+  0%, 37% { block-size: var(--stack-from); }
+
+  to { block-size: var(--stack-to); }
 }
 
 @keyframes leave {
@@ -373,13 +432,11 @@
     opacity: 1;
   }
 
-  .leaving,
-  .lessonSeries .leaving {
+  .leaving {
     animation: fade-out var(--dur-reduced) both;
   }
 
-  .arriving,
-  .lessonSeries .arriving {
+  .arriving {
     animation: fade-in var(--dur-reduced) both;
   }
 
@@ -389,5 +446,11 @@
 
   @keyframes fade-in {
     from { opacity: 0; }
+  }
+
+  .tucking,
+  .incoming,
+  .stage[data-card-resize] {
+    animation-duration: var(--dur-reduced);
   }
 }
