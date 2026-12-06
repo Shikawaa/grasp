@@ -1,27 +1,19 @@
 # État de reprise
 
-## Lot 6 · Clôturé localement
+## Lot 8 · Démo publique pour le CV
 
-- Le lot 6 est validé par Alexandre et marqué `v2-lot6` sur la branche locale `lot-6`. Le lot 5 reste consultable à `v2-lot5-prototype:docs/STATUS.md`.
-- Le périmètre CV est dans [le PRD](PRD.md) et [la spec](SPEC.md), §7, §10 et §14. Le lot 8 porte l’accueil public, `/demo` et le sélecteur de langue.
-- La première leçon, sur le rappel de mémoire, et ses trois cartes forment l’essai court. Deux leçons facultatives prolongent le parcours, sur la correction puis l’espacement. Les sept cartes, leurs passages et leurs identifiants concordent en français et en anglais.
-- Alexandre a validé le rendu de la dernière revue. Le feuillet N2 en papier mat habille le mobile et deux bords de papier donnent du relief sur desktop. Le fond pointillé couvre toutes les étapes. Les intercalaires indiquent le résultat après correction et restent accessibles tout au long des exercices. Voir [le design](DESIGN.md), §7.1.
-- Le geste « Glisser sous la pile » est intégré. Les deux fiches gardent leur hauteur pendant le mouvement et la pile s’ajuste progressivement. Le changement est immédiat en mouvement réduit. Les réponses et le brouillon de saisie sont conservés dans la série.
-- Sur le vrai ou faux, « Pourquoi ? » apparaît après le premier choix. « Revoir le passage » ouvre le paragraphe ciblé et restitue la réponse et sa correction. Les sources sont repliées sur le feuillet de lecture et restent accessibles lors de la relecture.
-- La fin de l’essai permet de continuer ou de recommencer. Un saut à la dernière carte ne termine la leçon qu’une fois toutes les réponses corrigées. Le guide de styles garde son action « Rejouer la série ».
+- `lot-8` est la branche de travail Codex Cloud, créée depuis `origin/lot-6` à `81b0874`. Le tag `v2-lot6` est sur le Mac d’Alexandre. Le bilan du lot 6 est accessible avec `git show 81b0874:docs/STATUS.md`.
+- Le périmètre et les références sont dans [le PRD](PRD.md) (§3, F14–F16), [la spec](SPEC.md) (§10 et §14) et [le design](DESIGN.md) (§7.1, §7.3 et §10).
+- Alexandre a validé l’accueil du CV sur `/`, l’entrée « Essayer la démo », le lien depuis `/sign-in`, le parcours mémoire intégral en FR/EN et la suppression de la programmation quotidienne Vercel pour la version CV.
+- Les trois cartes de la première leçon forment l’essai court, estimé à environ trois minutes d’après la longueur du texte et des exercices. Après la première et la deuxième leçon, on peut continuer ou terminer. La conclusion présente les liens d’Alexandre et permet de recommencer ou de retourner à l’accueil.
+- La démo fonctionne sans compte, Neon ni Gemini. La bascule FR/EN conserve l’étape, les corrections et le brouillon dans le parcours ouvert.
 
-## Aperçu et contrôles
+## Revue
 
-- `screenshots/grasp-lot-6-revue-pile.html` intègre le geste choisi et les pointillés sur tous les écrans du parcours. Il embarque les composants, les polices et la texture du projet. `?lang=en` affiche le parcours anglais. Le comparatif antérieur est `screenshots/grasp-lot-6-animations.html`.
-- Pour servir la page avec Next.js en local, lancer `GRASP_LOT6_PREVIEW=1 npm run dev -- --hostname 127.0.0.1`, puis ouvrir `/preview-memory`.
-- Lint, types et 63 tests unitaires réussis. Build de production réussi avec Webpack et les polices du lot 5, en copie isolée hors ligne.
-- Le nouvel aperçu a été vérifié dans le navigateur à 440 et 1440 px. Les mesures confirment les hauteurs réelles des deux fiches et les tailles intermédiaires de la pile dans les deux sens. La relecture et l’écran de fin gardent le fond pointillé.
-- Le 6 décembre 2026, `npm run test` a réussi depuis Terminal sur le Mac d’Alexandre : 63 tests unitaires, 70 tests Chromium/WebKit et 6 comparaisons visuelles de l’accueil et du guide de styles. Les 16 omissions sont prévues par la configuration WebKit. Pour relancer la suite en cas de blocage au démarrage de Chromium dans Codex, utiliser Terminal.
-- Le clic perdu en quittant un brouillon à 440 px a été reproduit puis corrigé. Les intercalaires gardent leur position au focus. L’espacement du vrai ou faux a été stabilisé et vérifié à 375 px. Le test de tabulation utilise Option + Tab dans WebKit sur Mac.
-
-## Suite · Livraison CV
-
-- Le tag et la branche restent locaux. D’après les références locales, `lot-6` contient aussi les lots dont les commits ne sont pas encore sur `origin/main`. Vérifier l’écart avant de choisir la base du lot 8 ou toute intégration. Un push de branche sert à une prévisualisation Vercel demandée. La fusion dans `main` déclenche la production et demande un accord distinct.
-- **Lot 7 en réserve.** Les captures, « Explique-moi », le profil adaptatif, la génération personnalisée et la répétition espacée complète sont hors du périmètre CV.
-- **Lot 8** · Conserver l’accueil du CV sur `/`, ajouter « Essayer la démo », ouvrir `/demo` sans compte, sans Gemini et sans base, préserver la progression lors du passage FR/EN et ajouter le lien vers la démo sur `/sign-in`. Se référer à la spec, §10 et §14, et présenter le plan avant de coder.
-- **Lot 9** · Contrôler le lien du CV et son aperçu après publication autorisée. Tester en navigation privée sur mobile et desktop, avec une passe clavier, puis préparer la fiche d’entretien locale.
+- Aperçu de production Cloud sur le port 3000. Les entrées `/` et `/sign-in`, le parcours `/demo` et les deux images de partage Open Graph répondent sans clés. Vérifiés à 375, 768, 1024 et 1440 px, au clavier et en mouvement réduit. Captures dans `screenshots/lot-8/`.
+- `npm run lint`, `npm run typecheck` et `npm run build` passent. Google Fonts est bloqué dans Cloud. Le build utilise temporairement les polices Fraunces et Caveat de Fontsource via `NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/grasp-build-probe/fonts/mock-turbopack.cjs` et le serveur local de polices sur le port 3178.
+- `npm run test` passe les 63 tests unitaires, puis s’arrête faute de navigateur Playwright. Les 63 tests responsive passent avec Chromium système via `/tmp/grasp-playwright-chromium.config.ts`, sur le serveur de test au port 3100 avec `GRASP_LOT6_PREVIEW=1` pour la suite du lot 6. Axe ne relève aucune violation sur la conclusion FR/EN testée.
+- Lighthouse mobile sur le build Cloud donne 100 en performance et 100 en accessibilité sur `/welcome`, puis 94 et 100 sur `/demo`. Le LCP est d’environ 1,1 s sur les deux pages.
+- Sur Mac, relancer WebKit et les six comparaisons Chromium de l’accueil et du guide de styles à 375, 768 et 1440 px. La mise à jour des références de l’accueil attend la validation visuelle d’Alexandre.
+- La soumission réelle du formulaire de connexion privée dépend de `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` et `OWNER_EMAILS`. Le lien de connexion vers la démo se teste sans ces réglages.
+- Le lot 7 reste en réserve. Tout push, fusion ou déploiement attend un accord explicite. Le contrôle de l’URL du CV après publication relève du lot 9.

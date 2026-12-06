@@ -55,7 +55,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 ## Règles
 
 **Méthode de travail**
-1. Un lot = une branche dédiée créée depuis le `main` validé. Aucun push ni aucune fusion dans `main` sans l'accord explicite d'Alexandre. Un push de branche sert uniquement à obtenir une prévisualisation Vercel demandée. Le lot 2 vit sur `lot-2`, fondée sur le commit du logo marqué localement `v2-lot1.1` ; `v2-lot1` reste le marqueur de fin du lot 1.
+1. Un lot = une branche dédiée créée depuis le `main` validé, sauf base explicitement choisie par Alexandre. Dans Codex Cloud, `lot-8` part de `origin/lot-6` à `81b0874`. Tout push, fusion ou déploiement demande l’accord explicite d’Alexandre.
 2. Un lot à la fois, dans l'ordre de `docs/SPEC.md` (§14). Avant de coder, soumets ensemble le périmètre, l'ordre des étapes et les décisions qui changent le résultat. Relis `DESIGN.md` et les maquettes, puis montre un exemple rapide pour les choix visuels encore ouverts. Pour chaque lot ou sous-lot, recommande le modèle et le raisonnement les moins coûteux qui conviennent, justifie le choix et précise le changement à faire si le réglage actif est connu.
 3. Après validation, développe le lot d'un bloc. Scinde-le si son volume ou une dépendance rend la livraison groupée difficile à vérifier. Priorise les résultats visibles pour l'apprentissage, la clarté des actions et la fiabilité du parcours. Tranche les détails réversibles avec les guides. Regroupe les vraies questions par série et attends la réponse avant la suivante.
 4. En fin de lot, présente une seule revue avec une prévisualisation testable. Alexandre fait son retour point par point, puis les corrections sont traitées en une passe groupée. Pour clôturer le lot :
@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Clôture du lot 5 comme prototype actée par Alexandre. Le lot 6 est validé et marqué `v2-lot6` localement. Le lot 8 est la prochaine étape de la livraison CV, le lot 7 est en réserve. Lire `docs/STATUS.md` pour la reprise.
+Le lot 6 est validé à `81b0874` et marqué `v2-lot6` sur le Mac d’Alexandre. Le lot 8 est en revue sur `lot-8` dans Codex Cloud. Le lot 7 est en réserve. La mise en production et le contrôle du lien du CV relèvent du lot 9. Lire `docs/STATUS.md` pour la reprise.
 
 ## Journal des décisions
 
