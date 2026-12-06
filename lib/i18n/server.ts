@@ -7,6 +7,7 @@ import { getRequestProfile } from "@/lib/profile/server";
 import { getDictionary } from "@/lib/i18n";
 import {
   languageCookieName,
+  publicLocaleHeader,
   resolveLocale,
   type Locale,
 } from "@/lib/i18n/config";
@@ -16,7 +17,11 @@ export async function getLocale(): Promise<Locale> {
 
   let profileLanguage: Locale | undefined;
   // The cookie is only a hint to avoid a session lookup on anonymous pages.
-  if (hasAuthEnv() && cookieStore.has("__Secure-neon-auth.session_token")) {
+  if (
+    headerStore.get(publicLocaleHeader) !== "1"
+    && hasAuthEnv()
+    && cookieStore.has("__Secure-neon-auth.session_token")
+  ) {
     try {
       const { profile } = await getRequestProfile();
       profileLanguage = profile?.language;

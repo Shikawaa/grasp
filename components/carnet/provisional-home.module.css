@@ -72,12 +72,12 @@
   align-items: flex-start;
 }
 
-.welcome-eyebrow {
-  margin-bottom: var(--space-6);
-}
-
-.welcome-account-note {
-  margin-top: var(--space-6);
+.welcome-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
 }
 
 .welcome-callout {
@@ -192,14 +192,6 @@
     line-height: var(--line-display-desktop);
   }
 
-  .welcome-eyebrow {
-    margin-bottom: var(--grid-desktop);
-  }
-
-  .welcome-account-note {
-    margin-top: var(--grid-desktop);
-  }
-
   .welcome-description {
     line-height: var(--grid-desktop);
   }
@@ -290,14 +282,6 @@
   padding: var(--space-4) 0 0;
 }
 
-.welcome-page--hero .welcome-eyebrow {
-  margin-bottom: var(--space-4);
-}
-
-.welcome-page--hero .welcome-account-note {
-  margin-top: var(--space-4);
-}
-
 .welcome-page--hero .welcome-description {
   margin-top: var(--space-4);
 }
@@ -318,6 +302,7 @@
 
 .hero-card {
   position: absolute;
+  display: block;
   width: calc(100% - var(--space-6));
 }
 
@@ -509,19 +494,9 @@
   padding: calc(var(--space-8) + var(--space-2)) 0;
 }
 
-.welcome-page--hero .welcome-eyebrow,
-.welcome-page--hero .welcome-account-note {
-  margin-top: 0;
-  margin-bottom: var(--space-6);
-}
-
 .welcome-page--hero .welcome-description {
   margin-top: var(--hero-subtitle-gap);
   margin-bottom: var(--space-6);
-}
-
-.welcome-page--hero .welcome-account-note {
-  margin-bottom: 0;
 }
 
 .hero-visual {
@@ -553,6 +528,7 @@
   top: var(--hero-front-card-offset);
   left: 0;
   width: var(--hero-front-card-width);
+  pointer-events: none;
 }
 
 .hero-card--front {
@@ -560,6 +536,7 @@
   top: auto;
   left: auto;
   width: 100%;
+  pointer-events: auto;
 }
 
 .hero-card .review-preview,

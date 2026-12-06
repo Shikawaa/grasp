@@ -8,21 +8,23 @@ import { Note } from "@/components/carnet/note";
 import { Page } from "@/components/carnet/page";
 import { ReadingBook } from "@/components/carnet/read-cover";
 import { SecondaryAction } from "@/components/carnet/secondary-action";
-import { TapeButton } from "@/components/carnet/tape-button";
+import { TapeButton, TapeLink } from "@/components/carnet/tape-button";
 import { SourcesList, type LessonSource } from "@/components/themes/sources-list";
 import type { MemoryLesson } from "@/lib/content/memory/types";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import styles from "./memory-journey.module.css";
+import quietStyles from "@/components/carnet/quiet-controls.module.css";
 
 type ReadingCopy = Pick<Dictionary["readGuide"],
   "backToCard" | "fromMemory" | "read" | "readDone" | "reread">;
 
 export function MemoryJourney({
-  cardsCopy, copy, lessons, locale, readingCopy, sources, sourcesTitle,
+  cardsCopy, copy, demo, lessons, locale, readingCopy, sources, sourcesTitle,
 }: {
   cardsCopy: Dictionary["cards"];
   copy: Dictionary["memory"];
+  demo?: Dictionary["demo"];
   lessons: readonly [MemoryLesson, ...MemoryLesson[]];
   locale: Locale;
   readingCopy: ReadingCopy;
@@ -31,7 +33,7 @@ export function MemoryJourney({
 }) {
   const [position, setPosition] = useState(0);
   const [attempt, setAttempt] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [stage, setStage] = useState<"lesson" | "choice" | "ended">("lesson");
   const finishHeading = useRef<HTMLHeadingElement>(null);
   const lesson = lessons[position] ?? lessons[0];
   const nextLesson = lessons[position + 1];
@@ -40,16 +42,39 @@ export function MemoryJourney({
   const source = sources.find((item) => item.id === lesson.id);
 
   useEffect(() => {
-    if (!finished) return;
+    if (stage === "lesson") return;
     const heading = finishHeading.current;
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }, [finished]);
+  }, [stage]);
 
   function restart() {
     setPosition(0);
-    setFinished(false);
+    setStage("lesson");
     setAttempt((previous) => previous + 1);
+  }
+
+  function continueJourney() {
+    setStage("lesson");
+    setPosition((previous) => previous + 1);
+  }
+
+  if (demo && stage === "ended") {
+    return (
+      <Page className={`${styles.sheet} ${styles.demoEnd}`} color={theme.color}>
+        <h1 className={styles.title} ref={finishHeading} tabIndex={-1}>{demo.title}</h1>
+        <Note>{demo.takeaway}</Note>
+        <p className={styles.author}>{demo.author}</p>
+        <div className={styles.actions}>
+          <a className={quietStyles["quiet-link"]} href="https://alexandreandurand.framer.website">{demo.portfolio}</a>
+          <a className={quietStyles["quiet-link"]} href="https://linkedin.com/in/andurand-alexandre">{demo.linkedin}</a>
+        </div>
+        <div className={styles.actions}>
+          <TapeLink href="/" id="memory:home">{demo.home}</TapeLink>
+          <SecondaryAction onClick={restart}>{demo.restart}</SecondaryAction>
+        </div>
+      </Page>
+    );
   }
 
   return (
@@ -82,7 +107,7 @@ export function MemoryJourney({
     >
       {({ phase, review }) => (
         <div className={styles.deck} data-reading-deck hidden={phase !== "recall"}>
-          {finished ? (
+          {stage === "choice" ? (
             <Page className={styles.sheet} color={theme.color}>
               <h1 className={styles.title} ref={finishHeading} tabIndex={-1}>
                 {nextLesson ? (position === 0 ? copy.firstDone : copy.lessonDone) : copy.journeyDone}
@@ -93,13 +118,14 @@ export function MemoryJourney({
                   <TapeButton id="memory:restart" onClick={restart}>{copy.restart}</TapeButton>
                 ) : (
                   <>
-                    <TapeButton id={`${lesson.id}:next-lesson`} onClick={() => {
-                      setFinished(false);
-                      setPosition((previous) => previous + 1);
-                    }}>
-                      {copy.nextLesson}
+                    <TapeButton id={`${lesson.id}:next-lesson`} onClick={continueJourney}>
+                      {demo?.continue ?? copy.nextLesson}
                     </TapeButton>
-                    <SecondaryAction onClick={restart}>{copy.restart}</SecondaryAction>
+                    {demo ? (
+                      <SecondaryAction onClick={() => setStage("ended")}>{demo.finish}</SecondaryAction>
+                    ) : (
+                      <SecondaryAction onClick={restart}>{copy.restart}</SecondaryAction>
+                    )}
                   </>
                 )}
               </div>
@@ -110,7 +136,7 @@ export function MemoryJourney({
               copy={cardsCopy}
               id={lesson.id}
               locale={locale}
-              onComplete={() => setFinished(true)}
+              onComplete={() => setStage(demo && !nextLesson ? "ended" : "choice")}
               reviewPassage={{
                 label: readingCopy.reread,
                 open: (id) => {

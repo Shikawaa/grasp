@@ -2,6 +2,22 @@
   inline-size: min(100%, var(--single-page-width));
 }
 
+.demoBrand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.demoEnd {
+  inline-size: min(100%, var(--single-page-width));
+  margin-inline: auto;
+}
+
+.author {
+  margin: 0;
+}
+
 .deck {
   min-inline-size: 0;
   scroll-margin-block-start: var(--space-4);

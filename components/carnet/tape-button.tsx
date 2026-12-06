@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import clsx from "clsx";
+import Link from "next/link";
 import { LoadingStroke } from "@/components/carnet/drawings";
 import { getImperfection } from "@/lib/design/imperfections";
 import styles from "@/components/carnet/tape-button.module.css";
@@ -19,6 +20,28 @@ type TapeButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
   loadingLabel?: string;
   state?: TapeButtonState;
 };
+
+export function TapeLink({
+  children,
+  href,
+  id,
+}: {
+  children: ReactNode;
+  href: string;
+  id: string;
+}) {
+  const imperfection = getImperfection(id);
+
+  return (
+    <Link
+      className={clsx(styles.button, styles[`tilt--${imperfection.angle}`])}
+      href={href}
+      prefetch={false}
+    >
+      {children}
+    </Link>
+  );
+}
 
 export function TapeButton({
   children,

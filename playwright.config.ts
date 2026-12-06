@@ -25,7 +25,7 @@ export default defineConfig({
     },
     {
       name: "webkit-375",
-      testMatch: /(?:landing-webkit|paper-guide|memory-journey)\.spec\.ts/,
+      testMatch: /(?:landing-webkit|paper-guide|memory-journey|public-demo)\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: { height: 812, width: 375 },

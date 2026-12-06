@@ -56,6 +56,10 @@
   line-height: var(--grid-mobile);
 }
 
+.auth-demo-link {
+  text-decoration: underline;
+}
+
 .auth-page {
   max-width: var(--form-width);
   padding: var(--space-8) var(--content-inset-mobile) var(--space-12);

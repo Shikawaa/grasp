@@ -7,7 +7,7 @@ import { HowItWorks } from "@/components/carnet/how-it-works";
 import { LessonPreviewCard } from "@/components/carnet/lesson-preview-card";
 import { Logo } from "@/components/carnet/logo";
 import { Note } from "@/components/carnet/note";
-import { Tape } from "@/components/carnet/tape";
+import { TapeLink } from "@/components/carnet/tape-button";
 import { ThemeWall } from "@/components/carnet/theme-wall";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -38,9 +38,6 @@ export function ProvisionalHome({
 
           <div className={styles["welcome-layout"]}>
             <div className={styles["welcome-copy"]}>
-              <Tape className={styles["welcome-eyebrow"]} id="landing:tape:eyebrow">
-                {dictionary.welcome.eyebrow}
-              </Tape>
               <h1 className={styles["welcome-title"]}>
                 {dictionary.welcome.lead}
                 <Highlight>{dictionary.welcome.highlight}</Highlight>
@@ -48,9 +45,12 @@ export function ProvisionalHome({
               <p className={styles["welcome-description"]} data-testid="welcome-description">
                 {dictionary.welcome.description}
               </p>
-              <Note className={styles["welcome-account-note"]}>
-                {dictionary.welcome.accountNote}
-              </Note>
+              <div className={styles["welcome-demo"]}>
+                <TapeLink href="/demo" id="landing:demo">
+                  {dictionary.welcome.tryDemo}
+                </TapeLink>
+                <Note>{dictionary.welcome.demoNote}</Note>
+              </div>
               <div
                 className={styles["welcome-scroll-annotation"]}
                 aria-hidden="true"
@@ -69,19 +69,23 @@ export function ProvisionalHome({
 
             <div className={styles["hero-visual"]}>
               <div className={styles["hero-card-stack"]}>
-                <div
+                <Link
                   className={`${styles["hero-card"]} ${styles["hero-card--back"]}`}
                   data-testid="hero-card-back"
+                  href="/demo"
+                  prefetch={false}
                 >
                   <LessonPreviewCard copy={dictionary.welcome.lessonPreview} />
-                </div>
+                </Link>
                 <div className={styles["hero-front-group"]}>
-                  <div
+                  <Link
                     className={`${styles["hero-card"]} ${styles["hero-card--front"]}`}
                     data-testid="hero-card-front"
+                    href="/demo"
+                    prefetch={false}
                   >
                     <CardTrueFalse copy={dictionary.welcome.preview} />
-                  </div>
+                  </Link>
                   <div className={styles["welcome-callout"]} data-testid="welcome-callout">
                     <Note small>{dictionary.welcome.arrowNote}</Note>
                     <HandDrawnArrow

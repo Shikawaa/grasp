@@ -20,12 +20,12 @@ const rawEn = {
     home: "Back home",
   },
   welcome: {
-    eyebrow: "Coming soon",
     lead: "One topic a week, a few minutes a day, and ",
     highlight: "it actually sticks.",
     description:
       "Grasp gets to know you, tells you precise topics through short lessons, and helps every idea stick.",
-    accountNote: "The playable demo is coming soon.",
+    tryDemo: "Try the demo",
+    demoNote: "No account needed · about 3 minutes",
     arrowNote: "a real review card",
     scrollNote: "more, this way",
     preview: {
@@ -362,6 +362,8 @@ const rawEn = {
   auth: {
     signInTitle: "Open your notebook",
     signInDescription: "Enter your email and password.",
+    demoMessage: "Grasp is currently private.",
+    demoLink: "Try the demo",
     email: "Email",
     emailPlaceholder: "you@example.com",
     password: "Password",
@@ -430,6 +432,18 @@ const rawEn = {
     nextLesson: "Read the next lesson",
     restart: "Restart the journey",
     takeaway: "Close the notebook, recall the idea, then check your answer.",
+  },
+  demo: {
+    notice: "Demo, nothing is saved",
+    continue: "Continue",
+    finish: "Finish the demo",
+    title: "That’s Grasp.",
+    takeaway: "A notebook for discovering new topics and remembering what you learn.",
+    author: "A project by Alexandre Andurand.",
+    portfolio: "Portfolio",
+    linkedin: "LinkedIn",
+    home: "Back to the homepage",
+    restart: "Start over",
   },
   cardGuide: {
     title: "Notebook cards",

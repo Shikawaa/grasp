@@ -22,12 +22,12 @@ const rawFr = {
     home: "Retour à l’accueil",
   },
   welcome: {
-    eyebrow: "Bientôt disponible",
     lead: "Un thème par semaine, quelques minutes par jour, et ",
     highlight: "tu t’en souviens vraiment.",
     description:
       "Grasp apprend à te connaître, te raconte des thèmes précis en courtes leçons et t’aide à retenir chaque idée.",
-    accountNote: "La démo jouable arrive bientôt.",
+    tryDemo: "Essayer la démo",
+    demoNote: "Sans compte · environ 3 minutes",
     arrowNote: "une vraie carte de révision",
     scrollNote: "la suite, par ici",
     preview: {
@@ -364,6 +364,8 @@ const rawFr = {
   auth: {
     signInTitle: "Retrouve ton carnet",
     signInDescription: "Entre ton e-mail et ton mot de passe.",
+    demoMessage: "Grasp est en accès privé pour l’instant.",
+    demoLink: "Essayer la démo",
     email: "E-mail",
     emailPlaceholder: "toi@exemple.fr",
     password: "Mot de passe",
@@ -432,6 +434,18 @@ const rawFr = {
     nextLesson: "Lire la leçon suivante",
     restart: "Recommencer le parcours",
     takeaway: "Ferme le carnet, retrouve l’idée, puis vérifie ta réponse.",
+  },
+  demo: {
+    notice: "Démo, rien n’est enregistré",
+    continue: "Continuer",
+    finish: "Terminer la démo",
+    title: "C’est Grasp.",
+    takeaway: "Un carnet pour découvrir de nouveaux sujets et s’en souvenir.",
+    author: "Un projet d’Alexandre Andurand.",
+    portfolio: "Portfolio",
+    linkedin: "LinkedIn",
+    home: "Retour à l’accueil",
+    restart: "Recommencer",
   },
   cardGuide: {
     title: "Les cartes du carnet",

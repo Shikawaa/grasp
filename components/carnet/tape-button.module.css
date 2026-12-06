@@ -20,6 +20,7 @@
   font-size: var(--font-tape-mobile);
   font-weight: 500;
   line-height: var(--line-note-mobile);
+  text-decoration: none;
   transition:
     transform var(--dur-press) var(--ease-pop),
     opacity var(--dur-press) var(--ease-press);

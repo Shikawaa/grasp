@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Logo } from "@/components/carnet/logo";
 import { LanguageSwitch } from "@/components/carnet/language-switch";
 import { getServerDictionary } from "@/lib/i18n/server";
 import styles from "@/components/auth/auth-paper.module.css";
+import quietStyles from "@/components/carnet/quiet-controls.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,14 @@ export default async function SignInPage() {
         <h1>{dictionary.auth.signInTitle}</h1>
         <p className={styles["auth-description"]}>{dictionary.auth.signInDescription}</p>
         <SignInForm dictionary={dictionary} />
+        <p className={styles["auth-description"]}>{dictionary.auth.demoMessage}</p>
+        <Link
+          className={`${quietStyles["quiet-link"]} ${styles["auth-demo-link"]}`}
+          href="/demo"
+          prefetch={false}
+        >
+          {dictionary.auth.demoLink}
+        </Link>
       </section>
     </main>
   );

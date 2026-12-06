@@ -3,14 +3,17 @@ import type { NeonAuth } from "@neondatabase/auth/next/server";
 import { getAuth } from "@/lib/auth/server";
 import { hasAuthEnv } from "@/lib/env";
 import { isAuthConfigurationError } from "@/lib/env-validation";
+import { publicLocaleHeader } from "@/lib/i18n/config";
 
 const publicPaths = new Set([
   "/styleguide",
-  "/welcome",
-  "/sign-in",
   "/sign-up",
   "/reset-password",
+  "/opengraph-image",
+  "/opengraph-image/fr",
+  "/opengraph-image/en",
 ]);
+const visitorPaths = new Set(["/welcome", "/sign-in", "/demo"]);
 let authenticate: ReturnType<NeonAuth["middleware"]> | undefined;
 
 function getAuthenticate() {
@@ -31,6 +34,16 @@ function copyAuthCookies(source: NextResponse, target: NextResponse): NextRespon
   return target;
 }
 
+function visitorRequest(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.set(publicLocaleHeader, "1");
+  return { request: { headers } };
+}
+
+function welcome(request: NextRequest) {
+  return NextResponse.rewrite(new URL("/welcome", request.url), visitorRequest(request));
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -40,12 +53,14 @@ export async function proxy(request: NextRequest) {
       : new NextResponse(null, { status: 404 });
   }
 
+  if (visitorPaths.has(pathname)) return NextResponse.next(visitorRequest(request));
+
   if (pathname.startsWith("/api/auth") || pathname === "/api/cron/generation" || publicPaths.has(pathname)) {
     return NextResponse.next();
   }
 
   if (pathname === "/" && !hasAuthEnv()) {
-    return NextResponse.rewrite(new URL("/welcome", request.url));
+    return welcome(request);
   }
 
   let authResponse: NextResponse;
@@ -54,7 +69,7 @@ export async function proxy(request: NextRequest) {
   } catch (error) {
     if (isAuthConfigurationError(error)) console.error(error.message);
     if (pathname === "/") {
-      return NextResponse.rewrite(new URL("/welcome", request.url));
+      return welcome(request);
     }
     if (pathname.startsWith("/api/")) {
       return new NextResponse(null, { status: 401 });
@@ -63,10 +78,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname === "/" && isSignInRedirect(authResponse)) {
-    return copyAuthCookies(
-      authResponse,
-      NextResponse.rewrite(new URL("/welcome", request.url)),
-    );
+    return copyAuthCookies(authResponse, welcome(request));
   }
 
   if (pathname.startsWith("/api/") && isSignInRedirect(authResponse)) {
