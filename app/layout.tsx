@@ -19,13 +19,23 @@ const caveat = Caveat({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { dictionary } = await getServerDictionary();
+  const { dictionary, locale } = await getServerDictionary();
+  const { title, description } = dictionary.metadata;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   return {
     metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-    title: dictionary.metadata.title,
-    description: dictionary.metadata.description,
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: dictionary.brand,
+      locale: locale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: locale === "fr" ? "en_US" : "fr_FR",
+      title,
+      description,
+      images: [{ url: `/opengraph-image/${locale}`, width: 1200, height: 630, alt: title }],
+    },
     icons: {
       icon: [{ url: "/brand/grasp-logo.svg", type: "image/svg+xml" }],
       shortcut: "/brand/grasp-logo.svg",
