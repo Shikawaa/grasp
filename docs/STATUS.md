@@ -1,11 +1,11 @@
 # État de reprise
 
-## Lot 6 · Revue du parcours intégré
+## Lot 6 · Parcours validé, contrôles de clôture en attente
 
 - Le lot 6 est sur la branche `lot-6`, créée depuis `v2-lot5-prototype` (`3506881`). Le bilan du lot 5 reste dans l’historique à `v2-lot5-prototype:docs/STATUS.md`.
 - Le périmètre CV est dans [le PRD](PRD.md) et [la spec](SPEC.md), §7, §10 et §14. Le lot 8 porte l’accueil public, `/demo` et le sélecteur de langue.
 - La première leçon, sur le rappel de mémoire, et ses trois cartes forment l’essai court. Deux leçons facultatives prolongent le parcours, sur la correction puis l’espacement. Les sept cartes, leurs passages et leurs identifiants concordent en français et en anglais.
-- N2 en papier mat est validé sur téléphone. Le fond pointillé couvre toutes les étapes du parcours sur mobile et desktop. Les intercalaires numérotés suivent la fiche centrale sur grand écran et se placent près du bas sur téléphone si la fiche est courte. À la correction, une coche indique une réponse correcte et une croix une erreur. Voir [le design](DESIGN.md), §7.1.
+- Alexandre a validé le rendu de la dernière revue. Le feuillet N2 en papier mat habille le mobile et deux bords de papier donnent du relief sur desktop. Le fond pointillé couvre toutes les étapes. Les intercalaires indiquent le résultat après correction et restent accessibles tout au long des exercices. Voir [le design](DESIGN.md), §7.1.
 - Le geste « Glisser sous la pile » est intégré. Les deux fiches gardent leur hauteur pendant le mouvement et la pile s’ajuste progressivement. Le changement est immédiat en mouvement réduit. Les réponses et le brouillon de saisie sont conservés dans la série.
 - Sur le vrai ou faux, « Pourquoi ? » apparaît après le premier choix. « Revoir le passage » ouvre le paragraphe ciblé et restitue la réponse et sa correction. Les sources sont repliées sur le feuillet de lecture et restent accessibles lors de la relecture.
 - La fin de l’essai permet de continuer ou de recommencer. Un saut à la dernière carte ne termine la leçon qu’une fois toutes les réponses corrigées. Le guide de styles garde son action « Rejouer la série ».
@@ -20,5 +20,4 @@
 
 ## Suite
 
-- Faire la revue HTML du geste intégré et décider si le feuillet mat doit habiller aussi le grand écran.
-- Après validation et contrôles de fin, marquer `v2-lot6`. La publication et la fusion nécessitent un accord explicite.
+- Exécuter les contrôles Playwright dans un environnement compatible, puis marquer `v2-lot6`. La publication et la fusion nécessitent un accord explicite.
