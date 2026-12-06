@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const preview = "/preview-memory";
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-test("l’essai court garde le détail des réponses au retour du passage", async ({ page }) => {
+test("l’essai court garde le détail des réponses au retour du passage", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(preview);
   const book = page.locator("[data-read-book]");
@@ -55,9 +55,10 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(page.locator("#recall-familiarity")).toHaveCount(0);
   await expect(source).toBeHidden();
   await expect(card).toBeHidden();
-  await page.keyboard.press("Tab");
+  const tabKey = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tabKey);
   await expect(sources.locator("summary")).toBeFocused();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tabKey);
   await expect(back).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(question).toBeFocused();
@@ -84,13 +85,11 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
   await expect(question).toBeFocused();
   await expect(card.locator("legend")).toHaveCount(0);
   await expect(card.locator("[data-card-stage]").getByRole("button")).toHaveCount(2);
-  const binaryGaps = await question.evaluate((heading) => ({
-    before: heading.getBoundingClientRect().top - heading.previousElementSibling!.getBoundingClientRect().bottom,
-    after: heading.nextElementSibling!.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
-    line: Number.parseFloat(getComputedStyle(heading).lineHeight),
-  }));
-  expect(binaryGaps.before).toBeCloseTo(binaryGaps.line);
-  expect(binaryGaps.after).toBeCloseTo(0);
+  const line = await question.evaluate((heading) => Number.parseFloat(getComputedStyle(heading).lineHeight));
+  await expect.poll(() => question.evaluate((heading) => [
+    heading.getBoundingClientRect().top - heading.previousElementSibling!.getBoundingClientRect().bottom,
+    heading.nextElementSibling!.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
+  ])).toEqual([line, 0]);
   await page.keyboard.press("f");
   await expect(card.locator("legend")).toHaveText(/Pourquoi/);
   const lastTab = card.getByRole("button", { name: /Carte 3/ });
@@ -100,7 +99,7 @@ test("l’essai court garde le détail des réponses au retour du passage", asyn
     const binary = legend.closest("fieldset")!.previousElementSibling!;
     return legend.getBoundingClientRect().top - binary.getBoundingClientRect().bottom;
   });
-  expect(reasonGap).toBeCloseTo(binaryGaps.line);
+  expect(reasonGap).toBeCloseTo(line);
   await expect(correction).toContainText("Maintenant, pourquoi");
   await review.click();
   await expect(page.locator("#recall-confidence")).toBeFocused();
@@ -145,8 +144,12 @@ test("les intercalaires conservent les réponses et le brouillon à 440 px", asy
   await second.click();
   const field = stage.getByRole("textbox");
   await field.fill("mé");
+  await expect(field).toBeFocused();
   await third.click();
-  await heading.press("f");
+  await expect(third).toHaveAttribute("aria-current", "step");
+  await expect(heading).toContainText("Se sentir sûr de soi");
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("f");
   await expect(stage.locator("fieldset button").first()).toBeFocused();
   await page.keyboard.press("3");
   await expect(third).toHaveAttribute("data-card-result", "correct");

@@ -16,8 +16,9 @@
 - Pour servir la page avec Next.js en local, lancer `GRASP_LOT6_PREVIEW=1 npm run dev -- --hostname 127.0.0.1`, puis ouvrir `/preview-memory`.
 - Lint, types et 63 tests unitaires réussis. Build de production réussi avec Webpack et les polices du lot 5, en copie isolée hors ligne.
 - Le nouvel aperçu a été vérifié dans le navigateur à 440 et 1440 px. Les mesures confirment les hauteurs réelles des deux fiches et les tailles intermédiaires de la pile dans les deux sens. La relecture et l’écran de fin gardent le fond pointillé.
-- Chromium piloté par Playwright échoue au démarrage sur ce Mac. La suite Playwright, avec Axe et les comparaisons aux références, reste à exécuter dans un environnement compatible.
+- Playwright démarre depuis Terminal sur ce Mac. La première passe d’Alexandre a donné 66 réussites, 16 omissions prévues et 4 échecs. Les comparaisons visuelles n’ont pas démarré.
+- Le clic perdu en quittant un brouillon à 440 px a été reproduit puis corrigé. Les intercalaires gardent leur position au focus. L’espacement du vrai ou faux a été stabilisé et vérifié à 375 px. Le test de tabulation utilise Option + Tab dans WebKit sur Mac.
 
 ## Suite
 
-- Exécuter les contrôles Playwright dans un environnement compatible, puis marquer `v2-lot6`. La publication et la fusion nécessitent un accord explicite.
+- Relancer `npm run test` depuis Terminal pour confirmer les corrections dans Chromium et WebKit et exécuter les comparaisons visuelles, puis marquer `v2-lot6`. La publication et la fusion nécessitent un accord explicite.

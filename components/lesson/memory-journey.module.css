@@ -44,10 +44,6 @@ main.desk {
   .desk .deck:not([hidden]):has([data-card-series]) {
     display: grid;
   }
-
-  .desk:has([data-phase="recall"] [data-card-series] input:focus) {
-    align-items: start;
-  }
 }
 
 @media (--desktop) {

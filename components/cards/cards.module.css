@@ -219,7 +219,7 @@
   margin-block: 0 var(--card-grid);
 }
 
-.lessonSeries .binaryQuestion {
+.lessonSeries .question.binaryQuestion {
   margin-block: var(--card-grid) 0;
 }
 
