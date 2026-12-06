@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Clôture du lot 5 comme prototype actée par Alexandre. Le parcours du lot 6 est validé sur la branche `lot-6`. Les contrôles Playwright restent à exécuter avant le tag. Lire `docs/STATUS.md` pour la reprise.
+Lot 2b validé et marqué `v2-lot2`. Lot 3 testé sur une base isolée. Lot 4 validé et marqué `v2-lot4`. Clôture du lot 5 comme prototype actée par Alexandre. Le lot 6 est validé et marqué `v2-lot6` localement. Le lot 8 est la prochaine étape de la livraison CV, le lot 7 est en réserve. Lire `docs/STATUS.md` pour la reprise.
 
 ## Journal des décisions
 

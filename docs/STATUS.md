@@ -1,8 +1,8 @@
 # État de reprise
 
-## Lot 6 · Parcours validé, contrôles de clôture en attente
+## Lot 6 · Clôturé localement
 
-- Le lot 6 est sur la branche `lot-6`, créée depuis `v2-lot5-prototype` (`3506881`). Le bilan du lot 5 reste dans l’historique à `v2-lot5-prototype:docs/STATUS.md`.
+- Le lot 6 est validé par Alexandre et marqué `v2-lot6` sur la branche locale `lot-6`. Le lot 5 reste consultable à `v2-lot5-prototype:docs/STATUS.md`.
 - Le périmètre CV est dans [le PRD](PRD.md) et [la spec](SPEC.md), §7, §10 et §14. Le lot 8 porte l’accueil public, `/demo` et le sélecteur de langue.
 - La première leçon, sur le rappel de mémoire, et ses trois cartes forment l’essai court. Deux leçons facultatives prolongent le parcours, sur la correction puis l’espacement. Les sept cartes, leurs passages et leurs identifiants concordent en français et en anglais.
 - Alexandre a validé le rendu de la dernière revue. Le feuillet N2 en papier mat habille le mobile et deux bords de papier donnent du relief sur desktop. Le fond pointillé couvre toutes les étapes. Les intercalaires indiquent le résultat après correction et restent accessibles tout au long des exercices. Voir [le design](DESIGN.md), §7.1.
@@ -16,9 +16,12 @@
 - Pour servir la page avec Next.js en local, lancer `GRASP_LOT6_PREVIEW=1 npm run dev -- --hostname 127.0.0.1`, puis ouvrir `/preview-memory`.
 - Lint, types et 63 tests unitaires réussis. Build de production réussi avec Webpack et les polices du lot 5, en copie isolée hors ligne.
 - Le nouvel aperçu a été vérifié dans le navigateur à 440 et 1440 px. Les mesures confirment les hauteurs réelles des deux fiches et les tailles intermédiaires de la pile dans les deux sens. La relecture et l’écran de fin gardent le fond pointillé.
-- Playwright démarre depuis Terminal sur ce Mac. La première passe d’Alexandre a donné 66 réussites, 16 omissions prévues et 4 échecs. Les comparaisons visuelles n’ont pas démarré.
+- Le 6 décembre 2026, `npm run test` a réussi depuis Terminal sur le Mac d’Alexandre : 63 tests unitaires, 70 tests Chromium/WebKit et 6 comparaisons visuelles de l’accueil et du guide de styles. Les 16 omissions sont prévues par la configuration WebKit. Pour relancer la suite en cas de blocage au démarrage de Chromium dans Codex, utiliser Terminal.
 - Le clic perdu en quittant un brouillon à 440 px a été reproduit puis corrigé. Les intercalaires gardent leur position au focus. L’espacement du vrai ou faux a été stabilisé et vérifié à 375 px. Le test de tabulation utilise Option + Tab dans WebKit sur Mac.
 
-## Suite
+## Suite · Livraison CV
 
-- Relancer `npm run test` depuis Terminal pour confirmer les corrections dans Chromium et WebKit et exécuter les comparaisons visuelles, puis marquer `v2-lot6`. La publication et la fusion nécessitent un accord explicite.
+- Le tag et la branche restent locaux. D’après les références locales, `lot-6` contient aussi les lots dont les commits ne sont pas encore sur `origin/main`. Vérifier l’écart avant de choisir la base du lot 8 ou toute intégration. Un push de branche sert à une prévisualisation Vercel demandée. La fusion dans `main` déclenche la production et demande un accord distinct.
+- **Lot 7 en réserve.** Les captures, « Explique-moi », le profil adaptatif, la génération personnalisée et la répétition espacée complète sont hors du périmètre CV.
+- **Lot 8** · Conserver l’accueil du CV sur `/`, ajouter « Essayer la démo », ouvrir `/demo` sans compte, sans Gemini et sans base, préserver la progression lors du passage FR/EN et ajouter le lien vers la démo sur `/sign-in`. Se référer à la spec, §10 et §14, et présenter le plan avant de coder.
+- **Lot 9** · Contrôler le lien du CV et son aperçu après publication autorisée. Tester en navigation privée sur mobile et desktop, avec une passe clavier, puis préparer la fiche d’entretien locale.
