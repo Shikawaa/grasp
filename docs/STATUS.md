@@ -10,6 +10,8 @@
 
 ## Revue
 
+- Retour d’Alexandre sur l’aperçu. Les suites du parcours restent sur le thème de la mémoire, avec les leçons distinctes « Que faire d’une erreur ? » et « Quand rouvrir le carnet ? ». Les boutons indiquent maintenant le numéro de la leçon suivante. Les trois rubans de l’étape 2 de « Comment ça marche » sont espacés de 8 px à la taille de base.
+- Après ces retouches, lint, typecheck, build, 8 tests unitaires ciblés et les 20 contrôles Chromium de l’accueil et de `/demo` passent. Le serveur du bureau Cloud utilise le nouveau build.
 - Aperçu de production Cloud sur le port 3000. Les entrées `/` et `/sign-in`, le parcours `/demo` et les deux images de partage Open Graph répondent sans clés. Vérifiés à 375, 768, 1024 et 1440 px, au clavier et en mouvement réduit. Captures dans `screenshots/lot-8/`.
 - `npm run lint`, `npm run typecheck` et `npm run build` passent. Google Fonts est bloqué dans Cloud. Le build utilise temporairement les polices Fraunces et Caveat de Fontsource via `NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/grasp-build-probe/fonts/mock-turbopack.cjs` et le serveur local de polices sur le port 3178.
 - `npm run test` passe les 63 tests unitaires, puis s’arrête faute de navigateur Playwright. Les 63 tests responsive passent avec Chromium système via `/tmp/grasp-playwright-chromium.config.ts`, sur le serveur de test au port 3100 avec `GRASP_LOT6_PREVIEW=1` pour la suite du lot 6. Axe ne relève aucune violation sur la conclusion FR/EN testée.
