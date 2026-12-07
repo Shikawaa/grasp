@@ -1,21 +1,23 @@
 # État de reprise
 
-## Lot 8 · Démo publique validée dans Cloud
+## Lot 9 · Livraison CV en préparation
 
-- Alexandre a validé le lot 8 après essai dans le bureau Cloud. Le tag `v2-lot8` reste local sur `lot-8` dans Codex Cloud. La branche part de `origin/lot-6` à `81b0874`. Le tag `v2-lot6` est sur son Mac et le bilan du lot 6 est accessible avec `git show 81b0874:docs/STATUS.md`.
-- Le périmètre et les références sont dans [le PRD](PRD.md) (§3, F14–F16), [la spec](SPEC.md) (§10 et §14) et [le design](DESIGN.md) (§7.1, §7.3 et §10).
-- Alexandre a validé l’accueil du CV sur `/`, l’entrée « Essayer la démo », le lien depuis `/sign-in`, le parcours mémoire intégral en FR/EN et la suppression de la programmation quotidienne Vercel pour la version CV.
-- Les trois cartes de la première leçon forment l’essai court, estimé à environ trois minutes d’après la longueur du texte et des exercices. Après la première et la deuxième leçon, on peut continuer ou terminer. La conclusion présente les liens d’Alexandre et permet de recommencer ou de retourner à l’accueil.
-- La démo fonctionne sans compte, Neon ni Gemini. La bascule FR/EN conserve l’étape, les corrections et le brouillon dans le parcours ouvert.
+- Alexandre a validé le lot 8, le plan du lot 9 et le maintien de l’adresse `https://grasp-gold.vercel.app/`. Le lot 7 reste en réserve. Le périmètre est dans [le PRD](PRD.md) (§3, F14–F16), [la spec](SPEC.md) (§10, §12–§14) et [le design](DESIGN.md) (§7.3, §9–§10).
+- `lot-9` part de `origin/lot-8` à `dc69680`. `origin/main` à `8c3af8a` est son ancêtre, avec 84 commits et 243 fichiers d’écart avant les changements du lot 9. La livraison inclut les fondations du carnet, le prototype privé des lots 3 à 5 et la démo publique des lots 6 et 8. Les migrations sont des fichiers du dépôt, à exécuter séparément de la publication si le prototype privé est repris.
+- Le [déploiement GitHub Production](https://api.github.com/repos/Shikawaa/grasp/deployments/6684171970/statuses) associe `8c3af8a` au projet Vercel `shikawaa/grasp`. Le même projet a construit `dc69680` en Preview. Une fusion dans `main` peut déclencher automatiquement la production. La configuration du domaine et de la branche est à confirmer dans Vercel.
+- Le contrôle local a reproduit une image Open Graph française prioritaire dans les deux langues. Les PNG ont désormais leurs propres routes, et les métadonnées n’annoncent que l’image de la langue active. Le test Playwright vérifie les deux versions.
+- `vercel.json` ne contient aucune planification, comme sur `origin/main`. Le tableau de bord Vercel doit confirmer l’état des Cron Jobs et `NEXT_PUBLIC_SITE_URL=https://grasp-gold.vercel.app` pour la Production. Cette variable fournit le domaine des images de partage.
+- Le build Vercel Production exige `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` et `OWNER_EMAILS` pour la connexion privée. Les pages de la démo sont autonomes. `APP_DATABASE_URL` sert aux données du prototype privé et `GEMINI_API_KEY` à sa génération.
+- La fiche d’entretien en français a été relue et conservée dans un fichier privé hors du dépôt.
 
-## Revue
+## Contrôles
 
-- Retour d’Alexandre sur l’aperçu. Les suites du parcours restent sur le thème de la mémoire, avec les leçons distinctes « Que faire d’une erreur ? » et « Quand rouvrir le carnet ? ». Les boutons indiquent maintenant le numéro de la leçon suivante. Les trois rubans de l’étape 2 de « Comment ça marche » sont espacés de 8 px à la taille de base.
-- Après ces retouches, lint, typecheck, build, 8 tests unitaires ciblés et les 20 contrôles Chromium de l’accueil et de `/demo` passent. Le serveur du bureau Cloud utilise le nouveau build.
-- Aperçu de production Cloud sur le port 3000. Les entrées `/` et `/sign-in`, le parcours `/demo` et les deux images de partage Open Graph répondent sans clés. Vérifiés à 375, 768, 1024 et 1440 px, au clavier et en mouvement réduit. Captures dans `screenshots/lot-8/`.
-- `npm run lint`, `npm run typecheck` et `npm run build` passent. Google Fonts est bloqué dans Cloud. Le build utilise temporairement les polices Fraunces et Caveat de Fontsource via `NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/grasp-build-probe/fonts/mock-turbopack.cjs` et le serveur local de polices sur le port 3178.
-- `npm run test` passe les 63 tests unitaires, puis s’arrête faute de navigateur Playwright. Les 63 tests responsive passent avec Chromium système via `/tmp/grasp-playwright-chromium.config.ts`, sur le serveur de test au port 3100 avec `GRASP_LOT6_PREVIEW=1` pour la suite du lot 6. Axe ne relève aucune violation sur la conclusion FR/EN testée.
-- Lighthouse mobile sur le build Cloud donne 100 en performance et 100 en accessibilité sur `/welcome`, puis 94 et 100 sur `/demo`. Le LCP est d’environ 1,1 s sur les deux pages.
-- Sur Mac, `npm run test` passe les 63 tests unitaires et les 76 tests responsive Chromium et WebKit, avec 16 omissions WebKit prévues. Après actualisation des références de l’accueil avec les captures Mac, `npm run test:visual` passe les six comparaisons de l’accueil et du guide de styles à 375, 768 et 1440 px sur `03079af`.
-- La soumission réelle du formulaire de connexion privée dépend de `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` et `OWNER_EMAILS`. Le lien de connexion vers la démo se teste sans ces réglages.
-- Le lot 7 reste en réserve. Tout push, fusion ou déploiement attend un accord explicite. Le contrôle de l’URL du CV après publication relève du lot 9, y compris la valeur de `NEXT_PUBLIC_SITE_URL` pour l’aperçu de partage.
+- Bilan du lot 8 dans `git show dc69680:docs/STATUS.md`. Sur Mac, 63 tests unitaires et 76 contrôles Chromium et WebKit passent, avec 16 omissions WebKit prévues. Les six comparaisons visuelles Mac passent sur `03079af`.
+- Le build Cloud utilise webpack et les polices Fraunces et Caveat de Fontsource via un réglage temporaire hors du dépôt. Les requêtes Google Fonts sont bloquées dans cet environnement.
+- Sur le lot 9, lint, typecheck, build, 63 tests unitaires et 64 tests responsive Chromium passent. Le parcours public passe au clavier à 1 440 px et en émulation tactile à 375 px dans des sessions neuves, sur un serveur lancé sans réglages Neon, Gemini ni compte. La relecture, les trois leçons, leurs cartes, la bascule FR/EN, la fin de la démo et le lien depuis `/sign-in` passent. La sonde LinkedInBot reçoit deux aperçus localisés avec une image 1 200 × 630 par langue.
+- Lighthouse mobile sur le build corrigé donne 95 en performance et 100 en accessibilité sur `/`, 94 et 100 sur `/welcome`, puis 100 et 100 sur `/demo`. Le LCP est d’environ 1,07 s sur les trois pages.
+- La politique réseau publiée de Cloud refuse l’hôte `grasp-gold.vercel.app`. La demande d’ouverture pour ce chat a été rejetée par cette configuration. Le contrôle depuis le lien exact du CV nécessite cet accès.
+
+## Prochaine action
+
+- Confirmer les réglages Vercel et demander l’accord explicite avant tout push, fusion ou déploiement. Après publication autorisée, vérifier la version et le parcours depuis le lien du CV en navigation privée, sur mobile, desktop et au clavier, puis les aperçus FR/EN et Lighthouse mobile sur `/welcome` et `/demo`.

@@ -27,7 +27,7 @@ En cas de contradiction entre ces documents, signale-la et demande, plutôt que 
 
 ## Stack
 
-Next.js (App Router), React, TypeScript strict, CSS Modules sémantiques, tokens CSS, primitives Radix, Neon Postgres, Neon Auth, Gemini via `@google/genai` (outil `google_search`), API Wikipédia, Jina Reader, `ts-fsrs`, `zod`, Vitest, Playwright, Vercel avec une tâche planifiée. Les versions exactes sont dans `package.json`, et le détail dans `docs/SPEC.md` (section 2).
+Next.js (App Router), React, TypeScript strict, CSS Modules sémantiques, tokens CSS, primitives Radix, Neon Postgres, Neon Auth, Gemini via `@google/genai` (outil `google_search`), API Wikipédia, Jina Reader, `ts-fsrs`, `zod`, Vitest, Playwright et Vercel. La génération planifiée du prototype est désactivée pour la version CV. Les versions exactes sont dans `package.json`, et le détail dans `docs/SPEC.md` (section 2).
 
 ## Commandes
 
@@ -55,7 +55,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 ## Règles
 
 **Méthode de travail**
-1. Un lot = une branche dédiée créée depuis le `main` validé, sauf base explicitement choisie par Alexandre. Dans Codex Cloud, `lot-8` part de `origin/lot-6` à `81b0874`. Tout push, fusion ou déploiement demande l’accord explicite d’Alexandre.
+1. Un lot = une branche dédiée créée depuis le `main` validé, sauf base explicitement choisie par Alexandre. Dans Codex Cloud, `lot-9` part de `origin/lot-8` à `dc69680`. Tout push, fusion ou déploiement demande l’accord explicite d’Alexandre.
 2. Un lot à la fois, dans l'ordre de `docs/SPEC.md` (§14). Avant de coder, soumets ensemble le périmètre, l'ordre des étapes et les décisions qui changent le résultat. Relis `DESIGN.md` et les maquettes, puis montre un exemple rapide pour les choix visuels encore ouverts. Pour chaque lot ou sous-lot, recommande le modèle et le raisonnement les moins coûteux qui conviennent, justifie le choix et précise le changement à faire si le réglage actif est connu.
 3. Après validation, développe le lot d'un bloc. Scinde-le si son volume ou une dépendance rend la livraison groupée difficile à vérifier. Priorise les résultats visibles pour l'apprentissage, la clarté des actions et la fiabilité du parcours. Tranche les détails réversibles avec les guides. Regroupe les vraies questions par série et attends la réponse avant la suivante.
 4. En fin de lot, présente une seule revue avec une prévisualisation testable. Alexandre fait son retour point par point, puis les corrections sont traitées en une passe groupée. Pour clôturer le lot :
@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Le lot 6 est validé à `81b0874` et marqué `v2-lot6` sur le Mac d’Alexandre. Le lot 8 est validé par Alexandre et marqué `v2-lot8` sur `lot-8` dans Codex Cloud. WebKit et les six comparaisons visuelles passent sur Mac. Voir `docs/STATUS.md` pour le bilan. Le lot 7 est en réserve. La mise en production et le contrôle du lien du CV relèvent du lot 9.
+Le lot 6 est validé à `81b0874`. Le lot 8 est validé à `dc69680` avec le bilan des tests Mac. Le lot 7 est en réserve. Le lot 9 prépare la livraison à l’adresse Vercel du CV. Voir `docs/STATUS.md` pour les contrôles et les accords en attente.
 
 ## Journal des décisions
 
