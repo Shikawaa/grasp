@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Le lot 6 est validé à `81b0874` et marqué `v2-lot6` sur le Mac d’Alexandre. Le lot 8 est en revue sur `lot-8` dans Codex Cloud. Le lot 7 est en réserve. La mise en production et le contrôle du lien du CV relèvent du lot 9. Lire `docs/STATUS.md` pour la reprise.
+Le lot 6 est validé à `81b0874` et marqué `v2-lot6` sur le Mac d’Alexandre. Le lot 8 est validé par Alexandre et marqué `v2-lot8` sur `lot-8` dans Codex Cloud. Les contrôles Mac sont consignés dans `docs/STATUS.md`. Le lot 7 est en réserve. La mise en production et le contrôle du lien du CV relèvent du lot 9.
 
 ## Journal des décisions
 

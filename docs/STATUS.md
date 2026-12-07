@@ -1,8 +1,8 @@
 # État de reprise
 
-## Lot 8 · Démo publique pour le CV
+## Lot 8 · Démo publique validée dans Cloud
 
-- `lot-8` est la branche de travail Codex Cloud, créée depuis `origin/lot-6` à `81b0874`. Le tag `v2-lot6` est sur le Mac d’Alexandre. Le bilan du lot 6 est accessible avec `git show 81b0874:docs/STATUS.md`.
+- Alexandre a validé le lot 8 après essai dans le bureau Cloud. Le tag `v2-lot8` reste local sur `lot-8` dans Codex Cloud. La branche part de `origin/lot-6` à `81b0874`. Le tag `v2-lot6` est sur son Mac et le bilan du lot 6 est accessible avec `git show 81b0874:docs/STATUS.md`.
 - Le périmètre et les références sont dans [le PRD](PRD.md) (§3, F14–F16), [la spec](SPEC.md) (§10 et §14) et [le design](DESIGN.md) (§7.1, §7.3 et §10).
 - Alexandre a validé l’accueil du CV sur `/`, l’entrée « Essayer la démo », le lien depuis `/sign-in`, le parcours mémoire intégral en FR/EN et la suppression de la programmation quotidienne Vercel pour la version CV.
 - Les trois cartes de la première leçon forment l’essai court, estimé à environ trois minutes d’après la longueur du texte et des exercices. Après la première et la deuxième leçon, on peut continuer ou terminer. La conclusion présente les liens d’Alexandre et permet de recommencer ou de retourner à l’accueil.
@@ -16,6 +16,6 @@
 - `npm run lint`, `npm run typecheck` et `npm run build` passent. Google Fonts est bloqué dans Cloud. Le build utilise temporairement les polices Fraunces et Caveat de Fontsource via `NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/tmp/grasp-build-probe/fonts/mock-turbopack.cjs` et le serveur local de polices sur le port 3178.
 - `npm run test` passe les 63 tests unitaires, puis s’arrête faute de navigateur Playwright. Les 63 tests responsive passent avec Chromium système via `/tmp/grasp-playwright-chromium.config.ts`, sur le serveur de test au port 3100 avec `GRASP_LOT6_PREVIEW=1` pour la suite du lot 6. Axe ne relève aucune violation sur la conclusion FR/EN testée.
 - Lighthouse mobile sur le build Cloud donne 100 en performance et 100 en accessibilité sur `/welcome`, puis 94 et 100 sur `/demo`. Le LCP est d’environ 1,1 s sur les deux pages.
-- Sur Mac, relancer WebKit et les six comparaisons Chromium de l’accueil et du guide de styles à 375, 768 et 1440 px. La mise à jour des références de l’accueil attend la validation visuelle d’Alexandre.
+- Sur Mac, il reste les tests WebKit et les six comparaisons Chromium de l’accueil et du guide de styles à 375, 768 et 1440 px. Comparer les références de l’accueil au rendu validé avant de les actualiser.
 - La soumission réelle du formulaire de connexion privée dépend de `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` et `OWNER_EMAILS`. Le lien de connexion vers la démo se teste sans ces réglages.
 - Le lot 7 reste en réserve. Tout push, fusion ou déploiement attend un accord explicite. Le contrôle de l’URL du CV après publication relève du lot 9.
