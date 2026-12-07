@@ -119,7 +119,7 @@ export function MemoryJourney({
                 ) : (
                   <>
                     <TapeButton id={`${lesson.id}:next-lesson`} onClick={continueJourney}>
-                      {demo?.continue ?? copy.nextLesson}
+                      {demo ? demo.readLesson.replace("{step}", String(position + 2)) : copy.nextLesson}
                     </TapeButton>
                     {demo ? (
                       <SecondaryAction onClick={() => setStage("ended")}>{demo.finish}</SecondaryAction>

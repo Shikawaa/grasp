@@ -435,7 +435,7 @@ const rawEn = {
   },
   demo: {
     notice: "Demo, nothing is saved",
-    continue: "Continue",
+    readLesson: "Read lesson {step}",
     finish: "Finish the demo",
     title: "That’s Grasp.",
     takeaway: "A notebook for discovering new topics and remembering what you learn.",

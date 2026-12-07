@@ -437,7 +437,7 @@ const rawFr = {
   },
   demo: {
     notice: "Démo, rien n’est enregistré",
-    continue: "Continuer",
+    readLesson: "Lire la leçon {step}",
     finish: "Terminer la démo",
     title: "C’est Grasp.",
     takeaway: "Un carnet pour découvrir de nouveaux sujets et s’en souvenir.",
