@@ -62,7 +62,7 @@
 | `/api/captures` | Privé | Traite une capture (lien, texte ou image) |
 | `/api/explain` | Privé | Questions de suivi de l'explique-moi |
 | `/api/cron/generation` | Tâche planifiée | Termine les parcours inachevés (protégée par `CRON_SECRET`) |
-| `/opengraph-image` | Public | Image d'aperçu (`next/og`), dans les deux langues |
+| `/opengraph-image/fr`, `/opengraph-image/en` | Public | Images d'aperçu (`next/og`) en français et en anglais |
 
 **Proxy** (`proxy.ts` en Next.js 16, `middleware.ts` sinon) :
 - Un visiteur non connecté sur `/` est réécrit vers `/welcome`.
@@ -295,7 +295,7 @@ Ces règles figurent dans les prompts, avec deux leçons modèles validées par 
   - Le déploiement CV désactive la tâche Vercel de génération.
   - Les sources et leurs licences sont affichées.
 - **Landing** · Server Component. Les aperçus peuvent utiliser les contenus de démo intégrés.
-- **Métadonnées** : `metadataBase` depuis `NEXT_PUBLIC_SITE_URL`, titre, description, Open Graph et `app/opengraph-image.tsx`, dans la langue du visiteur.
+- **Métadonnées** : `metadataBase` depuis `NEXT_PUBLIC_SITE_URL`, titre, description et une image Open Graph dans la langue du visiteur, servie par `app/opengraph-image/[locale]/route.tsx`.
 
 ## 11. Sécurité et accès
 

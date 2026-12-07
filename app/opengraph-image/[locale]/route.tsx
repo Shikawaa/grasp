@@ -6,13 +6,11 @@ import { isLocale, locales } from "@/lib/i18n/config";
 
 const size = { width: 1200, height: 630 };
 
-export function generateImageMetadata() {
-  return locales.map((locale) => ({
-    id: locale,
-    alt: getDictionary(locale).metadata.title,
-    contentType: "image/png",
-    size,
-  }));
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
 }
 
 function readToken(source: string, name: string) {
@@ -21,8 +19,8 @@ function readToken(source: string, name: string) {
   return value;
 }
 
-export default async function OpenGraphImage({ id }: { id: Promise<string> }) {
-  const locale = await id;
+export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   if (!isLocale(locale)) return new Response(null, { status: 404 });
 
   const { brand, metadata } = getDictionary(locale);
@@ -63,6 +61,10 @@ export default async function OpenGraphImage({ id }: { id: Promise<string> }) {
         <div>{metadata.description}</div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Geist", data: font, weight: 400 }] },
+    {
+      ...size,
+      fonts: [{ name: "Geist", data: font, weight: 400 }],
+      headers: { "Cache-Control": "public, max-age=0, must-revalidate" },
+    },
   );
 }

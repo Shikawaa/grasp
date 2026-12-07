@@ -3,6 +3,29 @@ import { expect, test, type Page } from "@playwright/test";
 const firstLessonFr = "Pourquoi se tester aide à retenir ?";
 const firstLessonEn = "Why does testing yourself help?";
 
+test("l’aperçu de partage annonce une seule image dans la langue de l’accueil", async ({ browser, baseURL, request }) => {
+  for (const [locale, ogLocale] of [["fr", "fr_FR"], ["en", "en_US"]]) {
+    const context = await browser.newContext({ baseURL, locale });
+    try {
+      const page = await context.newPage();
+      await page.goto("/");
+
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", ogLocale);
+
+      const image = page.locator('meta[property="og:image"]');
+      await expect(image).toHaveCount(1);
+      await expect(image).toHaveAttribute("content", new RegExp(`/opengraph-image/${locale}$`));
+    } finally {
+      await context.close();
+    }
+
+    const response = await request.get(`/opengraph-image/${locale}`);
+    await expect(response).toBeOK();
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
+});
+
 test("l’accueil et la connexion ouvrent la démo publique dans les deux langues", async ({ page, browserName }) => {
   const serviceRequests: string[] = [];
   page.on("request", (request) => {
