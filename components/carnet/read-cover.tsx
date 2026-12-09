@@ -134,6 +134,7 @@ export function ReadingBook({
   const passageReview = returning && passageId && typeof lesson === "function"
     ? { id: passageId, returnAction: <div className={styles.inlineReturn}>{readAction}</div> }
     : undefined;
+  const lessonTitle = <Title className={styles.lessonTitle} ref={titleRef} tabIndex={-1}>{title}</Title>;
 
   return (
     <div className={clsx(styles.workspace, singlePage && styles.singleWorkspace)}>
@@ -142,8 +143,12 @@ export function ReadingBook({
         {(!singlePage || !inRecall) && (
           <Page className={styles.lesson} color={tone} ref={readingPage}>
             <p className={styles.meta}>{meta}</p>
-            <Title className={styles.lessonTitle} ref={titleRef} tabIndex={-1}>{title}</Title>
-            {singlePage && <MarkerUnderline className={styles.lessonUnderline} id={id} tone="lavender" />}
+            {singlePage ? (
+              <div className={styles.underlinedTitle}>
+                {lessonTitle}
+                <MarkerUnderline className={styles.lessonUnderline} fitToWidth id={id} tone="lavender" />
+              </div>
+            ) : lessonTitle}
             <div className={styles.passageFrame}>
               <div className={styles.passage} inert={inRecall || phase === "closing"} ref={passage}>
                 {typeof lesson === "function" ? lesson(passageReview) : lesson}

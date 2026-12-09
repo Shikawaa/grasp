@@ -173,21 +173,25 @@ export function MarkerUnderline({
   className,
   id,
   tone = "butter",
+  fitToWidth = false,
 }: {
   className?: string;
   id: string;
   tone?: UnderlineTone;
+  fitToWidth?: boolean;
 }) {
-  const underline = getUnderlineGeometry(id);
+  const { curve, path, viewBox } = getUnderlineGeometry(id);
+  const start = fitToWidth ? curve.start.x : 0;
+  const width = fitToWidth ? curve.end.x - start : viewBox.width;
 
   return (
     <svg
       className={clsx(styles.underline, styles[`underline--${tone}`], className)}
-      viewBox="0 0 100 8"
+      viewBox={`${start} 0 ${width} ${viewBox.height}`}
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path pathLength="1" d={underline.path} />
+      <path pathLength="1" d={path} />
     </svg>
   );
 }

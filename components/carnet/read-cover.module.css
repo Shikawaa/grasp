@@ -199,6 +199,16 @@
     font-size: var(--font-title-desktop);
   }
 
+  .underlinedTitle {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  .underlinedTitle .lessonUnderline {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+
   .readMark {
     font-size: var(--font-note-desktop);
   }
