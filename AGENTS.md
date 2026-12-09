@@ -111,7 +111,7 @@ docs/         PRD.md, SPEC.md, DESIGN.md, mockups/
 
 ## État
 
-Le lot 6 est validé à `81b0874`. Le lot 8 est validé à `dc69680` avec le bilan des tests Mac. Le lot 7 est en réserve. Le lot 9 prépare la livraison à l’adresse Vercel du CV. Voir `docs/STATUS.md` pour les contrôles et les accords en attente.
+Le lot 6 est validé à `81b0874`. Le lot 8 est validé à `dc69680` avec le bilan des tests Mac. Le lot 7 est en réserve. Le lot 9 est en validation finale sur l’aperçu privé avant publication à l’adresse Vercel du CV. Voir `docs/STATUS.md` pour les contrôles et les accords en attente.
 
 ## Journal des décisions
 

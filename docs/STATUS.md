@@ -10,14 +10,21 @@
 - Le build Vercel Production exige `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` et `OWNER_EMAILS` pour la connexion privée. Les pages de la démo sont autonomes. `APP_DATABASE_URL` sert aux données du prototype privé et `GEMINI_API_KEY` à sa génération.
 - La fiche d’entretien en français a été relue et conservée dans un fichier privé hors du dépôt.
 
+## Revue recruteur du 9 décembre 2026
+
+- Alexandre a validé l’accueil, le plan de revue, la mention du thème de la mémoire près du bouton, l’annonce des deux leçons facultatives dans la première leçon et l’élargissement des boutons de langue. Les deux fiches de l’accueil servent de liens vers la démo, comme prévu au PRD.
+- Le trait rejoint la fin des titres de leçon sur desktop. La carte à trous accepte la bonne réponse en français ou en anglais, même après une bascule. Les liens des fiches, les titres des pages et les marques de correction sont annoncés. Les choix déjà verrouillés quittent l’ordre de tabulation et n’avancent plus la démo avec Entrée.
+- Contrôles de géométrie sur `/`, `/demo` et `/sign-in` à 320, 375, 768, 1024 et 1440 px, en FR et EN. Les deux cibles FR/EN atteignent 44 × 44 px. Aucun débordement horizontal et trait aligné sur le titre à 1024 et 1440 px.
+- Sur le build de revue, lint, typecheck, build, 63 tests unitaires et 65 tests responsive Chromium passent. Le contrôle desktop d’`ExplainSheet` a expiré une fois et passe à la relance complète. La recette au clavier et en émulation tactile et les aperçus LinkedInBot FR/EN passent.
+- Lighthouse mobile atteint 96 en performance sur `/`, 95 sur `/welcome` et 98 sur `/demo`. Accessibilité à 100 et LCP d’environ 1,07 s sur les trois pages. Le nouveau rendu attend la validation visuelle avant la mise à jour des références Mac. Cette révision a été testée dans Chromium Cloud.
+
 ## Contrôles
 
 - Bilan du lot 8 dans `git show dc69680:docs/STATUS.md`. Sur Mac, 63 tests unitaires et 76 contrôles Chromium et WebKit passent, avec 16 omissions WebKit prévues. Les six comparaisons visuelles Mac passent sur `03079af`.
 - Le build Cloud utilise webpack et les polices Fraunces et Caveat de Fontsource via un réglage temporaire hors du dépôt. Les requêtes Google Fonts sont bloquées dans cet environnement.
-- Sur le lot 9, lint, typecheck, build, 63 tests unitaires et 64 tests responsive Chromium passent. Le parcours public passe au clavier à 1 440 px et en émulation tactile à 375 px dans des sessions neuves, sur un serveur lancé sans réglages Neon, Gemini ni compte. La relecture, les trois leçons, leurs cartes, la bascule FR/EN, la fin de la démo et le lien depuis `/sign-in` passent. La sonde LinkedInBot reçoit deux aperçus localisés avec une image 1 200 × 630 par langue.
-- Lighthouse mobile sur le build corrigé donne 95 en performance et 100 en accessibilité sur `/`, 94 et 100 sur `/welcome`, puis 100 et 100 sur `/demo`. Le LCP est d’environ 1,07 s sur les trois pages.
+- Avant la revue recruteur, le lot 9 a passé les contrôles du parcours sur un serveur lancé sans réglages Neon, Gemini ni compte. La sonde LinkedInBot reçoit une image 1 200 × 630 dans chaque langue.
 - La politique réseau publiée de Cloud refuse l’hôte `grasp-gold.vercel.app`. La demande d’ouverture pour ce chat a été rejetée par cette configuration. Le contrôle depuis le lien exact du CV nécessite cet accès.
 
 ## Prochaine action
 
-- Confirmer les réglages Vercel et demander l’accord explicite avant tout push, fusion ou déploiement. Après publication autorisée, vérifier la version et le parcours depuis le lien du CV en navigation privée, sur mobile, desktop et au clavier, puis les aperçus FR/EN et Lighthouse mobile sur `/welcome` et `/demo`.
+- Faire valider par Alexandre le build de revue dans l’aperçu privé, puis confirmer les réglages Vercel et obtenir l’accord explicite avant tout push, fusion ou déploiement. Après publication autorisée, vérifier la version et le parcours depuis le lien du CV en navigation privée, sur mobile, desktop et au clavier, puis les aperçus FR/EN et Lighthouse mobile sur `/welcome` et `/demo`.
