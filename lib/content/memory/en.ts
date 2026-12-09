@@ -50,6 +50,7 @@ export const memoryEn = [
         before: "To practice retrieving an idea later, close the notebook and put it into your own words from",
         after: ".",
         answer: "memory",
+        alternateAnswers: ["mémoire"],
         explanation: "With the text closed, you have to find the idea and express it yourself. That's what recall practice involves.",
       },
       {

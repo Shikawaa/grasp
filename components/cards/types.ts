@@ -1,6 +1,7 @@
 import type { TapeTone } from "@/components/carnet/tape";
 
 export type Choice = Readonly<{ id: string; label: string }>;
+export type ChoiceFeedback = Readonly<{ correct: string; wrong: string }>;
 
 type Exercise = Readonly<{
   id: string;
@@ -19,6 +20,7 @@ export type Cloze = Exercise & Readonly<{
   before: string;
   after: string;
   answer: string;
+  alternateAnswers?: readonly string[];
 }>;
 
 export type TrueFalse = Exercise & Readonly<{

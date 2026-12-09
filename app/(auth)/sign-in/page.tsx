@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Logo } from "@/components/carnet/logo";
@@ -7,6 +8,11 @@ import styles from "@/components/auth/auth-paper.module.css";
 import quietStyles from "@/components/carnet/quiet-controls.module.css";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { dictionary } = await getServerDictionary();
+  return { title: dictionary.auth.signInPageTitle };
+}
 
 export default async function SignInPage() {
   const { dictionary, locale } = await getServerDictionary();

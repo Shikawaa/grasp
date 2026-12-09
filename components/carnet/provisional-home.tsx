@@ -70,6 +70,7 @@ export function ProvisionalHome({
             <div className={styles["hero-visual"]}>
               <div className={styles["hero-card-stack"]}>
                 <Link
+                  aria-label={dictionary.welcome.lessonPreviewLink}
                   className={`${styles["hero-card"]} ${styles["hero-card--back"]}`}
                   data-testid="hero-card-back"
                   href="/demo"
@@ -79,6 +80,7 @@ export function ProvisionalHome({
                 </Link>
                 <div className={styles["hero-front-group"]}>
                   <Link
+                    aria-label={dictionary.welcome.reviewPreviewLink}
                     className={`${styles["hero-card"]} ${styles["hero-card--front"]}`}
                     data-testid="hero-card-front"
                     href="/demo"

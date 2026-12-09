@@ -86,6 +86,7 @@ export function MemoryJourney({
       key={`${lesson.id}:${attempt}`}
       lesson={(review) => (
         <>
+          {demo && position === 0 && !review && <Note small>{demo.intro}</Note>}
           {lesson.passages.map((passage) => {
             const id = `${lesson.id}-${passage.id}`;
             if (review && review.id !== id) return null;

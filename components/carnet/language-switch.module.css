@@ -1,13 +1,6 @@
 .language-switch {
   display: flex;
   align-items: center;
-}
-
-.language-switch {
-  gap: var(--space-3);
-}
-
-.language-switch {
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -17,6 +10,7 @@
 }
 
 .language-switch__button {
+  min-inline-size: var(--tap-min);
   min-height: var(--tap-min);
   padding: 0;
   border: 0;

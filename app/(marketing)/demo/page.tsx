@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import type { Metadata } from "next";
 import { LanguageSwitch } from "@/components/carnet/language-switch";
 import { Logo } from "@/components/carnet/logo";
 import { Note } from "@/components/carnet/note";
@@ -7,6 +8,11 @@ import styles from "@/components/lesson/memory-journey.module.css";
 import profile from "@/components/profile/profile.module.css";
 import { getMemoryLessons, memorySources } from "@/lib/content/memory";
 import { getServerDictionary } from "@/lib/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { dictionary } = await getServerDictionary();
+  return { title: dictionary.demo.pageTitle };
+}
 
 export default async function DemoPage() {
   const { dictionary, locale } = await getServerDictionary();

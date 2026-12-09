@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { TapeTone } from "@/components/carnet/tape";
 import { CardChoices } from "./card-choices";
-import type { TrueFalse } from "./types";
+import type { ChoiceFeedback, TrueFalse } from "./types";
 import styles from "./cards.module.css";
 
 export function CardTrueFalse({
@@ -14,7 +14,7 @@ export function CardTrueFalse({
   onChoose: (value: boolean) => void;
   onReason: (id: string) => void;
   reasonRef: Ref<HTMLFieldSetElement>;
-  labels: { true: string; false: string; why: string };
+  labels: { true: string; false: string; why: string; choiceFeedback: ChoiceFeedback };
   revealAfterChoice?: boolean;
 }) {
   const labelsForChoice = [
@@ -27,6 +27,7 @@ export function CardTrueFalse({
       <CardChoices
         choices={labelsForChoice}
         correctId={String(card.answer)}
+        feedback={labels.choiceFeedback}
         id={card.id}
         numbered={false}
         onChoose={(id) => onChoose(id === "true")}
@@ -39,6 +40,7 @@ export function CardTrueFalse({
           <CardChoices
             choices={card.reasons}
             correctId={card.correctReasonId}
+            feedback={labels.choiceFeedback}
             id={`${card.id}:reasons`}
             onChoose={onReason}
             selectedId={reasonId}

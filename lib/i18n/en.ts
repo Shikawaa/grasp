@@ -25,7 +25,9 @@ const rawEn = {
     description:
       "Grasp gets to know you, tells you precise topics through short lessons, and helps every idea stick.",
     tryDemo: "Try the demo",
-    demoNote: "No account needed · about 3 minutes",
+    demoNote: "No account needed · memory · about 3 minutes",
+    lessonPreviewLink: "Open the demo from the lesson preview",
+    reviewPreviewLink: "Open the demo from the review card",
     arrowNote: "a real review card",
     scrollNote: "more, this way",
     preview: {
@@ -360,6 +362,7 @@ const rawEn = {
     description: "Your learning space will be built here, one delivery at a time.",
   },
   auth: {
+    signInPageTitle: "Sign in · Grasp",
     signInTitle: "Open your notebook",
     signInDescription: "Enter your email and password.",
     demoMessage: "Grasp is currently private.",
@@ -396,6 +399,7 @@ const rawEn = {
   },
   cards: {
     kinds: { mcq: "Multiple choice", cloze: "Fill in the blank", trueFalse: "True or false" },
+    choiceFeedback: { correct: "Correct answer", wrong: "Selected answer, incorrect" },
     pickerLabel: "Demo cards",
     seriesLabel: "In this set",
     cardLabel: "Card {step} · {kind}",
@@ -434,7 +438,9 @@ const rawEn = {
     takeaway: "Close the notebook, recall the idea, then check your answer.",
   },
   demo: {
+    pageTitle: "Memory demo · Grasp",
     notice: "Demo, nothing is saved",
+    intro: "One lesson, three cards. Two more lessons if you want to keep going.",
     readLesson: "Read lesson {step}",
     finish: "Finish the demo",
     title: "That’s Grasp.",

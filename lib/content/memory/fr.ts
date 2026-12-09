@@ -50,6 +50,7 @@ export const memoryFr = [
         before: "Pour t’entraîner à retrouver une idée plus tard, ferme le carnet et essaie de la reformuler de",
         after: ".",
         answer: "mémoire",
+        alternateAnswers: ["memory"],
         explanation: "Quand le texte est fermé, c’est à toi de retrouver l’idée et de la formuler. C’est le geste du rappel.",
       },
       {

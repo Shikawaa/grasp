@@ -3,6 +3,30 @@ import { expect, test, type Page } from "@playwright/test";
 const firstLessonFr = "Pourquoi se tester aide à retenir ?";
 const firstLessonEn = "Why does testing yourself help?";
 
+test("le trait atteint la fin du titre de la première leçon sur desktop", async ({ page, isMobile }) => {
+  test.skip(isMobile, "La géométrie desktop se vérifie dans un contexte desktop.");
+  await page.goto("/demo");
+  for (const titleText of [firstLessonFr, firstLessonEn]) {
+    const title = page.getByRole("heading", { name: titleText, exact: true });
+    await expect(title).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    for (const width of [1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gap = await title.evaluate((heading) => {
+        const path = heading.nextElementSibling?.querySelector("path");
+        const transform = path?.getScreenCTM();
+        if (!path || !transform) throw new Error("Trait du titre introuvable");
+        const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(transform);
+        const text = document.createRange();
+        text.selectNodeContents(heading);
+        return Math.abs(text.getBoundingClientRect().right - end.x);
+      });
+      expect(gap).toBeLessThan(2);
+    }
+    if (titleText === firstLessonFr) await page.getByRole("button", { name: /Afficher en anglais/ }).click();
+  }
+});
+
 test("l’aperçu de partage annonce une seule image dans la langue de l’accueil", async ({ browser, baseURL, request }) => {
   for (const [locale, ogLocale] of [["fr", "fr_FR"], ["en", "en_US"]]) {
     const context = await browser.newContext({ baseURL, locale });
@@ -36,11 +60,21 @@ test("l’accueil et la connexion ouvrent la démo publique dans les deux langue
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText("Sans compte", { exact: false })).toBeVisible();
-  await expect(page.getByTestId("hero-card-back")).toHaveAttribute("href", "/demo");
-  await expect(page.getByTestId("hero-card-front")).toHaveAttribute("href", "/demo");
+  await expect(page.getByText("Sans compte · sur la mémoire · environ 3 minutes")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ouvrir la démo depuis l’aperçu de leçon" }))
+    .toHaveAttribute("href", "/demo");
+  await expect(page.getByRole("link", { name: "Ouvrir la démo depuis la carte de révision" }))
+    .toHaveAttribute("href", "/demo");
+  const languageButtons = page.getByRole("group", { name: "Langue" }).getByRole("button");
+  for (const button of await languageButtons.all()) {
+    const bounds = await button.boundingBox();
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
   await page.getByRole("link", { name: "Essayer la démo", exact: true }).click();
   await expect(page).toHaveURL(/\/demo$/);
+  await expect(page).toHaveTitle("Démo sur la mémoire · Grasp");
+  await expect(page.getByText("Une leçon, trois cartes. Deux autres leçons si tu veux poursuivre.")).toBeVisible();
   const title = page.getByRole("heading", { name: firstLessonFr, exact: true });
   const widths = browserName === "webkit" ? [375] : [375, 768, 1024, 1440];
   for (const width of widths) {
@@ -50,12 +84,14 @@ test("l’accueil et la connexion ouvrent la démo publique dans les deux langue
   }
 
   await page.goto("/sign-in");
+  await expect(page).toHaveTitle("Se connecter · Grasp");
   await expect(page.locator('input[type="email"]')).toBeVisible();
   await expect(page.getByText("Grasp est en accès privé pour l’instant.")).toBeVisible();
   await page.getByRole("button", { name: /Afficher en anglais/ }).click();
   await expect(page.getByText("Grasp is currently private.")).toBeVisible();
   await page.getByRole("link", { name: "Try the demo", exact: true }).click();
   await expect(page).toHaveURL(/\/demo$/);
+  await expect(page).toHaveTitle("Memory demo · Grasp");
   await expect(page.getByRole("heading", { name: firstLessonEn })).toBeVisible();
   expect(serviceRequests).toEqual([]);
 });
@@ -89,7 +125,14 @@ test("la langue change en conservant le passage, la correction et le brouillon",
   await page.getByRole("button", { name: "Back to the card" }).click();
   await expect(question).toBeFocused();
   await expect(correction).toContainText("Almost.");
-  await expect(card.locator('[data-answer="wrong"]')).toContainText("Rereading the whole text");
+  const wrongChoice = card.locator('[data-answer="wrong"]');
+  await expect(wrongChoice).toContainText("Rereading the whole text");
+  await expect(wrongChoice).toHaveAccessibleDescription("Selected answer, incorrect");
+  await expect(card.locator('[data-answer="correct"]')).toHaveAccessibleDescription("Correct answer");
+  await expect(wrongChoice).toHaveAttribute("tabindex", "-1");
+  await wrongChoice.focus();
+  await page.keyboard.press("Enter");
+  await expect(correction).toContainText("Almost.");
   await card.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(question).toHaveText("Complete the sentence.");
   await expect(card.locator("[data-card-motion]")).toHaveCount(0);
@@ -100,6 +143,13 @@ test("la langue change en conservant le passage, la correction et le brouillon",
   await expect(language).toHaveAttribute("lang", "fr");
   await expect(question).toHaveText("Complète la phrase.");
   await expect(field).toHaveValue("mé");
+
+  await field.fill("mémoire");
+  await page.getByRole("button", { name: /Afficher en anglais/ }).click();
+  await expect(field).toHaveValue("mémoire");
+  await field.press("Enter");
+  await expect(correction).toContainText("Nicely done.");
+  await page.getByRole("button", { name: /Display in French/ }).click();
   await card.getByRole("button", { name: /Carte 1/ }).click();
   await expect(correction).toContainText("Presque.");
 

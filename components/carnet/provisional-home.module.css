@@ -24,6 +24,7 @@
 }
 
 .welcome-header {
+  flex-wrap: wrap;
   gap: var(--space-4);
 }
 
@@ -33,6 +34,7 @@
 
 .welcome-header__actions {
   flex-shrink: 0;
+  margin-inline-start: auto;
   white-space: nowrap;
 }
 

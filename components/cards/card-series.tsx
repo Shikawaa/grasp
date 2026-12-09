@@ -192,14 +192,16 @@ export function CardSeries({
     if (complete) advance();
     else if (card.kind === "cloze" && canValidate) {
       focus.current = "action";
-      recordAnswer({ cloze: matchesClozeAnswer(answer.typed, card.answer, locale) });
+      const correct = [card.answer, ...(card.alternateAnswers ?? [])].some((candidate) =>
+        matchesClozeAnswer(answer.typed, candidate, locale));
+      recordAnswer({ cloze: correct });
     }
   }
 
   function shortcuts(event: KeyboardEvent<HTMLDivElement>) {
     if (phase || event.altKey || event.ctrlKey || event.metaKey ||
       event.nativeEvent.isComposing || event.repeat) return;
-    if (event.target instanceof Element && event.target.closest("[data-card-actions]")) return;
+    if (event.target instanceof Element && event.target.closest('[data-card-actions], [aria-disabled="true"]')) return;
     if (event.target instanceof HTMLInputElement) {
       if (event.target === inputRef.current && event.key === "Enter") {
         event.preventDefault();
@@ -285,7 +287,8 @@ export function CardSeries({
           {item.question}
         </Title>
         {item.kind === "mcq" && (
-          <CardMcq card={item} onChoose={answerChoice} selectedId={state.choice} tone={theme.color} />
+          <CardMcq card={item} feedback={copy.choiceFeedback} onChoose={answerChoice}
+            selectedId={state.choice} tone={theme.color} />
         )}
         {item.kind === "cloze" && (
           <CardCloze card={item} inputRef={active ? inputRef : null} onChange={(typed) => recordAnswer({ typed })}

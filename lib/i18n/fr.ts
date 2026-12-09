@@ -27,7 +27,9 @@ const rawFr = {
     description:
       "Grasp apprend à te connaître, te raconte des thèmes précis en courtes leçons et t’aide à retenir chaque idée.",
     tryDemo: "Essayer la démo",
-    demoNote: "Sans compte · environ 3 minutes",
+    demoNote: "Sans compte · sur la mémoire · environ 3 minutes",
+    lessonPreviewLink: "Ouvrir la démo depuis l’aperçu de leçon",
+    reviewPreviewLink: "Ouvrir la démo depuis la carte de révision",
     arrowNote: "une vraie carte de révision",
     scrollNote: "la suite, par ici",
     preview: {
@@ -362,6 +364,7 @@ const rawFr = {
     description: "Ton espace d’apprentissage sera construit ici, lot après lot.",
   },
   auth: {
+    signInPageTitle: "Se connecter · Grasp",
     signInTitle: "Retrouve ton carnet",
     signInDescription: "Entre ton e-mail et ton mot de passe.",
     demoMessage: "Grasp est en accès privé pour l’instant.",
@@ -398,6 +401,7 @@ const rawFr = {
   },
   cards: {
     kinds: { mcq: "QCM", cloze: "Texte à trous", trueFalse: "Vrai ou faux" },
+    choiceFeedback: { correct: "Bonne réponse", wrong: "Réponse choisie, incorrecte" },
     pickerLabel: "Cartes de démonstration",
     seriesLabel: "Dans cette série",
     cardLabel: "Carte {step} · {kind}",
@@ -436,7 +440,9 @@ const rawFr = {
     takeaway: "Ferme le carnet, retrouve l’idée, puis vérifie ta réponse.",
   },
   demo: {
+    pageTitle: "Démo sur la mémoire · Grasp",
     notice: "Démo, rien n’est enregistré",
+    intro: "Une leçon, trois cartes. Deux autres leçons si tu veux poursuivre.",
     readLesson: "Lire la leçon {step}",
     finish: "Terminer la démo",
     title: "C’est Grasp.",
